@@ -16,7 +16,7 @@ use Modules\TourBooking\App\Models\Service;
  */
 class SanatoriumMap
 {
-    private const CACHE_KEY = 'home_sanatorium_map_v1';
+    private const CACHE_KEY = 'home_sanatorium_map_v2';
 
     public const COUNTRY_KEYS = ['Азербайджан' => 'az', 'Грузия' => 'ge'];
 
@@ -97,7 +97,8 @@ class SanatoriumMap
             if ($coords === null) {
                 continue;
             }
-            $city = trim((string) ($dest?->city ?: preg_split('/\s*[-|–—,]\s*/u', (string) $dest?->name)[0] ?? ''));
+            // destinations.city holds demo values from the theme («Paris»), so use the name: «Нафталан - Азербайджан» → «Нафталан».
+            $city = trim((string) (preg_split('/\s*[-|–—,]\s*/u', (string) $dest?->name)[0] ?? ''));
             $addr = trim(strip_tags((string) ($s->address ?: $s->location)));
 
             $out[$key][] = [
