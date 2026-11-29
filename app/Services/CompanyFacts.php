@@ -193,7 +193,7 @@ class CompanyFacts
     }
 
     /** «Нафталан - Азербайджан» → «Азербайджан». */
-    private static function countryName(string $value): string
+    public static function countryName(string $value): string
     {
         $value = trim($value);
         if ($value === '') {

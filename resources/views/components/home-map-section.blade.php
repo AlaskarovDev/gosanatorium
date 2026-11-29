@@ -1,3 +1,4 @@
+@php $gsMapPoints = \App\Services\SanatoriumMap::points(); @endphp
 <section id="section-map" class="gsmapblock-section">
 <style>
 .gsmapblock-section{display:block!important;background:#f7f9fb!important;font-family:'Inter',system-ui,sans-serif!important;font-size:14px!important;color:#1a2a2a!important;margin:0!important;padding:0!important}
@@ -32,8 +33,8 @@
 </style>
 <div class="gsmapblock-header"><h2 class="gsmapblock-title">Карта санаториев</h2></div>
 <div class="gsmapblock-tabs" role="tablist">
-  <button type="button" class="gsmapblock-tab gsmapblock-tab-az gsmapblock-active" id="gsmapblock-tab-az" onclick="gsmapSwitch('az')"><span>Азербайджан</span><span class="gsmapblock-pill">{{ company_facts()->countryCount('Азербайджан') }}</span></button>
-  <button type="button" class="gsmapblock-tab gsmapblock-tab-ge" id="gsmapblock-tab-ge" onclick="gsmapSwitch('ge')"><span>Грузия</span><span class="gsmapblock-pill">{{ company_facts()->countryCount('Грузия') }}</span></button>
+  <button type="button" class="gsmapblock-tab gsmapblock-tab-az gsmapblock-active" id="gsmapblock-tab-az" onclick="gsmapSwitch('az')"><span>Азербайджан</span><span class="gsmapblock-pill">{{ count($gsMapPoints['az']) }}</span></button>
+  <button type="button" class="gsmapblock-tab gsmapblock-tab-ge" id="gsmapblock-tab-ge" onclick="gsmapSwitch('ge')"><span>Грузия</span><span class="gsmapblock-pill">{{ count($gsMapPoints['ge']) }}</span></button>
 </div>
 <div class="gsmapblock-panel gsmapblock-active" id="gsmapblock-panel-az">
   <div class="gsmapblock-list" id="gsmapblock-list-az"></div>
@@ -47,32 +48,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function () {
-const AZ_SANATORIUMS = [
-  { id:1,  name:"Санаторий Нур Нафталан",           city:"Нафталан",  addr:"ул. Нефтчилар 1, Нафталан",         type:"Нафталан", lat:40.5089, lng:46.8215 },
-  { id:2,  name:"Санаторий Голд Нафталан",           city:"Нафталан",  addr:"Квартал 3, Нафталан",               type:"Нафталан", lat:40.5110, lng:46.8240 },
-  { id:3,  name:"Санаторий Сан Сити Нафталан",       city:"Нафталан",  addr:"ул. Гасанбекова, Нафталан",         type:"Нафталан", lat:40.5075, lng:46.8195 },
-  { id:4,  name:"Гарабаг Резорт & СПА",              city:"Нафталан",  addr:"ул. Гейдара Алиева, Нафталан",      type:"Нафталан", lat:40.5098, lng:46.8230 },
-  { id:5,  name:"Санаторий Чинар",                   city:"Нафталан",  addr:"ул. Нефтяников, Нафталан",          type:"Нафталан", lat:40.5060, lng:46.8175 },
-  { id:6,  name:"Карван Отель Нафталан",             city:"Нафталан",  addr:"Центральная площадь, Нафталан",     type:"Нафталан", lat:40.5120, lng:46.8255 },
-  { id:7,  name:"Санаторий Парк Нафталан",           city:"Нафталан",  addr:"Парковый проспект, Нафталан",       type:"Нафталан", lat:40.5050, lng:46.8160 },
-  { id:8,  name:"Санаторий Гашалты",                 city:"Нафталан",  addr:"пос. Гашалты, Нафталан р-н",       type:"Нафталан", lat:40.5140, lng:46.8280 },
-  { id:9,  name:"Санаторий Нафта",                   city:"Нафталан",  addr:"ул. Низами, Нафталан",              type:"Нафталан", lat:40.5035, lng:46.8140 },
-  { id:10, name:"Санаторий Нафталан Централь",       city:"Нафталан",  addr:"Центр, Нафталан",                  type:"Нафталан", lat:40.5130, lng:46.8265 },
-  { id:11, name:"Мариcель Нафталан Центер Баку",     city:"Баку",      addr:"пр. Гейдара Алиева 108, Баку",     type:"Баку",     lat:40.4093, lng:49.8671 },
-  { id:12, name:"Санаторий Абшерон",                 city:"Баку",      addr:"Абшеронский п-ов, Баку",           type:"Баку",     lat:40.4520, lng:50.0200 },
-  { id:13, name:"Санаторий Гюнешли",                 city:"Баку",      addr:"пос. Гюнешли, Баку",               type:"Баку",     lat:40.4320, lng:49.9810 },
-  { id:14, name:"Санаторий Мирас",                   city:"Баку",      addr:"пос. Бузовна, Абшерон",            type:"Баку",     lat:40.5340, lng:50.1120 },
-  { id:15, name:"Санаторий Бильгя",                  city:"Баку",      addr:"пос. Бильгях, Абшерон",            type:"Баку",     lat:40.5680, lng:50.0250 },
-  { id:16, name:"Санаторий Лянкяран Спрингс",        city:"Лянкяран",  addr:"ул. Нариманова, Лянкяран",         type:"Лянкяран", lat:38.7520, lng:48.8490 },
-  { id:17, name:"Санаторий Шихово",                  city:"Баку",      addr:"пос. Шихово (Хазар), Баку",        type:"Баку",     lat:40.3410, lng:49.7850 },
-];
-const GE_SANATORIUMS = [
-  { id:1, name:"Легендс Цхалтубо СПА Резорт",  city:"Цхалтубо", addr:"ул. Руставели 2, Цхалтубо",    type:"Цхалтубо", lat:42.3290, lng:42.6010 },
-  { id:2, name:"Санаторий Прометей",            city:"Цхалтубо", addr:"Курортный проспект, Цхалтубо",  type:"Цхалтубо", lat:42.3270, lng:42.5990 },
-  { id:3, name:"Боржоми Ликани Хелс & СПА",    city:"Боржоми",  addr:"Ликани, Боржоми р-н",           type:"Боржоми",  lat:41.8540, lng:43.3890 },
-  { id:4, name:"Санаторий Боржоми Палас",       city:"Боржоми",  addr:"ул. Руставели 1, Боржоми",      type:"Боржоми",  lat:41.8390, lng:43.4020 },
-  { id:5, name:"Sairme Hotels & Resorts",       city:"Саирме",   addr:"Саирме, Багдатский р-н",        type:"Саирме",   lat:41.9820, lng:43.0450 },
-];
+// Real sanatoriums from the database; coordinates from each sanatorium's Google Maps link (App\Services\SanatoriumMap).
+var GS_MAP_POINTS = @json($gsMapPoints);
+const AZ_SANATORIUMS = GS_MAP_POINTS.az || [];
+const GE_SANATORIUMS = GS_MAP_POINTS.ge || [];
 
 var COUNTRIES = { az: { data: AZ_SANATORIUMS, color: '#1a9e87' }, ge: { data: GE_SANATORIUMS, color: '#d4580a' } };
 var maps = { az: null, ge: null };
@@ -120,12 +99,18 @@ function createMarker(country, sanatorium) {
 function initMap(country) {
   if (maps[country] || !window.L) return;
   var cfg = country === 'az' ? { zoom: 7, center: [40.5, 48.2] } : { zoom: 8, center: [42.0, 43.0] };
-  maps[country] = L.map('gsmapblock-map-' + country, { zoomControl: true }).setView(cfg.center, cfg.zoom);
+  maps[country] = L.map('gsmapblock-map-' + country, { zoomControl: true, scrollWheelZoom: false }).setView(cfg.center, cfg.zoom);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri &mdash; Source: Esri, USGS, NOAA',
-    maxZoom: 18
+    maxZoom: 19
+  }).addTo(maps[country]);
+  // Place names and roads over the satellite photo, so the town is readable.
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19
   }).addTo(maps[country]);
   COUNTRIES[country].data.forEach(function (s) { createMarker(country, s); });
+  var pts = COUNTRIES[country].data.map(function (s) { return [s.lat, s.lng]; });
+  if (pts.length) maps[country].fitBounds(pts, { padding: [40, 40], maxZoom: 15 });
 }
 
 function select(country, id, fromMarker) {
@@ -140,8 +125,9 @@ function select(country, id, fromMarker) {
   }
   var marker = markers[country][id];
   if (marker && !fromMarker) {
-    maps[country].panTo(marker.getLatLng());
-    marker.openPopup();
+    // Zoom in to the building so the exact place is visible, not just the town.
+    maps[country].flyTo(marker.getLatLng(), 16, { duration: 0.8 });
+    maps[country].once('moveend', function () { marker.openPopup(); });
   }
 }
 

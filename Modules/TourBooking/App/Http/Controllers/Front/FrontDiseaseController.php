@@ -208,15 +208,12 @@ final class FrontDiseaseController extends Controller
     /** Map marker data: real coordinates (admin) or the ones in the Google Maps link; null when unknown. */
     private function mapPoint(Service $s): ?array
     {
-        $lat = is_numeric($s->latitude) ? (float) $s->latitude : null;
-        $lng = is_numeric($s->longitude) ? (float) $s->longitude : null;
-        if (($lat === null || $lng === null) && $s->google_map_url
-            && preg_match('/(?:@|q=|ll=|!3d)(-?\d{1,2}\.\d+)(?:,|!4d)(-?\d{1,3}\.\d+)/', (string) $s->google_map_url, $m)) {
-            [$lat, $lng] = [(float) $m[1], (float) $m[2]];
-        }
-        if ($lat === null || $lng === null || ($lat == 0.0 && $lng == 0.0)) {
+        // Embed links keep coordinates as !2d<lng>!3d<lat>; the old regex missed them.
+        $coords = \App\Services\SanatoriumMap::coords($s->latitude, $s->longitude, $s->google_map_url);
+        if ($coords === null) {
             return null;
         }
+        [$lat, $lng] = $coords;
         $price = \Modules\TourBooking\App\Services\FromPrice::for($s);
 
         return [
