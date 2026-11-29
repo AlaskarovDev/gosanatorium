@@ -79,7 +79,8 @@ function buildList(country) {
 }
 
 function popupHtml(s) {
-  return '<div style="font-family:Manrope,sans-serif;min-width:160px"><b style="font-size:13px">' + esc(s.name) + '</b><br><span style="font-size:11px;color:#666">' + esc(s.addr) + '</span></div>';
+  return '<div style="font-family:Manrope,sans-serif;min-width:160px"><b style="font-size:13px">' + esc(s.name) + '</b><br><span style="font-size:11px;color:#666">' + esc(s.addr) + '</span>' +
+    (s.url ? '<br><a href="' + esc(s.url) + '" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#1a9e87">Подробнее →</a>' : '') + '</div>';
 }
 
 function createMarker(country, sanatorium) {
