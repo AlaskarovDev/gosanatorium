@@ -21,6 +21,13 @@
         <div class="hero-headline hero-text-block p-relative z-index-1">
             <h1 class="hero-title">{{ $hero_ru ? 'Забронируйте санаторий — оплатите по прибытии' : 'Book a sanatorium — pay on arrival' }}</h1>
             <p class="hero-subtitle">{{ $hero_ru ? 'Нафталан · Боржоми · Цхалтубо · Саирме' : 'Naftalan · Borjomi · Tskaltubo · Sairme' }}<span class="hero-subtitle__more"> — {{ $hero_ru ? 'бронирование бесплатно, консультация врача бесплатно' : 'free booking, free doctor consultation' }}</span></p>
+            {{-- Mobil (≤767px): şərtlər qısa çiplər kimi başlığın altında, ilk ekranda görünsün;
+                 formanın altında olanda üzən WhatsApp və alt menyu ilə üst-üstə düşürdü (QA #2059) --}}
+            <ul class="hero-trust hero-trust--mobile" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
+                <li>✓ {{ $hero_ru ? 'Без предоплаты' : 'No prepayment' }}</li>
+                <li>✓ {{ $hero_ru ? 'Ответ за 15 минут' : 'Reply in 15 min' }}</li>
+                <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('cancellation_short')) : 'Free cancellation 7–14 days before arrival' }}</li>
+            </ul>
         </div>
 
         {{-- Axtarış forması (bütün seçimlər) — minimalist pill görünüşündə --}}
@@ -29,7 +36,7 @@
         </div>
 
         {{-- Rəqib analizi (29.11.2026): şərtlər axtarışın yanında açıq görünsün --}}
-        <ul class="hero-trust p-relative z-index-1" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
+        <ul class="hero-trust hero-trust--desktop p-relative z-index-1" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
             <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('prepayment_policy')) : 'No prepayment, no card needed' }}</li>
             <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('cancellation_short')) : 'Free cancellation 7–14 days before arrival' }}</li>
             <li>✓ {{ $hero_ru ? 'Ответ консультанта за 15 минут' : 'Consultant replies within 15 minutes' }}</li>
@@ -270,9 +277,18 @@
     /* Şərtlər sətri (axtarış formasının altında) */
     .tg-hero-static .hero-trust { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin: 20px auto 0; padding: 0 16px; max-width: 960px; }
     .tg-hero-static .hero-trust li { color: #fff; font-size: 15px; font-weight: 600; line-height: 1.4; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
+    .tg-hero-static .hero-trust--mobile { display: none; }
     @media (max-width: 767px) {
-        .tg-hero-static .hero-trust { flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 16px; max-width: 360px; }
-        .tg-hero-static .hero-trust li { font-size: 14px; }
+        .tg-hero-static .hero-trust--desktop { display: none; }
+        .tg-hero-static .hero-trust--mobile { display: flex; gap: 4px 14px; margin: 10px auto 0; padding: 0; max-width: 360px; }
+        .tg-hero-static .hero-trust--mobile li { font-size: 13px; line-height: 1.35; }
+        .tg-hero-static .hero-headline { padding-top: 20px; padding-bottom: 16px; }
+    }
+    /* Dar ekranda tab-lar bir sırada qalsın (2 sıra forma ilə şərtləri aşağı itələyirdi) */
+    @media (max-width: 400px) {
+        .tg-hero-static .tg-booking-form-tabs .nav-tab { gap: 6px; }
+        .tg-hero-static .tg-booking-form-tabs .nav-links { padding: 6px 11px !important; }
+        .tg-hero-static .tg-booking-form-tabs .nav-links .icon { margin-right: 4px; }
     }
 </style>
 @endpush
