@@ -85,13 +85,20 @@
 .gssticky-item.active .gssticky-label{color:#fff!important}
 @media(max-height:760px){.gssticky-nav{gap:2px!important}.gssticky-item{padding:4px 6px!important;gap:2px!important}}
 @media(max-width:768px){.gssticky-nav{display:none!important}}
-/* Yığcam: yalnız ikonlar, ad hover-də sol tərəfdə; hero (axtarış) görünəndə gizli ki, header-i örtməsin */
-.gssticky-nav{right:12px!important;padding:6px!important;gap:2px!important;overflow:visible!important;max-height:none!important;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
+/* Aydın panel: ikon + həmişə görünən ad; hero (axtarış) görünəndə gizli ki, header-i örtməsin */
+.gssticky-nav{right:12px!important;padding:8px 6px!important;gap:4px!important;border:1px solid #d5e9e4!important;box-shadow:0 6px 24px rgba(15,61,54,.16)!important;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
 .gssticky-nav.is-shown{opacity:1;visibility:visible}
-.gssticky-item{position:relative!important;width:auto!important;padding:6px!important}
-.gssticky-icon{width:32px!important;height:32px!important}
-.gssticky-label{position:absolute!important;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#0f3d36;color:#fff!important;padding:5px 10px;border-radius:6px;font-size:12px!important;opacity:0;pointer-events:none;transition:opacity .15s ease}
-.gssticky-item:hover .gssticky-label,.gssticky-item:focus-visible .gssticky-label{opacity:1;color:#fff!important}
+.gssticky-item{width:84px!important;padding:7px 4px!important;gap:5px!important}
+.gssticky-item:hover{background:#e6f4f1!important}
+.gssticky-icon{width:34px!important;height:34px!important;background:#0f5f54!important}
+.gssticky-icon svg{width:17px!important;height:17px!important}
+.gssticky-label{font-size:12px!important;font-weight:700!important;color:#0f3d36!important;line-height:1.25!important}
+.gssticky-item:hover .gssticky-label{color:#0f5f54!important}
+.gssticky-item.active{background:#0f5f54!important}
+.gssticky-item.active .gssticky-icon{background:rgba(255,255,255,.2)!important}
+.gssticky-item.active .gssticky-label{color:#fff!important}
+.gssticky-item:focus-visible{outline:2px solid #0f5f54!important;outline-offset:1px}
+@media(max-height:820px){.gssticky-nav{gap:1px!important;padding:6px!important}.gssticky-item{padding:4px!important;gap:3px!important}.gssticky-icon{width:28px!important;height:28px!important}.gssticky-label{font-size:11px!important}}
 @media (prefers-reduced-motion:reduce){.gssticky-nav,.gssticky-label{transition:none}}
 </style>
 
