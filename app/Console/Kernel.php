@@ -27,6 +27,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         // $schedule->command('inspire')->hourly();
+        // Needs the server cron: * * * * * php artisan schedule:run
+        $schedule->command('reviews:send-requests')->dailyAt('11:00')->timezone('Asia/Baku')->withoutOverlapping();
     }
 
     /**

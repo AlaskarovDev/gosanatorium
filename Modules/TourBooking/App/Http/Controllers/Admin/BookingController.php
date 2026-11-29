@@ -20,6 +20,17 @@ final class BookingController extends Controller
      */
     public function index(): View
     {
+        // Fallback when the server cron is not set up: once a day, after the response, send due review requests.
+        if (\Illuminate\Support\Facades\Cache::add('review-requests-ran-' . now('Asia/Baku')->toDateString(), 1, now()->addDay())) {
+            app()->terminating(function () {
+                try {
+                    \Illuminate\Support\Facades\Artisan::call('reviews:send-requests');
+                } catch (\Throwable $e) {
+                    \Log::error('Review requests run failed: ' . $e->getMessage());
+                }
+            });
+        }
+
         $bookings = Booking::with(['service', 'user'])
             ->latest()
             ->paginate(15);
@@ -368,5 +379,28 @@ public function bookingConfirm(Request $request)
         $notify_message = trans('translate.Booking Cancelled Successfully');
         $notify_message = array('message' => $notify_message, 'alert-type' => 'success');
         return redirect()->back()->with($notify_message);
+    }
+
+    /**
+     * Sends (or re-sends) the "how was your stay" e-mail with the personal review link.
+     */
+    public function sendReviewRequest(Booking $booking): RedirectResponse
+    {
+        $booking->load('service');
+        $reason = \Modules\TourBooking\App\Services\ReviewRequest::send($booking, true);
+
+        $messages = [
+            'stay_not_ended' => 'Запрос на отзыв можно отправить только после выезда гостя (бронь подтверждена).',
+            'no_email' => 'У бронирования нет корректного e-mail.',
+            'already_reviewed' => 'Гость уже оставил отзыв по этому бронированию.',
+            'no_service' => 'Санаторий не найден.',
+            'mail_failed' => 'Письмо не отправилось, проверьте настройки почты.',
+        ];
+
+        $notify = $reason === null
+            ? ['message' => 'Запрос на отзыв отправлен на ' . $booking->customer_email, 'alert-type' => 'success']
+            : ['message' => $messages[$reason] ?? $reason, 'alert-type' => 'error'];
+
+        return redirect()->back()->with($notify);
     }
 }
