@@ -45,6 +45,20 @@
                                                                 {{ __('translate.Cancel Booking') }}
                                                             </a>
                                                         @endif
+                                                        @php
+                                                            $rrSentAt = ($booking->meta_data ?? [])['review_requested_at'] ?? null;
+                                                            $rrCan = \Modules\TourBooking\App\Services\ReviewRequest::stayEnded($booking) && !$booking->is_reviewed;
+                                                        @endphp
+                                                        @if ($rrCan)
+                                                            <form action="{{ route('admin.tourbooking.bookings.review-request', $booking->id) }}" method="POST" style="display:inline-block"
+                                                                @if ($rrSentAt) onsubmit="return confirm('Запрос уже отправлен {{ \Carbon\Carbon::parse($rrSentAt)->format('d.m.Y') }}. Отправить ещё раз?')" @endif>
+                                                                @csrf
+                                                                <button type="submit" class="crancy-btn" title="{{ $rrSentAt ? 'Отправлено ' . \Carbon\Carbon::parse($rrSentAt)->format('d.m.Y H:i') : 'Письмо гостю со ссылкой на форму отзыва' }}">
+                                                                    <i class="fa fa-star"></i>
+                                                                    {{ $rrSentAt ? 'Запросить отзыв повторно' : 'Запросить отзыв' }}
+                                                                </button>
+                                                            </form>
+                                                        @endif
                                                         <a href="{{ route('admin.tourbooking.bookings.invoice', $booking->id) }}"
                                                             class="crancy-btn" target="_blank">
                                                             <i class="fa fa-file-invoice"></i>

@@ -190,6 +190,7 @@ Route::delete('services/treatment-items/{treatmentItem}', [ServiceController::cl
     Route::post('bookings/confirm', [BookingController::class, 'bookingConfirm'])->name('bookings.confirm');
     Route::post('bookings/cancel', [BookingController::class, 'bookingCancel'])->name('bookings.cancel');
     Route::post('bookings/add-note', [BookingController::class, 'bookingAddNote'])->name('bookings.add-note');
+    Route::post('bookings/{booking}/review-request', [BookingController::class, 'sendReviewRequest'])->name('bookings.review-request');
 
     // Destinations
     Route::resource('destinations', DestinationController::class);
@@ -389,6 +390,11 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('/sravnenie', [\Modules\TourBooking\App\Http\Controllers\Front\FrontCompareController::class, 'index'])->name('sanatoriums.compare');
     // Favorites (Task 29): /ru/izbrannoe?ids=slug1,slug2 — the list is stored in the visitor's browser
     Route::get('/izbrannoe', [\Modules\TourBooking\App\Http\Controllers\Front\FrontCompareController::class, 'favorites'])->name('sanatoriums.favorites');
+    // Review request: personal link from the "how was your stay" e-mail (/ru/otzyv/{booking}/{token})
+    Route::get('/otzyv/{booking}/{token}', [\Modules\TourBooking\App\Http\Controllers\Front\FrontGuestReviewController::class, 'show'])
+        ->whereNumber('booking')->where('token', '[a-f0-9]{32}')->name('guest-review.show');
+    Route::post('/otzyv/{booking}/{token}', [\Modules\TourBooking\App\Http\Controllers\Front\FrontGuestReviewController::class, 'store'])
+        ->whereNumber('booking')->where('token', '[a-f0-9]{32}')->middleware('throttle:10,1')->name('guest-review.store');
     Route::get('/bolezni', [FrontDiseaseController::class, 'index'])->name('diseases.index.alias');
     Route::get('/napravleniya', [FrontDiseaseController::class, 'index'])->name('diseases.index.napravleniya');
     Route::get('/napravleniya-lecheniya', [FrontDiseaseController::class, 'directions'])->name('diseases.directions');
