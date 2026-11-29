@@ -39,6 +39,10 @@ class TourBookingServiceProvider extends ServiceProvider
             $model::saved($flush);
             $model::deleted($flush);
         }
+        // Home page map: sanatorium added, removed or its map link changed.
+        $flushMap = static fn () => \App\Services\SanatoriumMap::forget();
+        \Modules\TourBooking\App\Models\Service::saved($flushMap);
+        \Modules\TourBooking\App\Models\Service::deleted($flushMap);
     }
 
     /**
