@@ -1,8 +1,8 @@
 /* NEW YEAR MODE: quiet background music. Browsers block sound before the visitor touches the page,
    so it starts on the first click/tap/key press. Button bottom-left turns it off (remembered).
-   Playlist (data-src, comma separated), plays in order and loops. All public domain (US Government work, Wikimedia Commons):
-   "Carol of the Bells" (USAF Band of the Rockies), "Jingle Bells" (2020, USAF Band of Mid-America),
-   "Deck the Halls" (USAF Concert Band), "We Wish You a Merry Christmas" (2020, USAF Band of Mid-America). */
+   Playlist (data-src, comma separated), plays in order and loops. Now only "Jingle Bells"
+   (2020, USAF Band of Mid-America; public domain, US Government work, Wikimedia Commons).
+   On phones/tablets (<992px, bottom nav visible) the button sits at a fixed spot on the right (CSS), no auto-moving. */
 (function(){
 var d=document,w=window,me=d.currentScript,list=((me&&me.getAttribute('data-src'))||'').split(',').map(function(x){return x.trim()}).filter(Boolean);if(!list.length)return;
 var KEY='nyMusic',POS='nyMusicPos',TRK='nyMusicTrack',ti=0,on=true,au=null,btn=d.createElement('button'),armed=false,pt=0,
@@ -26,7 +26,7 @@ btn.addEventListener('click',function(){disarm();if(playing()){au.pause();on=fal
 w.addEventListener('pagehide',function(){try{if(au){sessionStorage.setItem(POS,String(au.currentTime||0));sessionStorage.setItem(TRK,String(ti))}}catch(e){}});
 d.addEventListener('visibilitychange',function(){if(!au||!on)return;d.hidden?au.pause():play()});
 function fixedOf(e){for(;e&&e!==d.body&&e!==d.documentElement;e=e.parentElement)if(e!==btn&&getComputedStyle(e).position==='fixed')return e;return null}
-function place(){var H=w.innerHeight,x=parseInt(getComputedStyle(btn).left,10)+20||36,b=16,i,e,f,r;btn.style.pointerEvents='none';
+function place(){if(w.innerWidth<992){btn.style.bottom='';return}var H=w.innerHeight,x=parseInt(getComputedStyle(btn).left,10)+20||36,b=16,i,e,f,r;btn.style.pointerEvents='none';
 for(i=0;i<6;i++){e=d.elementFromPoint(x,H-b-20);f=e&&fixedOf(e);if(!f)break;r=f.getBoundingClientRect();if(r.top<H/2)break;b=H-r.top+10}
 btn.style.pointerEvents='';btn.style.bottom=b+'px'}
 function onScroll(){if(pt)return;pt=setTimeout(function(){pt=0;place()},400)}
