@@ -85,6 +85,14 @@
 .gssticky-item.active .gssticky-label{color:#fff!important}
 @media(max-height:760px){.gssticky-nav{gap:2px!important}.gssticky-item{padding:4px 6px!important;gap:2px!important}}
 @media(max-width:768px){.gssticky-nav{display:none!important}}
+/* Yığcam: yalnız ikonlar, ad hover-də sol tərəfdə; hero (axtarış) görünəndə gizli ki, header-i örtməsin */
+.gssticky-nav{right:12px!important;padding:6px!important;gap:2px!important;overflow:visible!important;max-height:none!important;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
+.gssticky-nav.is-shown{opacity:1;visibility:visible}
+.gssticky-item{position:relative!important;width:auto!important;padding:6px!important}
+.gssticky-icon{width:32px!important;height:32px!important}
+.gssticky-label{position:absolute!important;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#0f3d36;color:#fff!important;padding:5px 10px;border-radius:6px;font-size:12px!important;opacity:0;pointer-events:none;transition:opacity .15s ease}
+.gssticky-item:hover .gssticky-label,.gssticky-item:focus-visible .gssticky-label{opacity:1;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.gssticky-nav,.gssticky-label{transition:none}}
 </style>
 
 <nav class="gssticky-nav" id="gssticky-nav">
@@ -162,7 +170,11 @@ function gsScrollTo(id){
 (function(){
   var items=document.querySelectorAll('.gssticky-item');
   var sections=['section-consultant', 'section-diseases', 'section-doctor', 'section-directions', 'section-howtobook', 'section-faq', 'section-akcii'];
+  var nav=document.getElementById('gssticky-nav'),hero=document.querySelector('.tg-hero-static');
+  function shown(){var lim=hero?hero.getBoundingClientRect().bottom:400;nav&&nav.classList.toggle('is-shown',lim<80);}
+  shown();
   window.addEventListener('scroll',function(){
+    shown();
     var current='';
     sections.forEach(function(id){
       var el=document.getElementById(id);
