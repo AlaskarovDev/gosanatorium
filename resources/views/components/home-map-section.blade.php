@@ -1,3 +1,4 @@
+{{-- Home page sanatorium map. Data and coordinates: App\Services\SanatoriumMap (DB + Google Maps links). --}}
 @php $gsMapPoints = \App\Services\SanatoriumMap::points(); @endphp
 <section id="section-map" class="gsmapblock-section">
 <style>
