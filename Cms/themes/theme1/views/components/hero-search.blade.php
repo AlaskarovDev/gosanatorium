@@ -27,6 +27,13 @@
         <div class="tg-hero-static-form p-relative z-index-1">
             @include('theme::components.booking-form')
         </div>
+
+        {{-- Rəqib analizi (29.11.2026): şərtlər axtarışın yanında açıq görünsün --}}
+        <ul class="hero-trust p-relative z-index-1" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
+            <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('prepayment_policy')) : 'No prepayment, no card needed' }}</li>
+            <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('cancellation_short')) : 'Free cancellation 7–14 days before arrival' }}</li>
+            <li>✓ {{ $hero_ru ? 'Ответ консультанта за 15 минут' : 'Consultant replies within 15 minutes' }}</li>
+        </ul>
     </div>
     <!-- tg-hero-static-area-end -->
 @endif
@@ -259,6 +266,13 @@
     }
     @media (max-width: 575px) {
         .tg-hero-static { padding-top: 104px; padding-bottom: 36px; }
+    }
+    /* Şərtlər sətri (axtarış formasının altında) */
+    .tg-hero-static .hero-trust { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin: 20px auto 0; padding: 0 16px; max-width: 960px; }
+    .tg-hero-static .hero-trust li { color: #fff; font-size: 15px; font-weight: 600; line-height: 1.4; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
+    @media (max-width: 767px) {
+        .tg-hero-static .hero-trust { flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 16px; max-width: 360px; }
+        .tg-hero-static .hero-trust li { font-size: 14px; }
     }
 </style>
 @endpush
