@@ -13,20 +13,21 @@
 
 @if ($home1_hero_section)
     <!-- tg-hero-static-area-start -->
-    {{-- Fon şəkli qəsdən YOXDUR: yalnız yaşıl gradient fon. --}}
-    <div class="tg-hero-static p-relative">
+    {{-- Fon: real sanatoriya fotosu (Ensana Sairme) + firuzəyi örtük, mətn oxunaqlı qalsın --}}
+    <div class="tg-hero-static tg-hero-static--photo p-relative">
         <div class="tg-hero-static-overlay"></div>
 
         @php $hero_ru = app()->getLocale() === 'ru'; @endphp
         <div class="hero-headline hero-text-block p-relative z-index-1">
             <h1 class="hero-title">{{ $hero_ru ? 'Забронируйте санаторий — оплатите по прибытии' : 'Book a sanatorium — pay on arrival' }}</h1>
-            <p class="hero-subtitle">{{ $hero_ru ? 'Нафталан · Боржоми · Цхалтубо · Саирме — бронирование бесплатно, консультация врача бесплатно' : 'Naftalan · Borjomi · Tskaltubo · Sairme — free booking, free doctor consultation' }}</p>
+            <p class="hero-subtitle">{{ $hero_ru ? 'Нафталан · Боржоми · Цхалтубо · Саирме' : 'Naftalan · Borjomi · Tskaltubo · Sairme' }}<span class="hero-subtitle__more"> — {{ $hero_ru ? 'бронирование бесплатно, консультация врача бесплатно' : 'free booking, free doctor consultation' }}</span></p>
         </div>
 
         {{-- Axtarış forması (bütün seçimlər) — minimalist pill görünüşündə --}}
         <div class="tg-hero-static-form p-relative z-index-1">
             @include('theme::components.booking-form')
-        </div>    </div>
+        </div>
+    </div>
     <!-- tg-hero-static-area-end -->
 @endif
 
@@ -236,6 +237,28 @@
             padding: 7px 16px !important;
             font-size: 13px;
         }
+    }
+    /* ---- Real foto fon + firuzəyi örtük (brend rəngi qalır, mətn oxunur) ---- */
+    .tg-hero-static.tg-hero-static--photo {
+        background:
+            linear-gradient(180deg, rgba(8, 72, 64, .78) 0%, rgba(17, 128, 110, .62) 55%, rgba(10, 90, 78, .80) 100%),
+            url('{{ asset('frontend/assets/img/hero/hero-sairme-1200.webp') }}') center 40% / cover no-repeat,
+            #1a9e87 !important;
+    }
+    @media (max-width: 767px) {
+        .tg-hero-static.tg-hero-static--photo {
+            background:
+                linear-gradient(180deg, rgba(8, 72, 64, .80) 0%, rgba(17, 128, 110, .66) 60%, rgba(10, 90, 78, .82) 100%),
+                url('{{ asset('frontend/assets/img/hero/hero-sairme-800.webp') }}') center / cover no-repeat,
+                #1a9e87 !important;
+        }
+        /* Mobil: qısa alt başlıq, forma ilk ekrana qalxsın */
+        .tg-hero-static .hero-subtitle__more { display: none; }
+        .tg-hero-static .hero-headline { padding: 20px 16px 16px 16px; }
+        .tg-hero-static .hero-title { margin-bottom: 8px; }
+    }
+    @media (max-width: 575px) {
+        .tg-hero-static { padding-top: 104px; padding-bottom: 36px; }
     }
 </style>
 @endpush

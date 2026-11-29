@@ -1515,3 +1515,37 @@ h3.gs-h4 { font-size: 18px; }
 .rc-cheaper-hint:hover { background: #fde68a; }
 .rs-quote-line { font-size: 13px; color: #4b5563; }
 .rs-quote-disc { color: #15803d; }
+
+/* ===== Design polish (Nov 2026): calmer top of the page, one accent colour ===== */
+/* Top bars: same dark teal family, slimmer */
+.announcement-bar{background:#0f5f54 !important;padding:7px 20px !important}
+.ny-bar{min-height:34px;padding-top:6px;padding-bottom:6px}
+/* Phone: only one bar — the promotions bar shows again once the New Year bar is closed */
+@media (max-width:767px){
+  #nyBar:not([style*="display: none"]) ~ #announcementBar{display:none !important}
+  .ny-bar{font-size:12.5px;white-space:nowrap}
+  .ny-bar__link{display:block;overflow:hidden;text-overflow:ellipsis}
+}
+/* Garland: smaller and softer on phones */
+@media (max-width:767px){
+  html.ny-on .tg-header__area::before,html.ny-on .tg-header__area::after{background-size:44px 13px;height:13px}
+  html.ny-on .tg-header__area::before{opacity:.6}
+  /* snow on/off toggle sat on the search form; snow itself stays lighter */
+  html .ny-snow-btn{display:none !important}
+}
+/* Currency: brand teal instead of a separate blue */
+.currency-btn{background:#0f5f54 !important;border-color:#0f5f54 !important}
+.currency-btn:hover,.currency-btn:focus{background:#0b4a41 !important;border-color:#0b4a41 !important}
+/* Cookie notice on phones: a slim strip above the bottom menu, not a card over the search */
+@media (max-width:575px){
+  body .cookie_consent_modal{flex-wrap:nowrap !important;align-items:center !important;padding:10px 12px !important;gap:10px !important;border-radius:12px !important}
+  body .cookie_consent_modal p{flex:1 1 auto !important;padding-right:0 !important;font-size:11.5px !important;line-height:1.35 !important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  body .cookie_consent_modal .cookie_consent_accept_btn{padding:8px 14px !important}
+  body .cookie_consent_modal .btn-close{position:static !important;width:10px;height:10px}
+}
+/* WhatsApp button on phones: smaller, does not cover content */
+@media (max-width:768px){
+  .wa-float-btn{padding:11px !important;bottom:78px !important;right:12px !important}
+  .wa-float-btn svg{width:24px;height:24px}
+}
+@media (max-width:768px){body:has(.cookie_consent_modal:not(.d-none)) .wa-float-btn{display:none !important}}
