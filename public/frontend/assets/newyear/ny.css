@@ -27,4 +27,5 @@
 .ny-music-btn:hover{color:#0b4a41;border-color:#0f5f54}
 .ny-music-btn:focus-visible{outline:2px solid #0f5f54;outline-offset:2px}
 .ny-music-btn.is-off{color:#94a3b8}
-@media (max-width:767px){.ny-music-btn{left:12px;width:38px;height:38px}}
+/* Phones/tablets: right side, above the scroll-to-top button (bottom 74px + 50px) and the bottom nav; never over the search form */
+@media (max-width:991px){.ny-music-btn{left:auto;right:16px;bottom:136px;width:40px;height:40px}}
