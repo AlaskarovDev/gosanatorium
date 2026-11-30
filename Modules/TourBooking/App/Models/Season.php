@@ -12,6 +12,7 @@ final class Season extends Model
 {
     protected $fillable = [
         'name',
+        'service_id',
         'start_date',
         'end_date',
         'percentage',
@@ -24,7 +25,14 @@ final class Season extends Model
         'end_date'   => 'date',
         'percentage' => 'decimal:2',
         'status'     => 'boolean',
+        'service_id' => 'integer',
     ];
+
+    /** Sanatorium of an own season; null = common season for every sanatorium without own seasons. */
+    public function service(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Service::class);
+    }
 
     public function prices(): HasMany
     {
@@ -38,6 +46,7 @@ final class Season extends Model
     {
         return self::query()
             ->where('status', true)
+            ->whereNull('service_id')
             ->whereDate('start_date', '<=', $date)
             ->whereDate('end_date', '>=', $date)
             ->orderBy('start_date')
@@ -52,6 +61,8 @@ final class Season extends Model
     {
         return self::query()
             ->when($this->exists, fn ($q) => $q->where('id', '<>', $this->id))
+            // Seasons overlap only within the same scope: one sanatorium, or the common seasons.
+            ->when($this->service_id, fn ($q) => $q->where('service_id', $this->service_id), fn ($q) => $q->whereNull('service_id'))
             ->where(function ($q) {
                 $q->whereDate('start_date', '<=', $this->end_date)
                   ->whereDate('end_date', '>=', $this->start_date);

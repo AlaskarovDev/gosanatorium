@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use Carbon\Carbon;
+use Modules\TourBooking\App\Models\RoomOccupancyPrice;
 use Modules\TourBooking\App\Models\RoomStayTier;
 use Modules\TourBooking\App\Models\Season;
 use Modules\TourBooking\App\Models\ServiceRoom;
@@ -153,5 +154,39 @@ class StayPricingTest extends TestCase
         $room = $this->room(8, 40, []);
         $this->assertSame([], $this->pricing->tiers($room));
         $this->assertNull(RoomPricing::tierPrice([], 1, 2, 10));
+    }
+
+    public function test_own_seasons_of_a_sanatorium_replace_the_common_ones(): void
+    {
+        RoomPricing::setReady(true, false, true);
+        $common = (new Season())->forceFill(['id' => 1, 'service_id' => null, 'name' => 'Общий', 'start_date' => '2027-01-01', 'end_date' => '2027-12-31', 'percentage' => 0, 'status' => true]);
+        $s1 = (new Season())->forceFill(['id' => 11, 'service_id' => 7, 'name' => 'Gashalti 1', 'start_date' => '2027-01-01', 'end_date' => '2027-04-30', 'percentage' => 0, 'status' => true]);
+        $s2 = (new Season())->forceFill(['id' => 12, 'service_id' => 7, 'name' => 'Gashalti 2', 'start_date' => '2027-05-01', 'end_date' => '2027-11-30', 'percentage' => 0, 'status' => true]);
+        $pricing = new RoomPricing(collect([$common, $s1, $s2]));
+        $pricing->setStayDiscounts(7, collect());
+        $pricing->setStayDiscounts(8, collect());
+
+        $make = function (int $sid, int $rid, array $rows): ServiceRoom {
+            $room = (new ServiceRoom())->forceFill(['id' => $rid, 'service_id' => $sid, 'price_per_night' => 0, 'discount_price' => 0, 'max_guests' => 3]);
+            $room->setRelation('occupancyPrices', collect(array_map(fn ($r) => new RoomOccupancyPrice(['room_id' => $rid, 'season_id' => $r[0], 'adults' => $r[1], 'price' => $r[2]]), $rows)));
+            $room->setRelation('seasonPrices', collect());
+            $room->setRelation('stayTiers', collect());
+
+            return $room;
+        };
+
+        // Gashalti: own seasons; 3rd adult and a child priced per season; base row for 2026 nights.
+        $gashalti = $make(7, 20, [[null, 2, 147], [11, 1, 100], [11, 2, 159], [11, 3, 224], [11, 0, 47], [12, 2, 176]]);
+        $this->assertSame(['Gashalti 1', 'Gashalti 2'], $pricing->activeSeasons(7)->pluck('name')->all());
+        $this->assertSame(1113.0, $pricing->quote($gashalti, Carbon::parse('2027-02-01'), Carbon::parse('2027-02-08'), 2)['total']);
+        $this->assertSame(1232.0, $pricing->quote($gashalti, Carbon::parse('2027-06-01'), Carbon::parse('2027-06-08'), 2)['total']);
+        $this->assertSame(271.0, $pricing->quote($gashalti, Carbon::parse('2027-02-01'), Carbon::parse('2027-02-02'), 3, 1)['total']);
+        $this->assertSame(335.0, $pricing->quote($gashalti, Carbon::parse('2027-04-30'), Carbon::parse('2027-05-02'), 2)['total']);
+        $this->assertSame(147.0, $pricing->quote($gashalti, Carbon::parse('2026-12-10'), Carbon::parse('2026-12-11'), 2)['total']);
+
+        // Another sanatorium keeps the common season.
+        $other = $make(8, 21, [[null, 2, 90], [1, 2, 120]]);
+        $this->assertSame(['Общий'], $pricing->activeSeasons(8)->pluck('name')->all());
+        $this->assertSame(120.0, $pricing->quote($other, Carbon::parse('2027-06-01'), Carbon::parse('2027-06-02'), 2)['total']);
     }
 }

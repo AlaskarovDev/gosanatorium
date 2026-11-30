@@ -166,7 +166,7 @@ final class FromPrice
             ->groupBy('service_id');
 
         $pricing = new RoomPricing();
-        $keys = self::upcomingKeys($pricing);
+        $keysFor = [];
 
         $out = [];
         foreach ($serviceIds as $id) {
@@ -179,6 +179,7 @@ final class FromPrice
             if ($min === null) {
                 // Pricing Details empty: cheapest room price as typed (1 adult, or 2 adults for «за номер»).
                 $basis = self::basis($service);
+                $keys = $keysFor[$id] ??= self::upcomingKeys($pricing, (int) $id);
                 foreach ($rooms->get($id, collect()) as $room) {
                     $price = self::roomFrom($pricing, $room, $keys, $basis);
                     if ($price !== null && ($min === null || $price < $min)) {
@@ -239,12 +240,12 @@ final class FromPrice
      *
      * @return array<int, int|string>
      */
-    private static function upcomingKeys(RoomPricing $pricing): array
+    private static function upcomingKeys(RoomPricing $pricing, ?int $serviceId = null): array
     {
         $today = self::today();
         $horizon = $today->copy()->addYear();
         $keys = [];
-        foreach ($pricing->activeSeasons() as $season) {
+        foreach ($pricing->activeSeasons($serviceId) as $season) {
             if (! $season->start_date || ! $season->end_date) {
                 continue;
             }
@@ -255,7 +256,33 @@ final class FromPrice
         }
 
         for ($d = $today->copy(); $d->lt($horizon); $d->addDay()) {
-            if ($pricing->seasonForDate($d) === null) {
+            if ($pricing->seasonForDate($d, $serviceId) === null) {
+                $keys[] = RoomPricing::BASE;
+                break;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Grid rows used by the nights between $from and $to (both inclusive) of one sanatorium:
+     * its seasons that overlap the period, plus the base row when some night has no season.
+     *
+     * @return array<int, int|string>
+     */
+    private static function periodKeys(RoomPricing $pricing, ?int $serviceId, Carbon $from, Carbon $to): array
+    {
+        $keys = [];
+        foreach ($pricing->activeSeasons($serviceId) as $season) {
+            if ($season->start_date && $season->end_date
+                && $season->start_date->toDateString() <= $to->toDateString()
+                && $season->end_date->toDateString() >= $from->toDateString()) {
+                $keys[] = $season->id;
+            }
+        }
+        for ($d = $from->copy(); $d->lte($to); $d->addDay()) {
+            if ($pricing->seasonForDate($d, $serviceId) === null) {
                 $keys[] = RoomPricing::BASE;
                 break;
             }
@@ -276,20 +303,7 @@ final class FromPrice
             return null;
         }
         $pricing = new RoomPricing();
-        $keys = [];
-        foreach ($pricing->activeSeasons() as $season) {
-            if ($season->start_date && $season->end_date
-                && $season->start_date->toDateString() <= $to->toDateString()
-                && $season->end_date->toDateString() >= $from->toDateString()) {
-                $keys[] = $season->id;
-            }
-        }
-        for ($d = $from->copy(); $d->lte($to); $d->addDay()) {
-            if ($pricing->seasonForDate($d) === null) {
-                $keys[] = RoomPricing::BASE;
-                break;
-            }
-        }
+        $keysFor = [];
 
         $rooms = ServiceRoom::query()
             ->whereIn('service_id', $serviceIds)
@@ -298,6 +312,8 @@ final class FromPrice
             ->get();
         $min = null;
         foreach ($rooms as $room) {
+            $sid = (int) $room->service_id;
+            $keys = $keysFor[$sid] ??= self::periodKeys($pricing, $sid, $from, $to);
             $price = self::roomFrom($pricing, $room, $keys, self::BASIS_PERSON);
             if ($price !== null && ($min === null || $price < $min)) {
                 $min = $price;
@@ -375,21 +391,8 @@ final class FromPrice
                 $from = $i === 0 ? $today->copy() : $first->copy();
                 $to = $first->copy()->endOfMonth()->startOfDay();
                 $list[$i] = ['y' => (int) $first->year, 'm' => (int) $first->month];
-                $keys = [];
-                foreach ($pricing->activeSeasons() as $season) {
-                    if ($season->start_date && $season->end_date
-                        && $season->start_date->toDateString() <= $to->toDateString()
-                        && $season->end_date->toDateString() >= $from->toDateString()) {
-                        $keys[] = $season->id;
-                    }
-                }
-                for ($d = $from->copy(); $d->lte($to); $d->addDay()) {
-                    if ($pricing->seasonForDate($d) === null) {
-                        $keys[] = RoomPricing::BASE;
-                        break;
-                    }
-                }
                 foreach ($serviceIds as $id) {
+                    $keys = self::periodKeys($pricing, (int) $id, $from, $to);
                     $min = null;
                     foreach ($rooms->get($id, collect()) as $room) {
                         $p = self::roomFrom($pricing, $room, $keys, $basis);

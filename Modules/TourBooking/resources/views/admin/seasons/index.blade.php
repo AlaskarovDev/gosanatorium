@@ -82,6 +82,7 @@
                                             <tr>
                                                 <th>ID</th>
                                                 <th>{{ __('translate.Name') }}</th>
+                                                <th>Санаторий</th>
                                                 <th>{{ __('translate.Start Date') }}</th>
                                                 <th>{{ __('translate.End Date') }}</th>
                                                 <th>{{ __('translate.Percentage') }}</th>
@@ -95,6 +96,7 @@
                                                 <tr>
                                                     <td>{{ $season->id }}</td>
                                                     <td><strong>{{ $season->name }}</strong></td>
+                                                    <td>{!! $season->service ? e($season->service->title) : '<span class="text-muted">Все санатории</span>' !!}</td>
                                                     <td>{{ $season->start_date->format('Y-m-d') }}</td>
                                                     <td>{{ $season->end_date->format('Y-m-d') }}</td>
                                                     <td>
@@ -124,7 +126,7 @@
                                                     </td>
                                                 </tr>
                                             @empty
-                                                <tr><td colspan="8" class="text-center text-muted">{{ __('translate.No seasons yet.') }}</td></tr>
+                                                <tr><td colspan="9" class="text-center text-muted">{{ __('translate.No seasons yet.') }}</td></tr>
                                             @endforelse
                                         </tbody>
                                     </table>
