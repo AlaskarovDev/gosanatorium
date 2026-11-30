@@ -23,6 +23,9 @@
 @endphp
 
 @push('style_section')
+    @if ($heroImg)
+        <link rel="preload" as="image" href="{{ asset($heroImg) }}" fetchpriority="high">
+    @endif
     <style>
         .gsd-hero { position: relative; background-color: #1e293b; background-size: cover; background-position: center; padding: 180px 0 56px; color: #fff; }
         .gsd-hero .container { position: relative; z-index: 1; }

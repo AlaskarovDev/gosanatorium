@@ -245,6 +245,7 @@
     {{-- /Yandex.Metrika counter --}}
     @include('partials.goals')
     @include('partials.new-year-head')
+    @include('partials.speculation-rules')
 </head>
 
 <body class="td_theme_2">

@@ -46,6 +46,9 @@
 @endif
 
 @push('style_section')
+{{-- Hero fon şəkli CSS-dədir: brauzer onu gec tapır. Preload ilə dərhal yüklənsin (LCP). --}}
+<link rel="preload" as="image" href="{{ asset('frontend/assets/img/hero/hero-sairme-800.webp') }}" media="(max-width: 767px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('frontend/assets/img/hero/hero-sairme-1200.webp') }}" media="(min-width: 768px)" fetchpriority="high">
 <style>
     /* ============================================================
        STATİK HERO (slider əvəzinə)

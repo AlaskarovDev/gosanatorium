@@ -3,5 +3,4 @@
     <script>document.documentElement.classList.add('ny-on')</script>
     <link rel="stylesheet" href="{{ \App\Services\NewYearMode::asset('newyear/ny.css') }}">
     <script src="{{ \App\Services\NewYearMode::asset('newyear/ny.js') }}" defer @if (\App\Services\NewYearMode::mode() === 'auto') data-end="{{ \App\Services\NewYearMode::end()->toDateString() }}" @endif></script>
-    <script src="{{ \App\Services\NewYearMode::asset('newyear/ny-music.js') }}" defer data-src="{{ \App\Services\NewYearMode::asset('newyear/jingle-bells.mp3') }}"></script>
 @endif
