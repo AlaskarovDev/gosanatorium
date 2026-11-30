@@ -59,6 +59,7 @@
         <li><a href="{{ route('faq') }}">FAQ</a></li>
         <li><a href="{{ route('contraindications') }}">Противопоказания</a></li>
         <li><a href="{{ localize_front_url('/otzyvy') }}">Отзывы о компании</a></li>
+        <li><a href="{{ localize_front_url('/privedi-druga') }}">{{ __('referral.footer_link') }}</a></li>
         <li><a href="{{ route('contact-us') }}">Контакты</a></li>
       </ul>
     </div>
@@ -119,3 +120,4 @@
   </div>
 </footer>
 <!-- End Footer Section -->
+@include('referral._analytics')

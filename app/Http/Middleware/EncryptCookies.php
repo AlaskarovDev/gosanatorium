@@ -12,6 +12,8 @@ class EncryptCookies extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // «Приведи друга»: the referral code is public and read by the booking form script
+        'gs_ref',
+        'gs_ref_visit',
     ];
 }

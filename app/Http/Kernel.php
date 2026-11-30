@@ -47,6 +47,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\SyncLocaleToSession::class,
             \App\Http\Middleware\CurrencyLangauge::class,
             \App\Http\Middleware\ThemeSwitcherMiddleware::class,
+            \App\Http\Middleware\CaptureReferral::class,
         ],
 
         'api' => [

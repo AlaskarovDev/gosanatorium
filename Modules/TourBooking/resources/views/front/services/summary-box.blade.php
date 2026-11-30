@@ -52,6 +52,7 @@
                     <a href="{{ $gsSumRoomsUrl }}" class="gs-summary__btn gs-summary__btn--main">Выбрать номер</a>
                     <a href="{{ $gsSumWa }}" class="gs-summary__btn gs-summary__btn--wa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
                 </div>
+                @include('referral._sanatorium_line')
             </div>
         </div>
 </div>

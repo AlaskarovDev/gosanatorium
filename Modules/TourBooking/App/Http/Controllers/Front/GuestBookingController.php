@@ -185,6 +185,8 @@ final class GuestBookingController extends Controller
             'terms' => 'required|accepted',
             'optional_extras' => 'nullable|array',
             'optional_extras.*' => 'integer|exists:room_extras,id',
+            'referral_code' => 'nullable|string|max:20',
+            'referral_source' => 'nullable|in:cookie,typed',
         ], [
             // Azərbaycanca xəta mesajları
             'service_id.required' => 'Xidmət seçilməyib.',
@@ -213,6 +215,18 @@ final class GuestBookingController extends Controller
         ]);
 
         $createAccount = $request->boolean('create_account') && !empty($validated['password']);
+
+        // «Приведи друга» (5.2): a typed code that does not exist → «Код не найден». Nothing else is shown to the friend.
+        $referrals = app(\App\Services\Referral\ReferralService::class);
+        $refCode = trim((string) ($validated['referral_code'] ?? ''));
+        if ($refCode === '' && ($validated['referral_source'] ?? 'typed') === 'cookie') {
+            $refCode = (string) $request->cookie(\App\Services\Referral\ReferralService::COOKIE, '');
+        }
+        if ($refCode !== '' && ($validated['referral_source'] ?? 'typed') === 'typed' && $referrals->enabled() && ! $referrals->findActiveCode($refCode)) {
+            return redirect()->back()
+                ->withInput($request->except(['password', 'password_confirmation']))
+                ->withErrors(['referral_code' => __('referral.code_not_found')]);
+        }
 
         DB::beginTransaction();
 
@@ -327,6 +341,16 @@ final class GuestBookingController extends Controller
                 'extra_services' => $extrasBreakdown,
             ]);
 
+            // «Приведи друга»: the guest's own code + the referral record, in the same transaction. Price is unchanged.
+            $refResult = $referrals->onBookingCreated(
+                $booking,
+                $refCode !== '' ? $refCode : null,
+                $referrals->bookingHasPromotion($booking, $room),
+                \App\Services\Referral\ReferralService::regionFromCountry($validated['country'] ?? null),
+                $request->ip(),
+                (string) $request->userAgent()
+            );
+
             // Log in only a newly created account the guest explicitly asked for
             if ($isNewUser && $createAccount) {
                 Auth::login($user);
@@ -339,6 +363,12 @@ final class GuestBookingController extends Controller
             $this->sendCustomerNotification($booking);
 
             DB::commit();
+
+            if (! empty($refResult['redemption'])) {
+                $redemption = $refResult['redemption'];
+                app()->terminating(fn () => \App\Services\Referral\ReferralNotifier::friendBooked($redemption->fresh(['code']), $booking->fresh(['service'])));
+                session()->flash('ref_booking_submitted', $redemption->eligible ? 'yes' : 'no');
+            }
 
             // DÜZƏLDILDI: İstifadəçi məlumatlarını session-a yazırıq
             $sessionData = [

@@ -29,6 +29,8 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         // Needs the server cron: * * * * * php artisan schedule:run
         $schedule->command('reviews:send-requests')->dailyAt('11:00')->timezone('Asia/Baku')->withoutOverlapping();
+        // «Приведи друга»: expire old bonuses (fallback without cron: once a day when an admin opens the program pages)
+        $schedule->command('referral:expire-rewards')->dailyAt('03:10')->timezone('Asia/Baku')->withoutOverlapping();
     }
 
     /**

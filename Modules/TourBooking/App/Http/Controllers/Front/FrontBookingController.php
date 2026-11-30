@@ -846,7 +846,18 @@ public function guestBooking(Request $request): JsonResponse
                 'customer_notes' => $validated['customer_notes'] ?? null,
             ]);
 
-         
+            // «Приведи друга»: code from the gs_ref cookie (this popup has no code field). Price is unchanged.
+            try {
+                $referrals = app(\App\Services\Referral\ReferralService::class);
+                $refResult = $referrals->onBookingCreated($booking, (string) $request->cookie(\App\Services\Referral\ReferralService::COOKIE, '') ?: null,
+                    $referrals->bookingHasPromotion($booking, $room), null, $request->ip(), (string) $request->userAgent());
+                if (! empty($refResult['redemption'])) {
+                    $redemption = $refResult['redemption'];
+                    app()->terminating(fn () => \App\Services\Referral\ReferralNotifier::friendBooked($redemption->fresh(['code']), $booking->fresh(['service'])));
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Referral (popup booking): ' . $e->getMessage());
+            }
 
             // Response data
             $response = [

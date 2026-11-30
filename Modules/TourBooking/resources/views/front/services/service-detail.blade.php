@@ -2385,6 +2385,7 @@
                             @endif
                         </div>
                     </div>
+                    @include('referral._sanatorium_line')
                 </div>
             </div>
         </div>
