@@ -156,22 +156,23 @@ return new class extends Migration
 
     public static function tableHtml(): string
     {
-        $td = 'style="text-align:center"';
+        $td = 'style="text-align:center;padding:6px 10px;white-space:nowrap"';
+        $tl = 'style="text-align:left;padding:6px 10px"';
         $h = '<h3 class="mt-3">Цены 2027 — Gashalti Health Hotel 5★ Нафталан</h3>'
             . '<p>Лечебный пакет Standard Therapeutic: проживание, 3-разовое питание и лечение. Цена за номер за ночь, минимум 7 ночей.</p>'
-            . '<table class="gs-price-table" style="width:100%">'
-            . '<tr><th rowspan="2" style="text-align:left">Категория номера</th>'
+            . '<div style="overflow-x:auto"><table class="gs-price-table" style="width:100%;border-collapse:collapse">'
+            . '<tr><th rowspan="2" ' . $tl . '>Категория номера</th>'
             . '<th colspan="2" ' . $td . '>Сезон 1<br><small>январь–апрель, декабрь 2027</small></th>'
             . '<th colspan="2" ' . $td . '>Сезон 2<br><small>май–ноябрь 2027</small></th></tr>'
             . '<tr><th ' . $td . '>1 гость</th><th ' . $td . '>2 гостя</th><th ' . $td . '>1 гость</th><th ' . $td . '>2 гостя</th></tr>';
         foreach (self::PRICES as [$name, $s1, $s2]) {
-            $h .= '<tr><td>' . e($name) . '</td>';
+            $h .= '<tr><td ' . $tl . '>' . e($name) . '</td>';
             foreach ([$s1[0], $s1[1], $s2[0], $s2[1]] as $azn) {
                 $h .= '<td ' . $td . '>$' . (int) self::usd($azn) . '</td>';
             }
             $h .= '</tr>';
         }
-        $h .= '</table>'
+        $h .= '</table></div>'
             . '<p><strong>Дети и дополнительные гости (доп. кровать, за ночь):</strong></p><ul>'
             . '<li>Дети до 5 лет: первый ребёнок бесплатно, второй — $' . (int) self::usd(self::CHILD_SMALL_2ND) . '</li>'
             . '<li>Дети 6–11 лет: $' . (int) self::usd(self::CHILD_NOMED) . ' без лечения, $' . (int) self::usd(self::CHILD_MED) . ' с лечением</li>'
