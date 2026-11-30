@@ -20,6 +20,18 @@
         @error('end_date')<small class="text-danger">{{ $message }}</small>@enderror
     </div>
 
+    <div class="col-md-6">
+        <label class="form-label">Санаторий</label>
+        <select name="service_id" id="season_service_id" class="form-select">
+            <option value="">Все санатории (общий сезон)</option>
+            @foreach($services ?? [] as $srv)
+                <option value="{{ $srv->id }}" @selected((int) old('service_id', $serviceId ?? 0) === (int) $srv->id)>{{ $srv->title }}</option>
+            @endforeach
+        </select>
+        <small class="text-muted">Свои сезоны санатория: если у санатория есть хотя бы один свой сезон, общие сезоны для него не применяются, и его цены по сезонам задаются в таблице цен номеров.</small>
+        @error('service_id')<small class="text-danger d-block">{{ $message }}</small>@enderror
+    </div>
+
     <div class="col-md-4">
         <label class="form-label">{{ __('translate.Percentage') }} (%) <span class="text-danger">*</span></label>
         <input type="number" step="0.01" name="percentage" class="form-control"
@@ -72,7 +84,7 @@
         fetch(url, {
             method: 'POST',
             headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, 'Accept': 'application/json'},
-            body: JSON.stringify({start_date: startEl.value, end_date: endEl.value, id: currentId})
+            body: JSON.stringify({start_date: startEl.value, end_date: endEl.value, id: currentId, service_id: (document.getElementById('season_service_id') || {}).value || null})
         }).then(r => r.json()).then(d => {
             if (!warn || !warnText) return;
             if (d.overlap) {

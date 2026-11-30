@@ -5,7 +5,10 @@
 --}}
 @php
     $occReady = \Modules\TourBooking\App\Services\RoomPricing::tableReady();
-    $occSeasons = \Modules\TourBooking\App\Models\Season::where('status', true)->orderBy('start_date')->get();
+    // Seasons of this sanatorium: its own seasons when it has any, otherwise the common ones (same rule as the site).
+    $occServiceId = isset($service) ? (int) $service->id : null;
+    $occSeasons = (new \Modules\TourBooking\App\Services\RoomPricing())->activeSeasons($occServiceId);
+    $occOwnSeasons = $occServiceId && $occSeasons->isNotEmpty() && (int) $occSeasons->first()->service_id === $occServiceId;
     $occRows = collect([['key' => 'base', 'name' => 'Базовая цена', 'range' => 'даты вне сезонов', 'color' => '#9ca3af']])
         ->concat($occSeasons->map(fn ($s) => [
             'key' => (string) $s->id,
@@ -18,6 +21,7 @@
     <div class="card-header bg-light">
         <strong>Цены по количеству взрослых и для детей</strong>
         <small class="text-muted ms-2">цена за номер за ночь, до скидки; пустая ячейка = «Цена по запросу» на сайте</small>
+        @if($occOwnSeasons)<span class="badge bg-info ms-2">свои сезоны санатория</span>@endif
     </div>
     <div class="card-body">
         @unless($occReady)

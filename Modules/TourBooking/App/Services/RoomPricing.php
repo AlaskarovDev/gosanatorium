@@ -74,6 +74,9 @@ final class RoomPricing
         $this->activeSeasons = $this->seasons->filter(fn (Season $s) => (bool) $s->status)->sortBy('start_date')->values();
     }
 
+    /** @var array<int, Collection<int, Season>> active seasons per sanatorium (own seasons or the common ones) */
+    private array $serviceSeasons = [];
+
     public static function tableReady(): bool
     {
         if (self::$tableReady === null) {
@@ -234,15 +237,27 @@ final class RoomPricing
         return $this->seasons;
     }
 
-    public function activeSeasons(): Collection
+    /**
+     * Active seasons that apply to a sanatorium: its own seasons (seasons.service_id) when it has any,
+     * otherwise the common seasons (service_id null). Without a sanatorium: the common seasons.
+     */
+    public function activeSeasons(?int $serviceId = null): Collection
     {
-        return $this->activeSeasons;
+        $key = (int) $serviceId;
+        if (isset($this->serviceSeasons[$key])) {
+            return $this->serviceSeasons[$key];
+        }
+        $own = $serviceId ? $this->activeSeasons->filter(fn (Season $s) => (int) $s->service_id === $serviceId)->values() : collect();
+
+        return $this->serviceSeasons[$key] = $own->isNotEmpty()
+            ? $own
+            : $this->activeSeasons->filter(fn (Season $s) => empty($s->service_id))->values();
     }
 
-    public function seasonForDate(CarbonInterface $date): ?Season
+    public function seasonForDate(CarbonInterface $date, ?int $serviceId = null): ?Season
     {
         $d = $date->toDateString();
-        foreach ($this->activeSeasons as $season) {
+        foreach ($this->activeSeasons($serviceId) as $season) {
             if ($season->start_date && $season->end_date
                 && $season->start_date->toDateString() <= $d
                 && $season->end_date->toDateString() >= $d) {
@@ -381,7 +396,7 @@ final class RoomPricing
         $detail = [];
         for ($i = 0; $i < $nights; $i++) {
             $night = $checkIn->copy()->addDays($i);
-            $season = $this->seasonForDate($night);
+            $season = $this->seasonForDate($night, (int) $room->service_id);
             $key = $season ? $season->id : self::BASE;
             // Bug 4: the tier is chosen by the number of nights of the whole booking; each night by its own season.
             $tier = self::tierPrice($tiers, $key, $adults, $nights);

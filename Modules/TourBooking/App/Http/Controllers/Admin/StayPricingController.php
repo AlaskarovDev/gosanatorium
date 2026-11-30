@@ -38,7 +38,7 @@ final class StayPricingController extends Controller
         $counts = collect();
         $rooms = collect();
         $rules = collect();
-        $seasons = Season::query()->where('status', true)->orderBy('start_date')->get();
+        $seasons = (new \Modules\TourBooking\App\Services\RoomPricing())->activeSeasons($service ? (int) $service->id : null);
         if ($ready) {
             $tierRooms = RoomStayTier::query()->selectRaw('room_id')->distinct()->pluck('room_id');
             $tierServices = ServiceRoom::query()->whereIn('id', $tierRooms)->pluck('service_id');
