@@ -25,7 +25,8 @@ class SetLocaleFromUrl
         if (in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
             $host = $request->getHost();
             $isWww = stripos($host, 'www.') === 0;
-            $hasSlash = $path !== '/' && substr($path, -1) === '/';
+            // «Приведи друга»: /ru/?ref=CODE → no slash hop here; CaptureReferral answers with one 302 to the clean URL
+            $hasSlash = $path !== '/' && substr($path, -1) === '/' && ! $request->query->has('ref');
             if ($isWww || $hasSlash) {
                 $cleanHost = $isWww ? substr($host, 4) : $host;
                 $cleanPath = $hasSlash ? (rtrim($path, '/') ?: '/') : $path;

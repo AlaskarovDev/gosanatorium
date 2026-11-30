@@ -90,6 +90,10 @@ Route::group(['middleware' => ['HtmlSpecialchars', 'MaintenanceMode']], function
     Route::get('/{locale}/bez-predoplaty', [HomeController::class, 'bezPredoplaty'])->where('locale', 'ru|az|en')->name('bez-predoplaty.locale');
     // Task 32: lead forms (contact, consultation, …)
     Route::post('/lead', [\App\Http\Controllers\LeadController::class, 'store'])->middleware('throttle:20,1')->name('lead.store');
+    // «Приведи друга» referral program
+    Route::get('/privedi-druga', [\App\Http\Controllers\ReferralController::class, 'show'])->name('referral.page');
+    Route::post('/privedi-druga', [\App\Http\Controllers\ReferralController::class, 'store'])->name('referral.store');
+    Route::get('/referral/check', [\App\Http\Controllers\ReferralController::class, 'check'])->middleware('throttle:20,1')->name('referral.check');
     // Task 26: reviews about the company
     Route::get('/otzyvy', [\App\Http\Controllers\CompanyReviewController::class, 'index'])->name('company-reviews');
     Route::post('/otzyvy', [\App\Http\Controllers\CompanyReviewController::class, 'store'])->middleware('throttle:10,1')->name('company-reviews.store');
@@ -241,6 +245,28 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin'], function () {
         Route::put('leads/{lead}', [\App\Http\Controllers\Admin\LeadController::class, 'update'])->name('leads.update');
         Route::delete('leads/{lead}', [\App\Http\Controllers\Admin\LeadController::class, 'destroy'])->name('leads.destroy');
         Route::post('leads/test-telegram', [\App\Http\Controllers\Admin\LeadController::class, 'testTelegram'])->name('leads.test-telegram');
+        // «Приведи друга» referral program
+        Route::controller(\App\Http\Controllers\Admin\ReferralController::class)->prefix('referral')->as('referral.')->group(function () {
+            Route::get('settings', 'settings')->name('settings');
+            Route::put('settings', 'updateSettings')->name('settings.update');
+            Route::get('percents', 'percents')->name('percents');
+            Route::put('percents', 'updatePercents')->name('percents.update');
+            Route::get('referrers', 'referrers')->name('referrers');
+            Route::post('referrers', 'storeCode')->name('referrers.store');
+            Route::get('referrers/{code}', 'referrer')->name('referrer');
+            Route::patch('referrers/{code}/toggle', 'toggleCode')->name('referrers.toggle');
+            Route::get('bookings', 'redemptions')->name('redemptions');
+            Route::get('bookings/export', 'exportRedemptions')->name('redemptions.export');
+            Route::get('bonuses', 'rewards')->name('rewards');
+            Route::post('bonuses', 'storeManual')->name('rewards.store');
+            Route::post('bonuses/{reward}/approve', 'approve')->name('rewards.approve');
+            Route::post('bonuses/{reward}/revoke', 'revoke')->name('rewards.revoke');
+            Route::post('bonuses/{reward}/paid-out', 'paidOut')->name('rewards.paid-out');
+            Route::get('log', 'log')->name('log');
+            Route::post('booking/{booking}/apply', 'applyRewards')->name('booking.apply');
+            Route::post('booking/{booking}/final-price', 'finalPrice')->name('booking.final-price');
+            Route::post('booking/{booking}/complete', 'complete')->name('booking.complete');
+        });
         // Task 26: reviews about the company (moderation)
         Route::get('company-reviews', [\App\Http\Controllers\Admin\CompanyReviewController::class, 'index'])->name('company-reviews');
         Route::put('company-reviews/{review}', [\App\Http\Controllers\Admin\CompanyReviewController::class, 'update'])->name('company-reviews.update');

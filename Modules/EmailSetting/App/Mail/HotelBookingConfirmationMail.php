@@ -30,6 +30,7 @@ class HotelBookingConfirmationMail extends Mailable
         if (!$template) {
             $this->mailSubject = 'Rezervasiyanız qəbul edildi - ' . $booking->booking_code;
             $this->mailBody = '<p>Hörmətli ' . $booking->customer_name . ', rezervasiyanız qəbul edildi. Kod: ' . $booking->booking_code . '</p>';
+            $this->mailBody .= \App\Services\Referral\ReferralNotifier::emailBlock($booking);
             return;
         }
 
@@ -60,6 +61,8 @@ class HotelBookingConfirmationMail extends Mailable
             array_values($replacements),
             $template->description
         );
+        // «Приведи друга» block with the guest's referral code (5.5)
+        $this->mailBody .= \App\Services\Referral\ReferralNotifier::emailBlock($booking);
     }
 
     /**

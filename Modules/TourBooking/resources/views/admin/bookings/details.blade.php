@@ -204,6 +204,8 @@
                                                     </div>
                                                 </div>
 
+                                                @include('admin.referral._booking_block')
+
                                                 <div class="row mt-4">
                                                     <div class="col-md-12">
                                                         <div class="card">

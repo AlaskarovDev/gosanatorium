@@ -170,6 +170,8 @@
                             </a>
                         </div>
 
+                        @include('referral._thanks_block')
+
                         {{-- Контактная информация --}}
                         <div class="contact-info mt-4 pt-4 border-top">
                             <p class="text-muted mb-0">

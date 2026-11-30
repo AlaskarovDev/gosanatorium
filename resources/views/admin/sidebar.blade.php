@@ -126,6 +126,20 @@
                     </a>
                 </li>
 
+                @php
+                    $refPending = 0;
+                    try { $refPending = \App\Services\Referral\ReferralService::ready() ? \App\Models\Referral\ReferralReward::where('status', 'pending')->count() : 0; } catch (\Throwable) {}
+                @endphp
+                <li class="{{ Route::is('admin.referral.*') ? 'active' : '' }}"><a class="collapsed" href="{{ route('admin.referral.rewards') }}">
+                        <span class="menu-bar__text">
+                            <span class="crancy-menu-icon crancy-svg-icon__v1">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="16.5" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M14 14.6c.8-.4 1.6-.6 2.5-.6 2.2 0 4 1.6 4.5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                            </span>
+                            <span class="menu-bar__name">Приведи друга @if ($refPending)<span class="badge bg-warning text-dark">{{ $refPending }}</span>@endif</span>
+                        </span>
+                    </a>
+                </li>
+
                 <li class="{{ Route::is('admin.contact-message') || Route::is('admin.show-message') ? 'active' : '' }}"><a
                         class="collapsed" href="{{ route('admin.contact-message') }}">
                         <span class="menu-bar__text">

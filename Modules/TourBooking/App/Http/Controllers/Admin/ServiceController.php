@@ -742,6 +742,21 @@ public function destroyRoom(ServiceRoom $room): RedirectResponse
      */
     public function update(ServiceRequest $request, Service $service): RedirectResponse
     {
+        // «Приведи друга» (1.2): 0 or between the global min and max, one decimal. Saved separately from the main form data.
+        if ($request->has('referral_percent') && \App\Services\Referral\ReferralService::ready()) {
+            $request->validate(
+                ['referral_percent' => ['required', app(\App\Services\Referral\ReferralService::class)->percentRule()]],
+                [],
+                ['referral_percent' => 'Бонус за рекомендацию']
+            );
+            $newPercent = round((float) $request->input('referral_percent'), 1);
+            if (abs((float) $service->referral_percent - $newPercent) > 0.001) {
+                \App\Models\Referral\ReferralLog::record('service_percent_updated', 'service', (int) $service->id,
+                    $service->title . ': ' . $service->referral_percent . '% → ' . $newPercent . '%');
+                Service::whereKey($service->id)->update(['referral_percent' => $newPercent]);
+            }
+        }
+
         $data = $request->validated();
         $data = $this->applyNumericDefaults($data, $service);
 

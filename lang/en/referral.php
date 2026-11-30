@@ -1,0 +1,71 @@
+<?php
+
+// «Refer a friend» (referral program). :percent / :min / :max / :months … come from the admin settings.
+return [
+    'footer_link' => 'Refer a friend',
+
+    'meta_title' => 'Refer a friend — bonus up to :max% | GoSanatorium',
+    'meta_description' => 'Recommend GoSanatorium to friends and get :range% of their sanatorium stay as a discount on your own booking.',
+    'h1' => 'Recommend us to friends — get up to :max% of their stay',
+    'subtitle' => 'When a friend books a sanatorium with your link and completes the stay, you get a :range% bonus of the stay price. Use the bonus as a discount on your own booking.',
+    'step1' => 'Get your link',
+    'step2' => 'Send it to friends',
+    'step3' => 'Your friend rests — you get a bonus',
+    'table_title' => 'How much you get',
+    'table_sanatorium' => 'Sanatorium',
+    'table_percent' => 'Your bonus',
+    'table_empty' => 'The list of sanatoriums will appear soon.',
+    'program_off' => 'The program is temporarily unavailable.',
+
+    'form_title' => 'Get your link',
+    'name' => 'Name',
+    'phone' => 'Phone (WhatsApp)',
+    'country' => 'Country code',
+    'email' => 'Email (optional)',
+    'consent' => 'I agree to the processing of personal data',
+    'consent_link' => 'Privacy policy',
+    'submit' => 'Get the link',
+    'phone_invalid' => 'Please check the phone number.',
+    'name_required' => 'Please enter your name.',
+    'consent_required' => 'Consent to the processing of personal data is required.',
+    'too_many' => 'Too many attempts. Please try again in an hour.',
+
+    'result_title' => 'Your link is ready',
+    'your_code' => 'Your code:',
+    'your_link' => 'Your link:',
+    'copy' => 'Copy link',
+    'copied' => 'Link copied',
+    'send_whatsapp' => 'Send via WhatsApp',
+    'send_telegram' => 'Send via Telegram',
+    'share_text' => 'I recommend GoSanatorium: I booked a sanatorium through them, with no prepayment and payment on site. Here is the link: :link',
+
+    'terms_title' => 'Program terms',
+    'term_link' => 'Your friend books with your link or enters your code in the booking form. The friend pays the normal price, with no prepayment, at the sanatorium.',
+    'term_conditions_first' => 'A bonus is given when it is the friend\'s first booking with us, their phone and e-mail differ from yours, and the sanatorium has a bonus percent.',
+    'term_conditions' => 'A bonus is given when the friend\'s phone and e-mail differ from yours and the sanatorium has a bonus percent.',
+    'term_promo_excluded' => 'Bookings with promotions (1+1, sanatorium discounts, free nights) give no bonus.',
+    'term_amount' => 'The bonus is the sanatorium percent (:range%) of the friend\'s final stay price on the voucher. The percent is fixed when the booking is made.',
+    'term_when' => 'The bonus is given after the friend completes the stay. Cancelled bookings and no-shows give no bonus.',
+    'term_use' => 'Use the bonus as a discount on your booking: write to us and the manager will deduct it. Bonuses cover up to :share% of one booking, the rest stays for later.',
+    'term_validity' => 'A bonus is valid for :months months. Bonuses cannot be transferred to another person.',
+    'term_limit' => 'Bonuses are given for up to :limit friends per calendar year.',
+
+    'faq_title' => 'Frequently asked questions',
+    'faq' => [
+        ['How much will I get?', 'From :min to :max% of your friend\'s stay. The percent depends on the sanatorium — see the table above.'],
+        ['Will my friend get a discount?', 'No, the bonus goes to the person who recommended us. The friend books at the normal price, with no prepayment and payment at the sanatorium.'],
+        ['When will I get the bonus?', 'After your friend completes the stay at the sanatorium.'],
+        ['How do I use the bonus?', 'Write to us when you book, and we will deduct the bonus from the price of your stay.'],
+        ['Can I get the bonus in cash?', 'The bonus is used as a discount on a booking. If you recommend us regularly, write to us and we will discuss partnership terms.'],
+    ],
+
+    'invited_link' => 'Invited by a friend? Enter the code',
+    'code_label' => 'Referral code',
+    'code_placeholder' => 'For example GS7KQ2M',
+    'code_accepted' => 'Referral code :code accepted',
+    'code_remove' => 'Remove code',
+    'code_not_found' => 'Code not found. Please check that it is entered correctly.',
+
+    'sanatorium_line' => 'Recommend this sanatorium to a friend — get :percent% of their stay',
+    'thanks_title' => 'Recommend us to friends — get up to :max% of their stay',
+];

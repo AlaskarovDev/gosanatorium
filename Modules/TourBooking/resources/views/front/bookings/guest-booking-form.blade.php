@@ -190,6 +190,7 @@
                                     <label class="gb-label" for="gbNotes">Особые пожелания</label>
                                     <textarea id="gbNotes" name="notes" class="gb-input" placeholder="Любые особые пожелания или заметки">{{ old('notes') }}</textarea>
                                 </div>
+                                @include('referral._booking_field')
                             </div>
 
                             <div class="gb-terms">
