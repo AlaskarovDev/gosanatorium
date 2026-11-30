@@ -1383,68 +1383,128 @@
     {{-- TRANSFER PAGE --}}
     {{-- ================================================================ --}}
     @if($custom_page->slug == 'transfer')
+        @php
+            // Task 35: prices come from Admin → Трансферы (transfer_routes, USD per car), shown in the visitor's currency.
+            $gsTrRoutes = \Schema::hasTable('transfer_routes')
+                ? \Modules\TourBooking\App\Models\TransferRoute::where('status', true)->orderBy('display_order')->orderBy('id')->get()
+                : collect();
+            $gsTrFrom = [
+                'Heydar Aliyev International Airport' => 'Аэропорт Гейдар Алиев',
+                'Ganja International Airport' => 'Аэропорт Гянджа',
+                'Tbilisi International Airport' => 'Аэропорт Тбилиси',
+                'Kutaisi International Airport' => 'Аэропорт Кутаиси',
+            ];
+            // "$49.00" → "$49": whole prices read cleaner on the cards.
+            $gsTrPrice = fn ($usd) => preg_replace('/([.,])00(?!\d)/', '', currency((float) $usd));
+            $gsTrTo = fn ($r) => $r->to_location . (mb_stripos($r->to_location, 'Баку') !== false ? ' (город)' : '');
+            $gsTrWa = 'https://wa.me/994519158894?text=' . rawurlencode('Здравствуйте! Хочу заказать трансфер до санатория.');
+            $gsTrFaq = [
+                ['Цена указана за человека или за машину?', 'За автомобиль целиком, а не за пассажира. Стоимость не меняется, если вы едете вдвоём или всей семьёй.'],
+                ['Нужно ли платить заранее?', 'Нет. Предоплата не нужна — оплата водителю по прилёту.'],
+                ['Что будет, если рейс задержится?', 'Мы отслеживаем рейс по номеру и подстраиваем время встречи, поэтому укажите номер рейса в заявке.'],
+                ['Где меня встретят?', 'Водитель встретит вас у выхода из зоны прилёта с именной табличкой и поможет с багажом.'],
+                ['Можно ли отменить трансфер?', 'Да, отмена бесплатная, если сообщить нам за 24 часа до поездки.'],
+                ['Нужно детское кресло — это возможно?', 'Напишите об этом в поле «Особые пожелания» или в WhatsApp, менеджер подтвердит наличие.'],
+            ];
+        @endphp
         <style>
         *{box-sizing:border-box}
-        .gstr-hero{position:relative;height:500px;overflow:hidden;display:flex;align-items:center}
+        .gstr-hero{position:relative;min-height:500px;padding:70px 0;overflow:hidden;display:flex;align-items:center}
         .gstr-hero-bg{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=1400&q=80');background-size:cover;background-position:center}
-        .gstr-hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(10,60,52,0.88) 0%,rgba(26,158,135,0.72) 100%)}
+        .gstr-hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(10,60,52,0.9) 0%,rgba(26,158,135,0.74) 100%)}
         .gstr-hero-content{position:relative;z-index:2;width:100%}
         .gstr-hero-badge{display:inline-block;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);border-radius:50px;padding:7px 18px;font-size:13px;font-weight:700;color:#fff;letter-spacing:1px;text-transform:uppercase;margin-bottom:20px}
         .gstr-hero-title{font-size:50px;font-weight:900;color:#fff;line-height:1.1;margin-bottom:16px;text-transform:none;letter-spacing:-1px}
-        .gstr-hero-sub{font-size:17px;color:rgba(255,255,255,0.85);margin-bottom:36px;line-height:1.6;text-transform:none;max-width:500px}
+        .gstr-hero-sub{font-size:17px;color:rgba(255,255,255,0.88);margin-bottom:28px;line-height:1.6;text-transform:none;max-width:520px}
+        .gstr-hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+        .gstr-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:15px 26px;border-radius:12px;font-size:15px;font-weight:700;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s;line-height:1.2}
+        .gstr-btn:active{transform:scale(.97)}
+        .gstr-btn-main{background:#fff;color:#0d7a68}
+        .gstr-btn-main:hover{color:#0d7a68;box-shadow:0 10px 28px rgba(0,0,0,.22);transform:translateY(-2px)}
+        .gstr-btn-wa{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+        .gstr-btn-wa:hover{background:#25d366;border-color:#25d366;color:#fff}
         .gstr-hero-pills{display:flex;flex-wrap:wrap;gap:10px}
-        .gstr-hero-pill{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:50px;padding:8px 18px;color:#fff;font-size:13px;font-weight:600}
+        .gstr-hero-pill{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:50px;padding:8px 16px;color:#fff;font-size:13px;font-weight:600}
         .gstr-routes-sec{padding:72px 0;background:#fff}
         .gstr-uline{width:56px;height:4px;background:linear-gradient(135deg,#1a9e87,#2ec4a9);border-radius:2px;margin-bottom:14px}
         .gstr-slabel{font-size:12px;font-weight:700;color:#1a9e87;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
-        .gstr-stitle{font-size:34px;font-weight:800;color:#1a1a2e;margin-bottom:44px;text-transform:none;letter-spacing:-0.5px}
+        .gstr-stitle{font-size:34px;font-weight:800;color:#1a1a2e;margin-bottom:12px;text-transform:none;letter-spacing:-0.5px}
+        .gstr-slead{font-size:15px;color:#6b7280;margin-bottom:36px;max-width:620px}
         .gstr-rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-        .gstr-rcard{background:#f8fafb;border-radius:18px;padding:28px 20px;border:2px solid transparent;transition:all 0.3s}
-        .gstr-rcard:hover{border-color:#1a9e87;background:#fff;box-shadow:0 10px 32px rgba(26,158,135,0.13);transform:translateY(-5px)}
-        .gstr-ricon{width:50px;height:50px;border-radius:13px;background:linear-gradient(135deg,#e8f7f5,#d0f0eb);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
-        .gstr-rfrom{font-size:11px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px}
-        .gstr-rto{font-size:16px;font-weight:800;color:#1a1a2e;margin-bottom:14px;text-transform:none}
-        .gstr-rprice{font-size:28px;font-weight:900;color:#1a9e87;line-height:1}
-        .gstr-rper{font-size:11px;color:#9ca3af;margin-top:3px}
+        .gstr-rcard{display:flex;flex-direction:column;background:#f8fafb;border-radius:18px;padding:26px 22px;border:2px solid transparent;transition:border-color .25s,box-shadow .25s,transform .25s,background .25s}
+        .gstr-rcard:hover{border-color:#1a9e87;background:#fff;box-shadow:0 10px 32px rgba(26,158,135,0.13);transform:translateY(-4px)}
+        .gstr-ricon{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,#e8f7f5,#d0f0eb);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+        .gstr-ricon i{color:#1a9e87;font-size:19px}
+        .gstr-rfrom{font-size:11px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px}
+        .gstr-rto{font-size:17px;font-weight:800;color:#1a1a2e;margin-bottom:14px;text-transform:none}
+        .gstr-rprice{font-size:30px;font-weight:900;color:#1a9e87;line-height:1}
+        .gstr-rprice.req{font-size:20px}
+        .gstr-rper{font-size:12px;color:#6b7280;margin-top:5px;margin-bottom:20px}
+        .gstr-rbtn{margin-top:auto;width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #1a9e87;background:transparent;color:#0d7a68;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;transition:background .2s,color .2s}
+        .gstr-rbtn:hover,.gstr-rcard:hover .gstr-rbtn{background:#1a9e87;color:#fff}
+        .gstr-steps-sec{padding:72px 0;background:#fff;border-top:1px solid #eef2f4}
+        .gstr-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:st}
+        .gstr-step{position:relative;padding:28px 24px;border-radius:16px;background:#f8fafb}
+        .gstr-step-n{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1a9e87,#2ec4a9);color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+        .gstr-step-t{font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:6px}
+        .gstr-step-d{font-size:14px;color:#6b7280;line-height:1.6}
         .gstr-feat-sec{padding:72px 0;background:#f8fafb}
         .gstr-fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-        .gstr-frow{display:flex;align-items:flex-start;gap:18px;background:#fff;border-radius:16px;padding:26px;box-shadow:0 2px 12px rgba(0,0,0,0.06);transition:all 0.3s}
+        .gstr-frow{display:flex;align-items:flex-start;gap:18px;background:#fff;border-radius:16px;padding:26px;box-shadow:0 2px 12px rgba(0,0,0,0.06);transition:box-shadow .3s,transform .3s}
         .gstr-frow:hover{box-shadow:0 8px 26px rgba(26,158,135,0.12);transform:translateY(-3px)}
         .gstr-ficon{width:50px;height:50px;border-radius:13px;background:linear-gradient(135deg,#1a9e87,#2ec4a9);display:flex;align-items:center;justify-content:center;flex-shrink:0}
         .gstr-ficon i{color:#fff;font-size:19px}
         .gstr-ftitle{font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:5px;text-transform:none}
-        .gstr-fdesc{font-size:13px;color:#6b7280;line-height:1.6;text-transform:none}
-        .gstr-form-sec{padding:80px 0;background:linear-gradient(135deg,#0d7a68,#1a9e87 60%,#2ec4a9);position:relative;overflow:hidden}
+        .gstr-fdesc{font-size:14px;color:#6b7280;line-height:1.6;text-transform:none}
+        .gstr-form-sec{padding:80px 0;background:linear-gradient(135deg,#0d7a68,#1a9e87 60%,#2ec4a9);position:relative;overflow:hidden;scroll-margin-top:90px}
         .gstr-form-sec::before{content:'';position:absolute;top:-120px;right:-120px;width:480px;height:480px;background:rgba(255,255,255,0.05);border-radius:50%}
-        .gstr-fwrap{background:#fff;border-radius:24px;padding:50px;box-shadow:0 24px 80px rgba(0,0,0,0.18);max-width:780px;margin:0 auto;position:relative;z-index:2}
+        .gstr-fwrap{background:#fff;border-radius:24px;padding:46px 50px;box-shadow:0 24px 80px rgba(0,0,0,0.18);max-width:780px;margin:0 auto;position:relative;z-index:2}
         .gstr-ftop-title{font-size:26px;font-weight:800;color:#1a1a2e;margin-bottom:6px;text-transform:none}
-        .gstr-ftop-sub{font-size:15px;color:#6b7280;margin-bottom:32px}
+        .gstr-ftop-sub{font-size:15px;color:#6b7280;margin-bottom:28px}
         .gstr-fform-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-        .gstr-fgroup{display:flex;flex-direction:column;gap:5px}
+        .gstr-fgroup{display:flex;flex-direction:column;gap:6px;min-width:0}
         .gstr-fgroup.full{grid-column:1/-1}
-        .gstr-flbl{font-size:13px;font-weight:600;color:#374151}
-        .gstr-inp,.gstr-sel,.gstr-ta{width:100%;padding:13px 15px;border:1.5px solid #e5e7eb;border-radius:11px;font-size:14px;color:#1a1a2e;background:#f9fafb;outline:none;font-family:inherit;transition:all 0.2s}
-        .gstr-inp:focus,.gstr-sel:focus,.gstr-ta:focus{border-color:#1a9e87;background:#fff;box-shadow:0 0 0 3px rgba(26,158,135,0.1)}
-        .gstr-ta{min-height:90px;resize:vertical}
-        .gstr-sbtn{width:100%;padding:17px;background:linear-gradient(135deg,#1a9e87,#2ec4a9);color:#fff;font-size:16px;font-weight:700;border:none;border-radius:13px;cursor:pointer;box-shadow:0 6px 20px rgba(26,158,135,0.38);transition:all 0.3s;font-family:inherit;margin-top:8px}
+        .gstr-flbl{font-size:13px;font-weight:600;color:#374151;margin:0}
+        .gstr-fwrap .gstr-inp,.gstr-fwrap .gstr-sel,.gstr-fwrap .gstr-ta{width:100%;height:50px;line-height:normal;padding:0 15px;border:1.5px solid #e5e7eb;border-radius:11px;font-size:15px;color:#1a1a2e;background:#f9fafb;outline:none;font-family:inherit;transition:border-color .2s,background .2s,box-shadow .2s;box-shadow:none}
+        .gstr-fwrap .gstr-ta{height:auto;min-height:96px;padding:13px 15px;resize:vertical}
+        .gstr-fwrap .gstr-inp::placeholder,.gstr-fwrap .gstr-ta::placeholder{color:#9ca3af}
+        .gstr-fwrap .gstr-inp:focus,.gstr-fwrap .gstr-sel:focus,.gstr-fwrap .gstr-ta:focus{border-color:#1a9e87;background:#fff;box-shadow:0 0 0 3px rgba(26,158,135,0.12)}
+        .gstr-fwrap .gstr-sel.picked{border-color:#1a9e87;background:#fff}
+        .gstr-sbtn{width:100%;padding:17px;background:linear-gradient(135deg,#1a9e87,#2ec4a9);color:#fff;font-size:16px;font-weight:700;border:none;border-radius:13px;cursor:pointer;box-shadow:0 6px 20px rgba(26,158,135,0.38);transition:transform .2s,box-shadow .2s;font-family:inherit;margin-top:22px}
         .gstr-sbtn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(26,158,135,0.48)}
         .gstr-sbtn:disabled{opacity:.7;cursor:not-allowed;transform:none}
-        .gstr-gnotes{display:flex;justify-content:center;gap:24px;margin-top:18px;flex-wrap:wrap}
-        .gstr-gnote{display:flex;align-items:center;gap:6px;font-size:13px;color:#9ca3af}
+        .gstr-or{text-align:center;font-size:14px;color:#6b7280;margin-top:14px}
+        .gstr-or a{color:#128c7e;font-weight:700;text-decoration:none}
+        .gstr-or a:hover{text-decoration:underline}
+        .gstr-gnotes{display:flex;justify-content:center;gap:24px;margin-top:16px;flex-wrap:wrap}
+        .gstr-gnote{display:flex;align-items:center;gap:6px;font-size:13px;color:#6b7280}
         .gstr-gnote i{color:#1a9e87}
+        .gstr-faq-sec{padding:72px 0;background:#fff}
+        .gstr-faq{max-width:820px;margin:0 auto}
+        .gstr-faq details{border:1.5px solid #e9eef0;border-radius:14px;margin-bottom:12px;background:#fff;transition:border-color .2s}
+        .gstr-faq details[open]{border-color:#1a9e87}
+        .gstr-faq summary{list-style:none;cursor:pointer;padding:18px 22px;font-size:16px;font-weight:700;color:#1a1a2e;display:flex;justify-content:space-between;align-items:center;gap:16px}
+        .gstr-faq summary::-webkit-details-marker{display:none}
+        .gstr-faq summary::after{content:'+';font-size:22px;font-weight:400;color:#1a9e87;flex-shrink:0;transition:transform .2s}
+        .gstr-faq details[open] summary::after{transform:rotate(45deg)}
+        .gstr-faq p{padding:0 22px 18px;margin:0;font-size:15px;color:#4b5563;line-height:1.65}
         @media(max-width:1100px){.gstr-rgrid{grid-template-columns:repeat(2,1fr)}}
-        @media(max-width:768px){.gstr-hero-title{font-size:32px!important}.gstr-hero{height:420px!important}.gstr-fgrid{grid-template-columns:1fr!important}.gstr-fwrap{padding:32px 20px!important}}
-        @media(max-width:576px){.gstr-rgrid{grid-template-columns:1fr!important}.gstr-fform-grid{grid-template-columns:1fr!important}}
+        @media(max-width:768px){.gstr-hero{min-height:0;padding:48px 0}.gstr-hero-title{font-size:32px!important}.gstr-hero-sub{font-size:15px;margin-bottom:22px}.gstr-hero-cta .gstr-btn{flex:1 1 100%}.gstr-hero-pill{font-size:12px;padding:7px 13px}.gstr-fgrid,.gstr-steps{grid-template-columns:1fr!important}.gstr-fwrap{padding:30px 20px!important}.gstr-stitle{font-size:27px}.gstr-routes-sec,.gstr-steps-sec,.gstr-feat-sec,.gstr-faq-sec{padding:52px 0}.gstr-form-sec{padding:52px 0}}
+        @media(max-width:576px){.gstr-rgrid{grid-template-columns:1fr!important;gap:14px}.gstr-rcard{padding:20px}.gstr-ricon{display:none}.gstr-rper{margin-bottom:14px}.gstr-fform-grid{grid-template-columns:1fr!important}}
+        @media(prefers-reduced-motion:reduce){.gstr-rcard,.gstr-frow,.gstr-btn,.gstr-sbtn{transition:none}.gstr-rcard:hover,.gstr-frow:hover,.gstr-btn-main:hover,.gstr-sbtn:hover{transform:none}}
         </style>
-
 
         <section class="gstr-hero">
             <div class="gstr-hero-bg"></div>
             <div class="gstr-hero-overlay"></div>
-            <div class="gstr-hero-content"><div class="container"><div class="row"><div class="col-lg-7">
+            <div class="gstr-hero-content"><div class="container"><div class="row"><div class="col-lg-8">
                 <div class="gstr-hero-badge">🚗 Трансфер GoSanatorium</div>
                 <h1 class="gstr-hero-title">Комфортный трансфер<br>до санатория</h1>
-                <p class="gstr-hero-sub">Встретим в аэропорту с табличкой и доставим до санатория — пунктуально и в комфорте</p>
+                <p class="gstr-hero-sub">Встретим в аэропорту с табличкой и доставим до санатория — пунктуально и в комфорте. Цена за автомобиль, без предоплаты.</p>
+                <div class="gstr-hero-cta">
+                    <a href="#transferBook" class="gstr-btn gstr-btn-main">Забронировать трансфер →</a>
+                    <a href="{{ $gsTrWa }}" target="_blank" rel="noopener" class="gstr-btn gstr-btn-wa"><i class="fab fa-whatsapp"></i> Написать в WhatsApp</a>
+                </div>
                 <div class="gstr-hero-pills">
                     <span class="gstr-hero-pill">✓ Без предоплаты</span>
                     <span class="gstr-hero-pill">✓ Мониторинг рейса</span>
@@ -1459,35 +1519,39 @@
                 <div class="gstr-uline"></div>
                 <div class="gstr-slabel">Популярные маршруты</div>
                 <h2 class="gstr-stitle">Цены на трансфер</h2>
-                @php
-                    // Task 35: prices come from Admin → Трансферы (transfer_routes, USD per car), shown in the visitor's currency.
-                    $gsTrRoutes = \Schema::hasTable('transfer_routes')
-                        ? \Modules\TourBooking\App\Models\TransferRoute::where('status', true)->orderBy('display_order')->orderBy('id')->get()
-                        : collect();
-                    $gsTrFrom = [
-                        'Heydar Aliyev International Airport' => 'Аэропорт Гейдар Алиев',
-                        'Ganja International Airport' => 'Аэропорт Гянджа',
-                        'Tbilisi International Airport' => 'Аэропорт Тбилиси',
-                        'Kutaisi International Airport' => 'Аэропорт Кутаиси',
-                    ];
-                @endphp
+                <p class="gstr-slead">Фиксированная цена за автомобиль — не за пассажира. Выберите маршрут, и мы подставим его в заявку.</p>
                 <div class="gstr-rgrid">
                     @foreach ($gsTrRoutes as $gsTr)
-                        <div class="gstr-rcard"><div class="gstr-ricon">{{ mb_stripos($gsTr->to_location, 'Баку') !== false ? '🏙️' : '✈️' }}</div><div class="gstr-rfrom">{{ $gsTrFrom[$gsTr->from_location] ?? $gsTr->from_location }}</div><div class="gstr-rto">→ {{ $gsTr->to_location }}{{ mb_stripos($gsTr->to_location, 'Баку') !== false ? ' (город)' : '' }}</div>
-                        @if ((float) $gsTr->base_price > 0)
-                            <div class="gstr-rprice">{{ currency((float) $gsTr->base_price) }}</div><div class="gstr-rper">за автомобиль</div>
-                        @else
-                            <div class="gstr-rprice" style="font-size:18px">По запросу</div><div class="gstr-rper">уточните у менеджера</div>
-                        @endif
+                        <div class="gstr-rcard">
+                            <div class="gstr-ricon"><i class="fas {{ mb_stripos($gsTr->to_location, 'Баку') !== false ? 'fa-city' : 'fa-plane-arrival' }}"></i></div>
+                            <div class="gstr-rfrom">{{ $gsTrFrom[$gsTr->from_location] ?? $gsTr->from_location }}</div>
+                            <div class="gstr-rto">→ {{ $gsTrTo($gsTr) }}</div>
+                            @if ((float) $gsTr->base_price > 0)
+                                <div class="gstr-rprice">{{ $gsTrPrice($gsTr->base_price) }}</div><div class="gstr-rper">за автомобиль</div>
+                            @else
+                                <div class="gstr-rprice req">По запросу</div><div class="gstr-rper">цену назовёт менеджер</div>
+                            @endif
+                            <button type="button" class="gstr-rbtn" data-gstr-route="r{{ $gsTr->id }}">Выбрать</button>
                         </div>
                     @endforeach
                 </div>
             </div>
         </section>
 
+        <section class="gstr-steps-sec">
+            <div class="container">
+                <div class="text-center" style="margin-bottom:40px"><div class="gstr-uline" style="margin:0 auto 14px"></div><h2 class="gstr-stitle" style="margin-bottom:0">Как это работает</h2></div>
+                <div class="gstr-steps">
+                    <div class="gstr-step"><div class="gstr-step-n">1</div><div class="gstr-step-t">Оставьте заявку</div><div class="gstr-step-d">Выберите маршрут, дату и укажите номер рейса — это займёт минуту.</div></div>
+                    <div class="gstr-step"><div class="gstr-step-n">2</div><div class="gstr-step-t">Получите подтверждение</div><div class="gstr-step-d">Менеджер свяжется с вами в течение 15 минут и подтвердит детали поездки.</div></div>
+                    <div class="gstr-step"><div class="gstr-step-n">3</div><div class="gstr-step-t">Вас встретят в аэропорту</div><div class="gstr-step-d">Водитель ждёт у выхода с табличкой. Оплата — по прилёту.</div></div>
+                </div>
+            </div>
+        </section>
+
         <section class="gstr-feat-sec">
             <div class="container">
-                <div class="text-center" style="margin-bottom:44px"><div class="gstr-uline" style="margin:0 auto 14px"></div><h2 class="gstr-stitle" style="margin-bottom:0">Почему выбирают нас</h2></div>
+                <div class="text-center" style="margin-bottom:40px"><div class="gstr-uline" style="margin:0 auto 14px"></div><h2 class="gstr-stitle" style="margin-bottom:0">Почему выбирают нас</h2></div>
                 <div class="gstr-fgrid">
                     <div class="gstr-frow"><div class="gstr-ficon"><i class="fas fa-clock"></i></div><div><div class="gstr-ftitle">Пунктуальность</div><div class="gstr-fdesc">Мониторинг рейсов — встретим точно по прилёту, даже при задержке</div></div></div>
                     <div class="gstr-frow"><div class="gstr-ficon"><i class="fas fa-id-card"></i></div><div><div class="gstr-ftitle">Встреча с табличкой</div><div class="gstr-fdesc">Водитель встретит с именной табличкой у выхода и поможет с багажом</div></div></div>
@@ -1497,7 +1561,7 @@
             </div>
         </section>
 
-        <section class="gstr-form-sec">
+        <section class="gstr-form-sec" id="transferBook">
             <div class="container" style="position:relative;z-index:2">
                 <div class="gstr-fwrap">
                     <h2 class="gstr-ftop-title">Забронировать трансфер</h2>
@@ -1516,24 +1580,30 @@
                     <form method="POST" action="{{ route('transfer-inquiry') }}" id="transferForm">
                         @csrf
                         <div class="gstr-fform-grid">
-                            <div class="gstr-fgroup full"><label class="gstr-flbl">Маршрут *</label>
-                            <select name="route" class="gstr-sel" required>
+                            <div class="gstr-fgroup full"><label class="gstr-flbl" for="gstrRoute">Маршрут *</label>
+                            <select name="route" id="gstrRoute" class="gstr-sel" required>
                                 <option value="">— Выберите маршрут —</option>
-                                <option value="airport_naftalan" @selected(old('route') == 'airport_naftalan')>Аэропорт Гейдар Алиев → Нафталан (49 ₼)</option>
-                                <option value="airport_lankaran" @selected(old('route') == 'airport_lankaran')>Аэропорт Гейдар Алиев → Ленкорань (49 ₼)</option>
-                                <option value="airport_baku" @selected(old('route') == 'airport_baku')>Аэропорт Гейдар Алиев → Баку (15 ₼)</option>
-                                <option value="ganja_naftalan" @selected(old('route') == 'ganja_naftalan')>Аэропорт Гянджа → Нафталан (по запросу)</option>
+                                @foreach ($gsTrRoutes as $gsTr)
+                                    <option value="r{{ $gsTr->id }}" @selected(old('route') == 'r' . $gsTr->id)>{{ $gsTrFrom[$gsTr->from_location] ?? $gsTr->from_location }} → {{ $gsTrTo($gsTr) }} — {{ (float) $gsTr->base_price > 0 ? $gsTrPrice($gsTr->base_price) : 'по запросу' }}</option>
+                                @endforeach
                             </select></div>
-                            <div class="gstr-fgroup"><label class="gstr-flbl">Дата *</label><input type="date" name="date" class="gstr-inp" value="{{ old('date') }}" required></div>
-                            <div class="gstr-fgroup"><label class="gstr-flbl">Время прилёта</label><input type="time" name="transfer_time" class="gstr-inp" value="{{ old('transfer_time') }}"></div>
-                            <div class="gstr-fgroup"><label class="gstr-flbl">Номер рейса</label><input type="text" name="flight_number" class="gstr-inp" placeholder="J2 123" value="{{ old('flight_number') }}"></div>
-                            <div class="gstr-fgroup"><label class="gstr-flbl">Имя и фамилия *</label><input type="text" name="full_name" class="gstr-inp" placeholder="Ваше имя" value="{{ old('full_name') }}" required></div>
-                            <div class="gstr-fgroup"><label class="gstr-flbl">Телефон *</label><input type="tel" name="phone" class="gstr-inp" placeholder="+994 55 ..." value="{{ old('phone') }}" required></div>
-                            <div class="gstr-fgroup"><label class="gstr-flbl">Email</label><input type="email" name="email" class="gstr-inp" placeholder="your@email.com" value="{{ old('email') }}"></div>
-                            <div class="gstr-fgroup full"><label class="gstr-flbl">Особые пожелания</label><textarea name="special_requests" class="gstr-ta" placeholder="Детское кресло, количество пассажиров...">{{ old('special_requests') }}</textarea></div>
+                            <div class="gstr-fgroup"><label class="gstr-flbl" for="gstrDate">Дата *</label><input type="date" id="gstrDate" name="date" class="gstr-inp" min="{{ now()->toDateString() }}" value="{{ old('date') }}" required></div>
+                            <div class="gstr-fgroup"><label class="gstr-flbl" for="gstrTime">Время прилёта</label><input type="time" id="gstrTime" name="transfer_time" class="gstr-inp" value="{{ old('transfer_time') }}"></div>
+                            <div class="gstr-fgroup"><label class="gstr-flbl" for="gstrFlight">Номер рейса</label><input type="text" id="gstrFlight" name="flight_number" class="gstr-inp" placeholder="J2 123" value="{{ old('flight_number') }}"></div>
+                            <div class="gstr-fgroup"><label class="gstr-flbl" for="gstrPax">Пассажиров</label>
+                            <select name="passengers" id="gstrPax" class="gstr-sel">
+                                @foreach (['1', '2', '3', '4', '5', '6', '7+'] as $gsPax)
+                                    <option value="{{ $gsPax }}" @selected(old('passengers', '2') == $gsPax)>{{ $gsPax }}</option>
+                                @endforeach
+                            </select></div>
+                            <div class="gstr-fgroup"><label class="gstr-flbl" for="gstrName">Имя и фамилия *</label><input type="text" id="gstrName" name="full_name" class="gstr-inp" placeholder="Ваше имя" autocomplete="name" value="{{ old('full_name') }}" required></div>
+                            <div class="gstr-fgroup"><label class="gstr-flbl" for="gstrPhone">Телефон / WhatsApp *</label><input type="tel" id="gstrPhone" name="phone" class="gstr-inp" placeholder="+994 55 ..." autocomplete="tel" value="{{ old('phone') }}" required></div>
+                            <div class="gstr-fgroup full"><label class="gstr-flbl" for="gstrEmail">Email</label><input type="email" id="gstrEmail" name="email" class="gstr-inp" placeholder="your@email.com" autocomplete="email" value="{{ old('email') }}"></div>
+                            <div class="gstr-fgroup full"><label class="gstr-flbl" for="gstrNote">Особые пожелания</label><textarea id="gstrNote" name="special_requests" class="gstr-ta" placeholder="Детское кресло, много багажа, название санатория...">{{ old('special_requests') }}</textarea></div>
                         </div>
                         <button type="submit" class="gstr-sbtn" id="submitBtn">Забронировать трансфер →</button>
                     </form>
+                    <div class="gstr-or">или сразу напишите нам в <a href="{{ $gsTrWa }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a></div>
                     <div class="gstr-gnotes">
                         <span class="gstr-gnote"><i class="fas fa-ban"></i> Без предоплаты</span>
                         <span class="gstr-gnote"><i class="fas fa-shield-alt"></i> Бесплатная отмена</span>
@@ -1542,7 +1612,31 @@
                 </div>
             </div>
         </section>
-        <script>document.getElementById('transferForm').addEventListener('submit',function(){var b=document.getElementById('submitBtn');b.textContent='Отправка...';b.disabled=true;});</script>
+
+        <section class="gstr-faq-sec">
+            <div class="container">
+                <div class="text-center" style="margin-bottom:36px"><div class="gstr-uline" style="margin:0 auto 14px"></div><h2 class="gstr-stitle" style="margin-bottom:0">Частые вопросы о трансфере</h2></div>
+                <div class="gstr-faq">
+                    @foreach ($gsTrFaq as $i => [$q, $a])
+                        <details @if($i === 0) open @endif><summary>{{ $q }}</summary><p>{{ $a }}</p></details>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+        <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $gsTrFaq)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+        <script>
+        (function(){
+            var form=document.getElementById('transferForm'),sel=document.getElementById('gstrRoute');
+            form.addEventListener('submit',function(){var b=document.getElementById('submitBtn');b.textContent='Отправка...';b.disabled=true;});
+            document.querySelectorAll('[data-gstr-route]').forEach(function(btn){
+                btn.addEventListener('click',function(){
+                    sel.value=btn.getAttribute('data-gstr-route');sel.classList.add('picked');
+                    document.getElementById('transferBook').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+                    setTimeout(function(){document.getElementById('gstrDate').focus({preventScroll:true});},450);
+                });
+            });
+        })();
+        </script>
 
 
     {{-- ================================================================ --}}
