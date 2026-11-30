@@ -678,8 +678,8 @@
 
         @media (max-width: 575px) {
             .hero {
-                height: 45vh;
-                min-height: 340px;
+                height: 40vh;
+                min-height: 290px;
             }
 
             .hero__title {
