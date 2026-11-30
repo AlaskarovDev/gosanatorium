@@ -12,3 +12,18 @@
   </svg>
   <span class="wa-float-label">Забронировать</span>
 </a>
+<script>
+// Phones: while the home search form is on screen, the floating WhatsApp / chat buttons step aside so they do not cover "Search"
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  function init() {
+    var form = document.querySelector('.tg-hero-static .tg-booking-form-wrap');
+    if (!form) return;
+    var root = document.documentElement;
+    new IntersectionObserver(function (entries) {
+      root.classList.toggle('gs-over-search', entries[0].isIntersecting && window.innerWidth <= 575);
+    }).observe(form);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
