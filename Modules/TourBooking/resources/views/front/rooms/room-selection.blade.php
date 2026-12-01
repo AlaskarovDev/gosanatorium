@@ -3106,6 +3106,10 @@ body.booking-modal-open div[data-pf-id] { display: none !important; }
         document.getElementById('childrenPlus').disabled = total >= maxG;
     }
     
+    function escapeHtmlRs(t) {
+        return String(t).replace(/[&<>"']/g, function(c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; });
+    }
+
     // Price from the search (same as the room card) + optional add-ons per night
     function calculateQuotePrice() {
         var nights = bookingData.quoteNights;
@@ -3118,7 +3122,7 @@ body.booking-modal-open div[data-pf-id] { display: none !important; }
         });
         if (bookingData.quoteStayDiscount) {
             var sd = String(bookingData.quoteStayDiscount).split('|');
-            breakdownHtml += '<div class="price-row rs-quote-line rs-quote-disc"><span>Скидка ' + sd[0] + '%</span><span>−' + priceHtml(sd[1]) + '</span></div>';
+            breakdownHtml += '<div class="price-row rs-quote-line rs-quote-disc"><span>' + (sd[2] ? escapeHtmlRs(sd.slice(2).join('|')) : 'Скидка ' + sd[0] + '%') + '</span><span>−' + priceHtml(sd[1]) + '</span></div>';
         }
         Object.keys(bookingData.selectedOptional || {}).forEach(function(k) {
             var ex = bookingData.selectedOptional[k];

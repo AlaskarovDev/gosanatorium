@@ -12,6 +12,7 @@ use Modules\TourBooking\App\Models\RoomOccupancyPrice;
 use Modules\TourBooking\App\Models\Season;
 use Modules\TourBooking\App\Models\SeasonPrice;
 use Modules\TourBooking\App\Models\ServiceDateDiscount;
+use Modules\TourBooking\App\Models\ServiceFreeNightOffer;
 use Modules\TourBooking\App\Models\ServiceRoom;
 use Modules\TourBooking\App\Models\ServiceStayDiscount;
 
@@ -38,6 +39,11 @@ final class RoomPricing
     private static ?bool $discountsReady = null;
 
     private static ?bool $stayReady = null;
+
+    private static ?bool $offersReady = null;
+
+    /** @var array<int, Collection<int, ServiceFreeNightOffer>> «ночи в подарок» offers per service id */
+    private array $freeNightOffers = [];
 
     /** @var array<int, array> length-of-stay tiers per room id: [key][adults] => list of [min, max|null, price] */
     private array $tiers = [];
@@ -116,12 +122,52 @@ final class RoomPricing
         return self::$stayReady;
     }
 
+    public static function offersReady(): bool
+    {
+        if (self::$offersReady === null) {
+            try {
+                self::$offersReady = Schema::hasTable('service_free_night_offers');
+            } catch (\Throwable) {
+                self::$offersReady = false;
+            }
+        }
+
+        return self::$offersReady;
+    }
+
+    /** @param Collection<int, ServiceFreeNightOffer> $offers preloaded offers (tests) */
+    public function setFreeNightOffers(int $serviceId, Collection $offers): void
+    {
+        $this->freeNightOffers[$serviceId] = $offers;
+    }
+
+    /** The matching «ночи в подарок» offer with the most free nights, or null. */
+    public function freeNightOfferFor(int $serviceId, CarbonInterface $checkIn, int $nights): ?ServiceFreeNightOffer
+    {
+        if (! isset($this->freeNightOffers[$serviceId])) {
+            $this->freeNightOffers[$serviceId] = self::offersReady()
+                ? ServiceFreeNightOffer::query()->where('service_id', $serviceId)->where('status', true)->get()
+                : collect();
+        }
+        $best = null;
+        foreach ($this->freeNightOffers[$serviceId] as $offer) {
+            if ($offer->matches($checkIn, $nights)
+                && ($best === null || $offer->free_nights > $best->free_nights
+                    || ($offer->free_nights === $best->free_nights && $offer->pay_nights < $best->pay_nights))) {
+                $best = $offer;
+            }
+        }
+
+        return $best;
+    }
+
     /** Tests: switch the optional tables on/off without a database. */
     public static function setReady(?bool $grid = null, ?bool $dateDiscounts = null, ?bool $stay = null): void
     {
         self::$tableReady = $grid;
         self::$discountsReady = $dateDiscounts;
         self::$stayReady = $stay;
+        self::$offersReady = $stay === null ? null : false;
     }
 
     /** Length-of-stay tiers of a room: [ 'base' | seasonId => [ adults => [[min, max|null, price], …] ] ]. */
@@ -374,6 +420,107 @@ final class RoomPricing
      * @return array{nights:int,total:float,list_total:float,per_night:float,has_discount:bool,discount_percent:int,adults:int,nights_detail:array}|null
      */
     public function quote(ServiceRoom $room, CarbonInterface $checkIn, CarbonInterface $checkOut, int $adults, int $children = 0): ?array
+    {
+        $quote = $this->regularQuote($room, $checkIn, $checkOut, $adults, $children);
+        if ($quote === null) {
+            return null;
+        }
+        $offer = $this->freeNightOfferFor((int) $room->service_id, Carbon::parse($checkIn->toDateString()), $quote['nights']);
+        if ($offer === null) {
+            return $quote;
+        }
+        $promo = $this->offerQuote($room, Carbon::parse($checkIn->toDateString()), $quote['nights'], $adults, $children, $offer);
+
+        // The guest always gets the lower price: the offer only when it is cheaper than the normal stay.
+        return $promo !== null && $promo['total'] < $quote['total'] - 0.005 ? $promo : $quote;
+    }
+
+    /**
+     * Stay with a «ночи в подарок» offer: every night at the offer's price season (own season when none),
+     * then free_nights of them are free. Not combined with date or stay discounts. Null when a price is missing.
+     */
+    private function offerQuote(ServiceRoom $room, CarbonInterface $checkIn, int $nights, int $adults, int $children, ServiceFreeNightOffer $offer): ?array
+    {
+        $grid = $this->grid($room);
+        $ratio = self::ratioFor($room);
+        $priceKey = $offer->price_season_id && isset($grid[$offer->price_season_id]) ? $offer->price_season_id : null;
+        $priceSeason = $priceKey ? $this->seasons->get($priceKey) : null;
+        $children = max(0, $children);
+        $childPriced = $children > 0;
+        $subtotal = 0.0;
+        $detail = [];
+        for ($i = 0; $i < $nights; $i++) {
+            $night = $checkIn->copy()->addDays($i);
+            $season = $priceKey ? $priceSeason : $this->seasonForDate($night, (int) $room->service_id);
+            $key = $priceKey ?? ($season ? $season->id : self::BASE);
+            $list = $grid[$key][$adults] ?? null;
+            if ($list === null) {
+                return null;
+            }
+            $childList = 0.0;
+            if ($children > 0) {
+                $one = $grid[$key][self::CHILD] ?? $grid[self::BASE][self::CHILD] ?? null;
+                if ($one === null) {
+                    $childPriced = false;
+                } else {
+                    $childList = $one * $children;
+                }
+            }
+            $pay = round(($list + $childList) * $ratio, 2);
+            $subtotal += $pay;
+            $detail[] = [
+                'date'   => $night->toDateString(),
+                'season' => $season?->name,
+                'list'   => $list + $childList,
+                'children_list' => $childList,
+                'date_discount' => 0.0,
+                'price'  => $pay,
+            ];
+        }
+        $subtotal = round($subtotal, 2);
+
+        $lines = [];
+        foreach ($detail as $d) {
+            $last = count($lines) - 1;
+            if ($last >= 0 && abs($lines[$last]['price'] - $d['price']) < 0.005) {
+                $lines[$last]['nights']++;
+                $lines[$last]['amount'] = round($lines[$last]['amount'] + $d['price'], 2);
+            } else {
+                $lines[] = ['nights' => 1, 'price' => $d['price'], 'amount' => $d['price'], 'season' => $d['season']];
+            }
+        }
+
+        // Free nights: their share of the stay (= free × price per night when all nights cost the same)
+        $free = round($subtotal * $offer->free_nights / $nights, 2);
+        $total = round($subtotal - $free, 2);
+        $percent = round($offer->free_nights / $nights * 100, 2);
+        $label = $offer->label();
+
+        return [
+            'nights'           => $nights,
+            'subtotal'         => $subtotal,
+            'lines'            => $lines,
+            'tier_price'       => false,
+            'stay_discount_percent' => $percent,
+            'stay_discount_amount'  => $free,
+            'stay_discount_rules'   => [['label' => $label, 'percent' => $percent]],
+            'free_nights_offer'     => ['label' => $label, 'pay' => $offer->pay_nights, 'free' => $offer->free_nights],
+            'adults'           => $adults,
+            'children'         => $children,
+            'child_priced'     => $childPriced,
+            'total'            => $total,
+            'list_total'       => $subtotal,
+            'per_night'        => round($total / $nights, 2),
+            'has_discount'     => $free > 0,
+            'discount_percent' => (int) round($percent),
+            'date_discount'    => false,
+            'stay_discount'    => $free > 0,
+            'nights_detail'    => $detail,
+        ];
+    }
+
+    /** Normal price of a stay (seasons, tiers, date and stay discounts), see quote(). */
+    private function regularQuote(ServiceRoom $room, CarbonInterface $checkIn, CarbonInterface $checkOut, int $adults, int $children = 0): ?array
     {
         $checkIn = Carbon::parse($checkIn->toDateString());
         $checkOut = Carbon::parse($checkOut->toDateString());

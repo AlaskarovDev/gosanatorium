@@ -300,7 +300,7 @@
                                     <div>{{ $rsLine['nights'] }} {{ $rsNightsWord($rsLine['nights']) }} × {!! currency_span($rsLine['price']) !!} = {!! currency_span($rsLine['amount']) !!}</div>
                                 @endforeach
                                 @if(!empty($rsQuote['stay_discount']))
-                                    <div class="rc-breakdown-disc">Скидка {{ rtrim(rtrim(number_format($rsQuote['stay_discount_percent'], 2, '.', ''), '0'), '.') }}%: −{!! currency_span($rsQuote['stay_discount_amount']) !!}</div>
+                                    <div class="rc-breakdown-disc">{{ !empty($rsQuote['free_nights_offer']) ? $rsQuote['free_nights_offer']['label'] : 'Скидка ' . rtrim(rtrim(number_format($rsQuote['stay_discount_percent'], 2, '.', ''), '0'), '.') . '%' }}: −{!! currency_span($rsQuote['stay_discount_amount']) !!}</div>
                                 @endif
                             </div>
                         @endif
@@ -394,7 +394,7 @@
                             data-quote-total="{{ number_format($rsQuote['total'], 2, '.', '') }}"
                             data-quote-nights="{{ $rsQuote['nights'] }}"
                             data-quote-lines='{!! e(json_encode(array_map(fn ($l) => ['n' => $l['nights'], 'p' => $l['price'], 'a' => $l['amount']], (!empty($rsQuote['tier_price']) || !empty($rsQuote['stay_discount'])) ? ($rsQuote['lines'] ?? []) : []))) !!}'
-                            data-quote-stay-discount="{{ !empty($rsQuote['stay_discount']) ? rtrim(rtrim(number_format($rsQuote['stay_discount_percent'], 2, '.', ''), '0'), '.') . '|' . number_format($rsQuote['stay_discount_amount'], 2, '.', '') : '' }}"
+                            data-quote-stay-discount="{{ !empty($rsQuote['stay_discount']) ? rtrim(rtrim(number_format($rsQuote['stay_discount_percent'], 2, '.', ''), '0'), '.') . '|' . number_format($rsQuote['stay_discount_amount'], 2, '.', '') . (!empty($rsQuote['free_nights_offer']) ? '|' . $rsQuote['free_nights_offer']['label'] : '') : '' }}"
                             data-quote-child-priced="{{ !empty($rsQuote['child_priced']) ? 1 : 0 }}"
                             data-max-guests="{{ $maxGuests }}"
                             data-extras='{!! $roomExtrasJson !!}'
