@@ -122,32 +122,24 @@ final class Disease extends Model
     }
 
     /**
-     * Photo credits of the bundled cover images (Wikimedia Commons), keyed by file name.
+     * Bundled cover photos (public/images/diseases/{slug}.jpg) are CC0 stock photos (StockSnap / rawpixel public domain):
+     * no attribution is required, so no photo credit line is shown.
      */
-    private const IMAGE_CREDITS = [
-        'sustavy.jpg' => 'Hilahalumit, CC BY-SA 4.0',
-        'kozha.jpg' => 'Harrison Keely, CC BY 4.0',
-        'nevrologiya.jpg' => 'Harrison Keely, CC BY 4.0',
-        'zhkt.jpg' => 'Dekanosidzeee, CC BY-SA 4.0',
-        'urologiya.jpg' => 'Schwede66, CC BY-SA 4.0',
-        'kardio.jpg' => 'formulatehealth, CC BY 2.0',
-        'metabolizm.jpg' => 'USDA / Lance Cheung, public domain',
-        'lor.jpg' => 'BCIT, CC BY 4.0',
-        'dyhanie.jpg' => 'Altay Mahmudi, CC BY-SA 4.0',
-        'pochki.jpg' => 'Lizi Otiashvili, CC BY-SA 4.0',
-        'allergiya.jpg' => 'Vyacheslav Argenberg, CC BY 4.0',
-        'oftalmologiya.jpg' => 'Kwameghana, CC BY-SA 4.0',
-    ];
-
     public function getImageCreditAttribute(): ?string
     {
-        $credit = self::IMAGE_CREDITS[basename((string) $this->image)] ?? null;
-
-        return $credit ? 'Photo: ' . $credit . ' / Wikimedia Commons' : null;
+        return null;
     }
 
     public function getImageUrlAttribute(): string
     {
-        return asset($this->image ?: 'images/diseases/placeholder.svg');
+        // A bundled default cover (images/diseases/…) is replaced by the direction's own photo when one is bundled,
+        // e.g. «Гинекология» pointed at urologiya.jpg and «Диабет» at metabolizm.jpg. Admin uploads are kept as is.
+        $image = (string) $this->image;
+        if (($image === '' || str_starts_with($image, 'images/diseases/')) && $this->slug
+            && is_file(public_path('images/diseases/' . $this->slug . '.jpg'))) {
+            return asset('images/diseases/' . $this->slug . '.jpg');
+        }
+
+        return asset($image ?: 'images/diseases/placeholder.svg');
     }
 }

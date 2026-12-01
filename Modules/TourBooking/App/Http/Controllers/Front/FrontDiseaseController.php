@@ -31,14 +31,24 @@ final class FrontDiseaseController extends Controller
     /** /napravleniya-lecheniya: all treatment directions with a short text. */
     public function directions(): View
     {
-        $diseases = Disease::visible()->ordered()->get();
+        $diseases = Disease::visible()->ordered()
+            ->withCount(['sanatoriums as active_sanatoriums_count' => fn ($q) => $q->where('services.status', true)])
+            ->get();
+
+        // Distinct active sanatoriums across the listed directions (one sanatorium usually treats several).
+        $sanatoriumTotal = $diseases->isEmpty() ? 0 : \Illuminate\Support\Facades\DB::table('disease_sanatorium')
+            ->join('services', 'services.id', '=', 'disease_sanatorium.sanatorium_id')
+            ->whereIn('disease_sanatorium.disease_id', $diseases->pluck('id'))
+            ->where('services.status', true)
+            ->distinct()
+            ->count('disease_sanatorium.sanatorium_id');
 
         $this->applySeo('treatment-directions', [
             'title'       => 'Направления лечения в санаториях Азербайджана и Грузии',
             'description' => 'Направления лечения: суставы, кожа, неврология, гинекология, урология, ЖКТ, диабет и другие. Выберите направление и подберите санаторий.',
         ]);
 
-        return view('tourbooking::front.diseases.directions', compact('diseases'));
+        return view('tourbooking::front.diseases.directions', compact('diseases', 'sanatoriumTotal'));
     }
 
     public function show(string $slug): View|RedirectResponse
