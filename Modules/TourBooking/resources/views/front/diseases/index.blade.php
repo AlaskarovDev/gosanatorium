@@ -94,7 +94,7 @@
 @foreach ($diseases as $disease)
   <a href="{{ route('diseases.show', ['slug' => $disease->slug]) }}" class="dg-card">
     @if ($disease->image)
-      <img src="{{ asset($disease->image) }}" alt="{{ $disease->name }}" loading="lazy">
+      <img src="{{ $disease->image_url }}" alt="{{ $disease->name }}" loading="lazy">
     @endif
     <div class="dg-overlay"></div>
     <span class="dg-title">{{ $disease->name }}</span>
