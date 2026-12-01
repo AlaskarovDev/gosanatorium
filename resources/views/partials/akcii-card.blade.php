@@ -4,6 +4,10 @@
     $img = $item->image ?: ($svc?->thumbnail?->file_path);
     $img = is_string($img) && $img !== '' ? $img : null;
     $name = $item->sanatorium_name ?: ($svc?->translation?->title);
+    // «Чинар (Chinar Hotel Spa Naftalan)» → «Чинар»: one short name on the card
+    $name = $name ? (trim(preg_replace('/\s*\(.*?\)\s*/u', ' ', $name)) ?: $name) : null;
+    // «-10%» → «−10%» (same minus sign on every badge)
+    $badge = !empty($item->badge_text) ? preg_replace('/^-(?=\d)/u', '−', trim($item->badge_text)) : null;
     // Rating only from published reviews (5-point scale)
     $rvAvg = $svc ? \Modules\TourBooking\App\Models\Review::where('service_id', $svc->id)->where('status', true)->avg('rating') : null;
     $rating = $rvAvg ? number_format((float) $rvAvg, 1) : null;
@@ -27,8 +31,8 @@
         @if (!$ph && \App\Services\NewYearMode::showBadge($item))
             <span class="ny-badge">🎁 Новогоднее предложение</span>
         @endif
-        @if (!empty($item->badge_text))
-            <span class="gsp-pct promo-card__badge">{{ $item->badge_text }}</span>
+        @if ($badge)
+            <span class="gsp-pct promo-card__badge">{{ $badge }}</span>
         @elseif ($pct)
             <span class="gsp-pct promo-card__badge">−{{ $pct }}%</span>
         @endif
@@ -50,11 +54,13 @@
             </div>
         @endif
         @if (!$ph && $item->valid_until)
-            <div class="gsp-valid promo-card__date">До {{ $item->valid_until->locale('ru')->translatedFormat('j F Y') }}</div>
+            <div class="gsp-meta">
+                <span class="gsp-valid promo-card__date">Действует до {{ $item->valid_until->locale('ru')->translatedFormat('j F') }}</span>
+                @if ($countdown)
+                    <span class="gsp-timer">{{ $countdown }}</span>
+                @endif
+            </div>
         @endif
-        @if ($countdown)
-            <div class="gsp-timer">{{ $countdown }}</div>
-        @endif
-        <a class="gsp-btn promo-card__btn" href="{{ !$ph && $item->slug ? $item->detail_url : url('/akcii') }}">Подробнее →</a>
+        <a class="gsp-btn promo-card__btn" href="{{ !$ph && $item->slug ? $item->detail_url : url('/akcii') }}">Условия акции →</a>
     </div>
 </div>

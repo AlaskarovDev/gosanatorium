@@ -124,7 +124,10 @@ class Akcii extends Model
      */
     public function shortText(int $limit = 110): string
     {
-        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $this->description), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $text = html_entity_decode(strip_tags((string) $this->description), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        // Plain card text: no emoji, bullets or divider lines
+        $text = preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{20E3}\x{200D}]|[•━─]+/u', ' ', $text);
+        $text = trim(preg_replace('/\s+/u', ' ', $text));
         if (mb_strlen($text) <= $limit) {
             return $text;
         }
