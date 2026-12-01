@@ -133,6 +133,16 @@ final class FrontDiseaseController extends Controller
             'has_stars'    => $all->contains(fn ($s) => (int) $s->stars > 0),
         ];
 
+        // Hero: catalog facts and the resorts with the most sanatoriums (quick links)
+        $hero = [
+            'total'     => $all->count(),
+            'countries' => $options['countries']->count(),
+            'price_min' => $options['price_min'],
+            'resorts'   => $all->filter(fn (Service $s) => $s->destination)->groupBy('destination_id')
+                ->map(fn ($g) => ['id' => (int) $g->first()->destination->id, 'name' => preg_split('/\s+[\x{2013}\x{2014}-]\s+|\s*,\s*/u', (string) $g->first()->destination->name)[0] ?? $g->first()->destination->name, 'count' => $g->count()])
+                ->sortByDesc('count')->take(6)->values(),
+        ];
+
         $list = $all->filter(function (Service $s) use ($f, $disease) {
             if ($f['disease'] !== '' && (! $disease || ! $s->diseases->contains('id', $disease->id))) {
                 return false;
@@ -212,7 +222,7 @@ final class FrontDiseaseController extends Controller
             'description' => 'Каталог санаториев Нафталана и Грузии: цены, лечение, отзывы.',
         ]);
 
-        return view('tourbooking::front.diseases.sanatoriums', compact('services', 'disease', 'filtersActive', 'f', 'sort', 'view', 'options', 'mapPoints'));
+        return view('tourbooking::front.diseases.sanatoriums', compact('services', 'disease', 'filtersActive', 'f', 'sort', 'view', 'options', 'mapPoints', 'hero'));
     }
 
     /** Map marker data: real coordinates (admin) or the ones in the Google Maps link; null when unknown. */
