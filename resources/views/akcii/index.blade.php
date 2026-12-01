@@ -8,31 +8,22 @@
 
 @push('style_section')
 <style>
-    .gsspecials-hero { background: linear-gradient(135deg, #1a9e87 0%, #2ec4a9 50%, #17b09a 100%) !important; padding: 80px 20px !important; text-align: center !important; color: #ffffff !important; }
+    .gsspecials-hero { background: linear-gradient(135deg, #1a9e87 0%, #2ec4a9 50%, #17b09a 100%) !important; padding: 80px 20px 48px !important; text-align: center !important; color: #ffffff !important; }
     .gsspecials-hero h1 { color: #ffffff !important; font-size: 36px !important; font-weight: 700 !important; margin: 0 0 12px !important; }
-    .gsspecials-hero p { color: #ffffff !important; opacity: 0.9 !important; font-size: 18px !important; margin: 0 !important; }
-    .fakcii-header { background: #f4faf9 !important; padding: 48px 0 !important; text-align: center !important; }
-    .fakcii-label { display: block !important; color: #1a9e87 !important; font-size: 14px !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: 1px !important; margin-bottom: 8px !important; }
-    .fakcii-title { font-size: 34px !important; font-weight: 700 !important; color: #1f2d3d !important; margin: 0 0 12px !important; }
-    .fakcii-subtitle { font-size: 16px !important; color: #6b7280 !important; margin: 0 !important; }
-    .fakcii-section { background: #ffffff !important; padding: 60px 0 !important; }
-    .fakcii-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 24px !important; }
-    .fakcii-card { background: #ffffff !important; border-radius: 12px !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; }
-    .fakcii-img { display: block !important; width: 100% !important; height: 200px !important; object-fit: cover !important; }
-    .fakcii-placeholder { display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; height: 200px !important; background: linear-gradient(135deg, #1a9e87, #2ec4a9) !important; color: #ffffff !important; font-size: 48px !important; font-weight: 700 !important; }
-    .fakcii-body { padding: 20px !important; display: flex !important; flex-direction: column !important; flex: 1 !important; }
-    .fakcii-sanatorium { color: #1a9e87 !important; font-size: 13px !important; margin-bottom: 4px !important; }
-    .fakcii-card-title { font-size: 16px !important; font-weight: 700 !important; color: #1f2d3d !important; margin: 0 !important; }
-    .fakcii-desc { color: #6b7280 !important; font-size: 14px !important; margin: 8px 0 0 !important; }
-    .fakcii-row { display: flex !important; align-items: center !important; justify-content: space-between !important; margin-top: auto !important; padding-top: 12px !important; }
-    .fakcii-badge { background: #1a9e87 !important; color: #ffffff !important; font-size: 13px !important; font-weight: 700 !important; padding: 4px 10px !important; border-radius: 6px !important; }
-    .fakcii-valid { color: #6b7280 !important; font-size: 13px !important; }
-    .fakcii-btn { display: block !important; width: 100% !important; background: #1a9e87 !important; color: #ffffff !important; text-align: center !important; border-radius: 8px !important; margin-top: 12px !important; padding: 10px 16px !important; font-weight: 600 !important; text-decoration: none !important; }
-    .fakcii-btn:hover { background: #158572 !important; color: #ffffff !important; }
+    .gsspecials-hero p { color: #ffffff !important; opacity: 0.92 !important; font-size: 18px !important; line-height: 1.5 !important; max-width: 640px !important; margin: 0 auto !important; }
+    .gsspecials-count { display: inline-block !important; margin-top: 18px !important; padding: 6px 14px !important; border-radius: 20px !important; background: rgba(255,255,255,.18) !important; font-size: 14px !important; font-weight: 600 !important; }
+    .fakcii-section { background: #ffffff !important; padding: 48px 0 64px !important; }
     .fakcii-empty { text-align: center !important; color: #6b7280 !important; }
     .fakcii-pagination { margin-top: 40px !important; display: flex !important; justify-content: center !important; }
-    @media (max-width: 991px) { .fakcii-grid { grid-template-columns: repeat(2, 1fr) !important; } }
-    @media (max-width: 575px) { .fakcii-grid { grid-template-columns: 1fr !important; } .fakcii-title { font-size: 26px !important; } }
+    .fakcii-help { margin-top: 56px !important; background: #f4faf9 !important; border-radius: 16px !important; padding: 32px !important; }
+    .fakcii-help h2 { font-size: 22px !important; font-weight: 700 !important; color: #1f2937 !important; margin: 0 0 20px !important; }
+    .fakcii-steps { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 20px !important; margin: 0 0 24px !important; padding: 0 !important; list-style: none !important; counter-reset: fstep; }
+    .fakcii-steps li { counter-increment: fstep; display: flex !important; gap: 12px !important; color: #374151 !important; font-size: 15px !important; line-height: 1.5 !important; }
+    .fakcii-steps li::before { content: counter(fstep); flex: 0 0 32px; height: 32px; border-radius: 50%; background: #1a9e87; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .fakcii-steps b { display: block; color: #1f2937; }
+    .fakcii-help-cta { display: inline-flex !important; align-items: center !important; gap: 8px !important; background: #25d366 !important; color: #fff !important; padding: 12px 22px !important; border-radius: 10px !important; font-weight: 600 !important; text-decoration: none !important; }
+    .fakcii-help-cta:hover { background: #1da851 !important; color: #fff !important; }
+    @media (max-width: 767px) { .gsspecials-hero { padding: 80px 16px 32px !important; } .gsspecials-hero h1 { font-size: 28px !important; } .gsspecials-hero p { font-size: 16px !important; } .fakcii-section { padding: 32px 0 48px !important; } .fakcii-steps { grid-template-columns: 1fr !important; } .fakcii-help { padding: 24px 20px !important; margin-top: 40px !important; } }
 </style>
 @endpush
 
@@ -40,7 +31,11 @@
 
     <div class="gsspecials-hero">
         <h1>Акции и скидки в санаториях</h1>
-        <p>Выгодные предложения для вашего отдыха и лечения</p>
+        <p>Скидки и ночи в подарок в санаториях Нафталана и Грузии. Срок действия указан на каждой карточке.</p>
+        @if (!$placeholders && $akcii->total())
+            @php $n = $akcii->total(); $w = ($n % 100 >= 11 && $n % 100 <= 14) ? 'акций' : ($n % 10 === 1 ? 'акция' : (($n % 10 >= 2 && $n % 10 <= 4) ? 'акции' : 'акций')); @endphp
+            <span class="gsspecials-count">Сейчас {{ $n % 10 === 1 && $n % 100 !== 11 ? 'действует' : 'действуют' }} {{ $n }} {{ $w }}</span>
+        @endif
     </div>
 
 @include('partials.page_crumbs', ['crumbs' => \App\Support\Breadcrumbs::promo()])
@@ -59,6 +54,16 @@
             @else
                 <p class="fakcii-empty">Пока нет активных акций.</p>
             @endif
+
+            <div class="fakcii-help">
+                <h2>Как забронировать по акции</h2>
+                <ol class="fakcii-steps">
+                    <li><span><b>Выберите акцию</b>Откройте условия и проверьте сроки и минимальное число ночей.</span></li>
+                    <li><span><b>Напишите нам</b>Менеджер проверит свободные номера на ваши даты и рассчитает цену со скидкой.</span></li>
+                    <li><span><b>Без предоплаты</b>Бронирование бесплатное, оплата при заселении в санаторий.</span></li>
+                </ol>
+                <a class="fakcii-help-cta" href="https://wa.me/994519158894" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Написать в WhatsApp</a>
+            </div>
         </div>
     </section>
 @endsection
