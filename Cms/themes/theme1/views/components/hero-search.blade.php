@@ -293,5 +293,94 @@
         .tg-hero-static .tg-booking-form-tabs .nav-links { padding: 6px 11px !important; }
         .tg-hero-static .tg-booking-form-tabs .nav-links .icon { margin-right: 4px; }
     }
+    /* ---- Mobil (rəqib analizi 02.12.2026): tab-lar + sahələr tək ağ kartın içində.
+       Tab-lar seqment düymələr (ikon üstdə), hər sahə ayrıca çərçivəli qutu, böyük "Поиск" ---- */
+@media (max-width: 767px) {
+    .tg-hero-static .tg-booking-form-wrap {
+        background: #fff !important;
+        border-radius: 22px !important;
+        padding: 10px 12px 14px !important;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, .25) !important;
+        margin: 0 4px;
+    }
+    .tg-hero-static .tg-booking-form-tabs { margin-bottom: 12px !important; }
+    .tg-hero-static .tg-booking-form-tabs .nav-tab {
+        display: flex; flex-wrap: nowrap; gap: 4px !important;
+        background: #f2f3f8; border-radius: 16px; padding: 4px;
+    }
+    .tg-hero-static .tg-booking-form-tabs .nav-links {
+        flex: 1 1 0; min-width: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+        padding: 9px 4px !important;
+        border-radius: 12px; border: 0 !important;
+        background: transparent;
+        color: #4b5563 !important;
+        font-size: 13px !important; font-weight: 600; line-height: 1.2;
+    }
+    .tg-hero-static .tg-booking-form-tabs .nav-links:hover { background: rgba(0,0,0,.04); }
+    .tg-hero-static .tg-booking-form-tabs .nav-links.active {
+        background: var(--tg-theme-primary) !important;
+        color: #fff !important;
+        box-shadow: 0 4px 12px rgba(80, 20, 220, .28);
+    }
+    .tg-hero-static .tg-booking-form-tabs .nav-links .icon { margin: 0 !important; font-size: 18px; line-height: 1; display: flex; height: 20px; align-items: center; }
+    .tg-hero-static .tg-booking-form-tabs .nav-links .icon img { width: 22px; height: auto; opacity: .75; }
+    .tg-hero-static .tg-booking-form-tabs .nav-links.active .icon img { filter: brightness(0) invert(1); opacity: 1; }
+
+    .tg-hero-static .tg-booking-form-item {
+        background: transparent; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important;
+    }
+    .tg-hero-static .tg-booking-form-parent-inner {
+        border: 1px solid #e2e5ee !important;
+        border-radius: 14px;
+        padding: 10px 14px !important;
+        margin: 0 0 10px !important;
+        background: #fff;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .tg-hero-static .tg-booking-form-parent-inner:focus-within {
+        border-color: var(--tg-theme-primary) !important;
+        box-shadow: 0 0 0 3px rgba(80, 20, 220, .12);
+    }
+    .tg-hero-static .tg-booking-form-title { font-size: 12.5px; }
+    .tg-hero-static .tg-booking-form-search-btn { padding: 2px 0 0 !important; }
+    .tg-hero-static .bk-search-button {
+        border-radius: 14px !important;
+        min-height: 52px;
+        padding: 14px 20px !important;
+        font-size: 16px !important;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(80, 20, 220, .30);
+    }
+}
+@media (max-width: 400px) {
+    .tg-hero-static .tg-booking-form-tabs .nav-links { padding: 8px 2px !important; font-size: 12.5px !important; }
+}
 </style>
+@endpush
+
+@push('js_section')
+<script>
+    // Mobil: Tawk çat düyməsi axtarış formasının ("Поиск") üstünə düşməsin —
+    // forma ekrandaykən gizlət, aşağı sürüşdürəndə yenidən göstər.
+    (function () {
+        var form = document.querySelector('.tg-hero-static-form');
+        if (!form || !('IntersectionObserver' in window)) return;
+        var mq = window.matchMedia('(max-width: 767px)');
+        var formVisible = true;
+        function apply() {
+            var api = window.Tawk_API;
+            if (!api || typeof api.hideWidget !== 'function') return;
+            if (mq.matches && formVisible) { api.hideWidget(); } else { api.showWidget(); }
+        }
+        new IntersectionObserver(function (entries) {
+            formVisible = entries[0].isIntersecting;
+            apply();
+        }, { threshold: 0.15 }).observe(form);
+        window.Tawk_API = window.Tawk_API || {};
+        var prevOnLoad = window.Tawk_API.onLoad;
+        window.Tawk_API.onLoad = function () { if (typeof prevOnLoad === 'function') prevOnLoad(); apply(); };
+        if (mq.addEventListener) mq.addEventListener('change', apply);
+    })();
+</script>
 @endpush
