@@ -894,7 +894,7 @@ if ($request->hasFile('doctor_image')) {
     /**
      * Upload and store media for a service.
      */
-    public function storeMedia(Request $request, Service $service): RedirectResponse
+    public function storeMedia(Request $request, Service $service): RedirectResponse|JsonResponse
     {
 
         $request->validate([
@@ -905,6 +905,9 @@ if ($request->hasFile('doctor_image')) {
         ]);
 
         $uploadedCount = 0;
+        // New files go after the existing ones, in the order they were sent
+        // (count()+1 collided with existing positions after deletes/reorders).
+        $nextOrder = (int) ($service->media()->max('display_order') ?? 0);
 
         if ($request->hasFile('files')) {
             foreach ($request->file('files') as $file) {
@@ -923,11 +926,15 @@ if ($request->hasFile('doctor_image')) {
                     'category' => $request->input('category') ?: 'other',
                     'is_featured' => $isThumbnail,
                     'is_thumbnail' => $isThumbnail,
-                    'display_order' => $service->media()->count() + 1,
+                    'display_order' => ++$nextOrder,
                 ]);
 
                 $uploadedCount++;
             }
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'uploaded' => $uploadedCount]);
         }
 
         $notify_message = $uploadedCount . ' ' . trans('translate.Media uploaded successfully');

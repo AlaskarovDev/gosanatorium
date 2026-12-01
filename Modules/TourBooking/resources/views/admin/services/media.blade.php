@@ -291,13 +291,13 @@
                                                 <div class="accordion" id="bulkUploadAccordion">
                                                     <div class="accordion-item">
                                                         <h2 class="accordion-header" id="headingBulk">
-                                                            <button class="accordion-button collapsed" type="button"
+                                                            <button class="accordion-button" type="button"
                                                                 data-bs-toggle="collapse" data-bs-target="#collapseBulk"
-                                                                aria-expanded="false" aria-controls="collapseBulk">
-                                                                <i class="fa fa-images me-2"></i> Toplu Yükləmə (20-yə qədər şəkil)
+                                                                aria-expanded="true" aria-controls="collapseBulk">
+                                                                <i class="fa fa-images me-2"></i> Toplu Yükləmə (sıra ilə)
                                                             </button>
                                                         </h2>
-                                                        <div id="collapseBulk" class="accordion-collapse collapse"
+                                                        <div id="collapseBulk" class="accordion-collapse collapse show"
                                                             aria-labelledby="headingBulk">
                                                             <div class="accordion-body">
                                                                 <form id="bulkUploadForm"
@@ -318,7 +318,7 @@
                                                                         <div>
                                                                             <i class="fa fa-cloud-arrow-up" style="font-size: 48px; color: #9ca3af; margin-bottom: 12px; display: block;"></i>
                                                                             <h5 style="color: #374151; margin-bottom: 6px;">Şəkilləri bura sürükləyin və ya klikləyin</h5>
-                                                                            <p style="color: #9ca3af; font-size: 13px; margin: 0;">Maksimum 20 fayl, hər biri 10MB-a qədər (jpg, png, gif, webp, mp4)</p>
+                                                                            <p style="color: #9ca3af; font-size: 13px; margin: 0;">100 fayla qədər, hər biri 10MB-a qədər (jpg, png, gif, webp, mp4). Fayllar ada görə sıralanır (1, 2, 3 … 10).</p>
                                                                         </div>
                                                                     </div>
 
@@ -326,10 +326,16 @@
                                                                     <div id="bulkPreviewGrid" style="display: none; margin-top: 20px;">
                                                                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                                                                             <span id="bulkFileCount" style="font-weight: 600; color: #374151;"></span>
+                                                                            <span style="display:flex;gap:8px;flex-wrap:wrap;">
+                                                                            <button type="button" id="bulkSortNameBtn" style="background: none; border: 1px solid #6366f1; color: #6366f1; padding: 6px 16px; border-radius: 8px; cursor: pointer; font-size: 13px;">
+                                                                                <i class="fa fa-arrow-down-1-9"></i> Ada görə sırala
+                                                                            </button>
                                                                             <button type="button" id="bulkClearBtn" style="background: none; border: 1px solid #ef4444; color: #ef4444; padding: 6px 16px; border-radius: 8px; cursor: pointer; font-size: 13px;">
                                                                                 <i class="fa fa-trash"></i> Hamısını sil
                                                                             </button>
+                                                                            </span>
                                                                         </div>
+                                                                        <p style="font-size: 13px; color: #6b7280; margin: 0 0 10px;">Şəkillər saytda bu sıra ilə görünəcək. Sıranı dəyişmək üçün şəkli tutub sürüşdürün. Yeni şəkillər qalereyadakı mövcud şəkillərin sonuna əlavə olunur.</p>
                                                                         <div id="bulkThumbnails" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px;"></div>
                                                                     </div>
 
@@ -589,6 +595,7 @@
         var thumbnails = document.getElementById('bulkThumbnails');
         var fileCount = document.getElementById('bulkFileCount');
         var clearBtn = document.getElementById('bulkClearBtn');
+        var sortNameBtn = document.getElementById('bulkSortNameBtn');
         var submitArea = document.getElementById('bulkSubmitArea');
         var submitBtn = document.getElementById('bulkSubmitBtn');
         var progressDiv = document.getElementById('bulkProgress');
@@ -599,10 +606,14 @@
         if (!dropZone || !fileInput) return;
 
         var selectedFiles = [];
-        var MAX_FILES = 20;
+        var previewUrls = new Map();
+        var MAX_FILES = 100;
         var MAX_SIZE = 10 * 1024 * 1024;
+        var uploading = false;
+        var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-        // Drag & drop styling
+        function byName(a, b) { return collator.compare(a.name, b.name); }
+
         ['dragenter', 'dragover'].forEach(function(evt) {
             dropZone.addEventListener(evt, function(e) {
                 e.preventDefault();
@@ -625,10 +636,14 @@
 
         fileInput.addEventListener('change', function() {
             handleFiles(this.files);
+            this.value = '';
         });
 
         function handleFiles(files) {
-            var arr = Array.from(files);
+            if (uploading) return;
+            // Browsers/OSes hand files over in different orders; sort each batch by
+            // name the way the computer's folder does (1, 2, … 10, not 1, 10, 2).
+            var arr = Array.from(files).sort(byName);
             var rejected = 0;
 
             arr.forEach(function(file) {
@@ -643,6 +658,15 @@
             }
 
             updatePreview();
+        }
+
+        function previewUrl(file) {
+            if (!previewUrls.has(file)) previewUrls.set(file, URL.createObjectURL(file));
+            return previewUrls.get(file);
+        }
+
+        function forget(file) {
+            if (previewUrls.has(file)) { URL.revokeObjectURL(previewUrls.get(file)); previewUrls.delete(file); }
         }
 
         function updatePreview() {
@@ -660,14 +684,13 @@
 
             selectedFiles.forEach(function(file, idx) {
                 var item = document.createElement('div');
-                item.style.cssText = 'position:relative;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;background:#f9fafb;';
+                item.dataset.index = idx;
+                item.style.cssText = 'position:relative;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;background:#f9fafb;cursor:grab;';
 
                 if (file.type.startsWith('image/')) {
                     var img = document.createElement('img');
-                    img.style.cssText = 'width:100%;height:100px;object-fit:cover;display:block;';
-                    var reader = new FileReader();
-                    reader.onload = function(e) { img.src = e.target.result; };
-                    reader.readAsDataURL(file);
+                    img.style.cssText = 'width:100%;height:100px;object-fit:cover;display:block;pointer-events:none;';
+                    img.src = previewUrl(file);
                     item.appendChild(img);
                 } else {
                     var vid = document.createElement('div');
@@ -676,92 +699,148 @@
                     item.appendChild(vid);
                 }
 
-                // File name
+                var badge = document.createElement('span');
+                badge.className = 'bulk-order-badge';
+                badge.style.cssText = 'position:absolute;top:4px;left:4px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:rgba(17,24,39,0.85);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;';
+                badge.textContent = idx + 1;
+                item.appendChild(badge);
+
                 var name = document.createElement('div');
                 name.style.cssText = 'padding:6px 8px;font-size:11px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
                 name.textContent = file.name;
+                name.title = file.name;
                 item.appendChild(name);
 
-                // Remove button
                 var removeBtn = document.createElement('button');
                 removeBtn.type = 'button';
+                removeBtn.className = 'bulk-remove';
                 removeBtn.style.cssText = 'position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(239,68,68,0.9);color:#fff;border:none;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;';
                 removeBtn.innerHTML = '<i class="fa fa-xmark"></i>';
-                removeBtn.dataset.index = idx;
                 removeBtn.addEventListener('click', function() {
-                    selectedFiles.splice(parseInt(this.dataset.index), 1);
+                    if (uploading) return;
+                    var i = parseInt(item.dataset.index, 10);
+                    forget(selectedFiles[i]);
+                    selectedFiles.splice(i, 1);
                     updatePreview();
                 });
                 item.appendChild(removeBtn);
 
                 thumbnails.appendChild(item);
             });
-
-            // Rebuild the file input with a DataTransfer
-            syncFileInput();
         }
 
-        function syncFileInput() {
-            var dt = new DataTransfer();
-            selectedFiles.forEach(function(f) { dt.items.add(f); });
-            fileInput.files = dt.files;
+        // Drag to change the order before uploading
+        if (window.Sortable) {
+            new Sortable(thumbnails, {
+                animation: 150,
+                filter: '.bulk-remove',
+                preventOnFilter: false,
+                onEnd: function(evt) {
+                    if (evt.oldIndex === evt.newIndex) return;
+                    var moved = selectedFiles.splice(evt.oldIndex, 1)[0];
+                    selectedFiles.splice(evt.newIndex, 0, moved);
+                    updatePreview();
+                }
+            });
         }
+
+        sortNameBtn.addEventListener('click', function() {
+            if (uploading) return;
+            selectedFiles.sort(byName);
+            updatePreview();
+        });
 
         clearBtn.addEventListener('click', function() {
+            if (uploading) return;
+            selectedFiles.forEach(forget);
             selectedFiles = [];
             updatePreview();
         });
 
-        // Form submit with progress
+        function resetButton() {
+            uploading = false;
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa fa-upload"></i> Hamısını yüklə';
+        }
+
+        // Upload one file per request, strictly one after another, so the gallery
+        // gets them in exactly the order shown (and no request hits the size limit).
         form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (uploading) return;
             if (selectedFiles.length === 0) {
-                e.preventDefault();
                 alert('Zəhmət olmasa ən azı 1 fayl seçin');
                 return;
             }
 
-            e.preventDefault();
+            uploading = true;
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Yüklənir...';
             progressDiv.style.display = 'block';
+            progressText.style.color = '#6b7280';
 
-            var formData = new FormData(form);
+            var queue = selectedFiles.slice();
+            var total = queue.length;
+            var done = 0;
+            var category = form.querySelector('select[name="category"]').value;
+            var token = form.querySelector('input[name="_token"]').value;
 
-            var xhr = new XMLHttpRequest();
-            xhr.open('POST', form.action, true);
+            function setProgress(partial) {
+                var percent = Math.round(((done + partial) / total) * 100);
+                progressBar.style.width = percent + '%';
+                progressText.textContent = done + ' / ' + total + ' fayl yükləndi';
+            }
 
-            var csrfToken = document.querySelector('meta[name="csrf-token"]');
-            if (csrfToken) xhr.setRequestHeader('X-CSRF-TOKEN', csrfToken.content);
-
-            xhr.upload.addEventListener('progress', function(e) {
-                if (e.lengthComputable) {
-                    var percent = Math.round((e.loaded / e.total) * 100);
-                    progressBar.style.width = percent + '%';
-                    progressText.textContent = percent + '% yükləndi (' + selectedFiles.length + ' fayl)';
-                }
-            });
-
-            xhr.onload = function() {
-                if (xhr.status >= 200 && xhr.status < 400) {
+            function next() {
+                if (done >= total) {
                     progressBar.style.width = '100%';
-                    progressText.textContent = 'Uğurla yükləndi!';
-                    setTimeout(function() { location.reload(); }, 1000);
-                } else {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fa fa-upload"></i> Hamısını yüklə';
-                    progressText.textContent = 'Xəta baş verdi. Yenidən cəhd edin.';
-                    progressText.style.color = '#ef4444';
+                    progressText.textContent = total + ' fayl sıra ilə yükləndi!';
+                    setTimeout(function() { location.reload(); }, 800);
+                    return;
                 }
-            };
 
-            xhr.onerror = function() {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="fa fa-upload"></i> Hamısını yüklə';
-                progressText.textContent = 'Şəbəkə xətası. Yenidən cəhd edin.';
+                var file = queue[done];
+                var fd = new FormData();
+                fd.append('_token', token);
+                fd.append('category', category);
+                fd.append('files[]', file, file.name);
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', form.action, true);
+                xhr.setRequestHeader('Accept', 'application/json');
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+                xhr.upload.addEventListener('progress', function(ev) {
+                    if (ev.lengthComputable) setProgress(ev.loaded / ev.total);
+                });
+
+                xhr.onload = function() {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        // Drop the uploaded file from the list so a retry continues from here
+                        forget(file);
+                        selectedFiles.splice(selectedFiles.indexOf(file), 1);
+                        done++;
+                        setProgress(0);
+                        next();
+                    } else {
+                        fail('"' + file.name + '" yüklənmədi. Qalan ' + (total - done) + ' fayl siyahıda qaldı, "Hamısını yüklə" ilə davam edin.');
+                    }
+                };
+                xhr.onerror = function() {
+                    fail('Şəbəkə xətası ("' + file.name + '"). Qalan ' + (total - done) + ' fayl siyahıda qaldı, "Hamısını yüklə" ilə davam edin.');
+                };
+                xhr.send(fd);
+            }
+
+            function fail(msg) {
+                updatePreview();
+                resetButton();
+                progressText.textContent = msg;
                 progressText.style.color = '#ef4444';
-            };
+            }
 
-            xhr.send(formData);
+            setProgress(0);
+            next();
         });
     })();
     </script>
