@@ -125,6 +125,9 @@ final class Disease extends Model
      * Bundled cover photos (public/images/diseases/{slug}.jpg) are CC0 stock photos (StockSnap / rawpixel public domain):
      * no attribution is required, so no photo credit line is shown.
      */
+    /** Bump when the bundled cover photos are replaced, so browsers do not keep the old cached files. */
+    public const COVER_VERSION = '2026-12';
+
     public function getImageCreditAttribute(): ?string
     {
         return null;
@@ -137,7 +140,7 @@ final class Disease extends Model
         $image = (string) $this->image;
         if (($image === '' || str_starts_with($image, 'images/diseases/')) && $this->slug
             && is_file(public_path('images/diseases/' . $this->slug . '.jpg'))) {
-            return asset('images/diseases/' . $this->slug . '.jpg');
+            return asset('images/diseases/' . $this->slug . '.jpg') . '?v=' . self::COVER_VERSION;
         }
 
         return asset($image ?: 'images/diseases/placeholder.svg');

@@ -21,7 +21,7 @@
         'oftalmologiya' => ['Зрение: процедуры для глаз и консультации офтальмолога.', 'Eyesight: eye procedures and ophthalmologist consultations.'],
     ];
 
-    $heroImage = asset('images/diseases/dyhanie.jpg');
+    $heroImage = asset('images/diseases/dyhanie.jpg') . '?v=' . \Modules\TourBooking\App\Models\Disease::COVER_VERSION;
     $directionCount = $diseases->count();
 @endphp
 
