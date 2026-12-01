@@ -346,7 +346,7 @@
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label class="form-label">Время трансфера</label>
-                                            <input type="time" name="transfer_time" class="form-control">
+                                            <input type="time" name="transfer_time" class="form-control" value="{{ old('transfer_time', preg_match('/^\d{2}:\d{2}$/', (string) request('transfer_time')) ? request('transfer_time') : '') }}">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
@@ -358,13 +358,13 @@
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label class="form-label">Адрес подачи</label>
-                                            <input type="text" name="pickup_address" class="form-control" placeholder="Укажите точный адрес">
+                                            <input type="text" name="pickup_address" class="form-control" placeholder="Укажите точный адрес" value="{{ old('pickup_address', request('direction', 'from') === 'to' ? request('address') : '') }}">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label class="form-label">Адрес высадки</label>
-                                            <input type="text" name="dropoff_address" class="form-control" placeholder="Укажите точный адрес">
+                                            <input type="text" name="dropoff_address" class="form-control" placeholder="Укажите точный адрес" value="{{ old('dropoff_address', request('direction', 'from') === 'from' ? request('address') : '') }}">
                                         </div>
                                     </div>
                                     <div class="col-12">
