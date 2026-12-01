@@ -1306,15 +1306,19 @@
 
 @push('style_section')
 <style>
-.gscon-hero{background:linear-gradient(135deg,#0d7a68 0%,#1a9e87 50%,#2ec4a9 100%) !important;padding:80px 0 100px !important;position:relative !important;overflow:hidden !important}
+.gscon-hero{background:linear-gradient(135deg,#0d7a68 0%,#1a9e87 50%,#2ec4a9 100%) !important;padding:150px 0 64px !important;position:relative !important;overflow:hidden !important;text-align:center !important}
 .gscon-hero::before{content:'' !important;position:absolute !important;top:-80px !important;right:-80px !important;width:400px !important;height:400px !important;background:rgba(255,255,255,0.06) !important;border-radius:50% !important}
-.gscon-hero-label{font-size:13px !important;font-weight:700 !important;color:rgba(255,255,255,0.8) !important;text-transform:uppercase !important;letter-spacing:2px !important;margin-bottom:16px !important}
-.gscon-hero-title{font-size:44px !important;font-weight:900 !important;color:#ffffff !important;line-height:1.15 !important;margin-bottom:20px !important;text-transform:none !important;letter-spacing:-1px !important}
-.gscon-hero-subtitle{font-size:18px !important;color:rgba(255,255,255,0.85) !important;margin-bottom:40px !important;line-height:1.6 !important;text-transform:none !important}
-.gscon-trust-row{display:flex !important;flex-wrap:wrap !important;gap:16px !important}
-.gscon-trust-pill{display:flex !important;align-items:center !important;gap:8px !important;background:rgba(255,255,255,0.15) !important;border:1px solid rgba(255,255,255,0.25) !important;border-radius:50px !important;padding:10px 20px !important;color:#ffffff !important;font-size:14px !important;font-weight:600 !important}
-.gscon-examples{margin-top:32px !important;display:flex !important;flex-wrap:wrap !important;gap:10px !important}
-.gscon-example-tag{background:rgba(255,255,255,0.12) !important;border:1px solid rgba(255,255,255,0.2) !important;border-radius:8px !important;padding:8px 16px !important;color:rgba(255,255,255,0.9) !important;font-size:13px !important;text-transform:none !important}
+.gscon-hero-label{display:inline-block !important;font-size:12px !important;font-weight:700 !important;color:#fff !important;text-transform:uppercase !important;letter-spacing:1.5px !important;margin-bottom:18px !important;padding:7px 16px !important;border-radius:50px !important;background:rgba(255,255,255,0.16) !important;border:1px solid rgba(255,255,255,0.3) !important}
+.gscon-hero-title{font-size:44px !important;font-weight:800 !important;color:#ffffff !important;line-height:1.18 !important;margin-bottom:16px !important;text-transform:none !important;letter-spacing:0 !important}
+.gscon-hero-subtitle{font-size:18px !important;color:rgba(255,255,255,0.9) !important;margin:0 auto 28px !important;max-width:620px !important;line-height:1.6 !important;text-transform:none !important}
+.gscon-trust-row{display:flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:10px !important}
+.gscon-trust-pill{display:flex !important;align-items:center !important;gap:8px !important;background:rgba(255,255,255,0.15) !important;border:1px solid rgba(255,255,255,0.25) !important;border-radius:50px !important;padding:9px 18px !important;color:#ffffff !important;font-size:14px !important;font-weight:600 !important}
+.gscon-examples{margin-top:16px !important;display:flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:8px !important}
+.gscon-example-tag{background:rgba(255,255,255,0.1) !important;border:1px solid rgba(255,255,255,0.2) !important;border-radius:8px !important;padding:7px 14px !important;color:rgba(255,255,255,0.92) !important;font-size:13px !important;text-transform:none !important}
+.gscon-crumbs{background:#f7f9fa;border-bottom:1px solid #eef1f3;padding:14px 0;font-size:13px;color:#6b7280}
+.gscon-crumbs a{color:#0d7a68;text-decoration:none}
+.gscon-crumbs span[aria-hidden]{margin:0 6px;color:#9ca3af}
+@media(max-width:767px){.gscon-hero{padding:110px 0 40px !important}.gscon-hero-label{font-size:11px !important;margin-bottom:14px !important}.gscon-hero-title{font-size:28px !important}.gscon-hero-subtitle{font-size:16px !important;margin-bottom:22px !important}.gscon-trust-pill{padding:8px 14px !important;font-size:13px !important}.gscon-example-tag{font-size:12px !important;padding:6px 10px !important}}
 .gscon-doctor{padding:80px 0 !important;background:#ffffff !important}
 .gscon-section-underline{width:60px !important;height:4px !important;background:linear-gradient(135deg,#1a9e87,#2ec4a9) !important;border-radius:2px !important;margin-bottom:16px !important}
 .gscon-section-label{font-size:13px !important;font-weight:700 !important;color:#1a9e87 !important;text-transform:uppercase !important;letter-spacing:2px !important;margin-bottom:8px !important}
@@ -1358,6 +1362,11 @@
 <div class="custom-page-wrapper">
 
     @include('partials.breadcrumb_trail', ['crumbs' => \App\Support\Breadcrumbs::page((string) $custom_page->page_name)])
+    @php
+        // Consultation page: the teal hero runs under the header, so the old photo strip is dropped (client request).
+        $gsConHero = $custom_page->slug == 'consultant' && $custom_page->show_video_banner;
+    @endphp
+    @unless($gsConHero)
     {{-- BREADCRUMB --}}
     <div class="tg-breadcrumb-spacing-3 include-bg p-relative fix"
         data-background="{{ asset($general_setting->secondary_breadcrumb_image ?? $general_setting->breadcrumb_image) }}">
@@ -1378,6 +1387,8 @@
             </div>
         </div>
     </div>
+
+    @endunless
 
     {{-- ================================================================ --}}
     {{-- TRANSFER PAGE --}}
@@ -1748,7 +1759,7 @@
         @if($custom_page->show_video_banner)
         <section class="gscon-hero">
             <div class="container" style="position:relative;z-index:1">
-                <div class="row"><div class="col-lg-8">
+                <div class="row justify-content-center"><div class="col-lg-9 col-xl-8">
                     <div class="gscon-hero-label">🩺 Бесплатная консультация</div>
                     <h1 class="gscon-hero-title">Какой санаторий<br>подойдёт именно вам?</h1>
                     <p class="gscon-hero-subtitle">Наш врач изучит ваш диагноз и подберёт лучшее лечение — бесплатно, без обязательств, за 15 минут</p>
@@ -1765,6 +1776,11 @@
                 </div></div>
             </div>
         </section>
+        <div class="gscon-crumbs">
+            <div class="container">
+                <a href="{{ url('/') }}">Главная</a><span aria-hidden="true">›</span><span>{{ $custom_page->page_name }}</span>
+            </div>
+        </div>
 
         <section class="gscon-doctor">
             <div class="container">
