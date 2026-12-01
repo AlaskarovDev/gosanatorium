@@ -15,7 +15,7 @@
                                     src="{{ asset($service?->thumbnail?->file_path) }}"
                                     alt="{{ $service?->thumbnail?->caption ?? $service?->translation?->title }}">
                             </a>
-                            @include('tourbooking::front.services.badges', ['service' => $service, 'class' => 'gs-sbadges--overlay', 'limit' => 3])
+                            @include('tourbooking::front.services.badges', ['service' => $service, 'class' => 'gs-sbadges--overlay', 'limit' => $gsBadgeLimit ?? 3])
                             <div class="tg-listing-item-wishlist gscard-fav gs-fav-btn" role="button" tabindex="0" aria-pressed="false" aria-label="В избранное" title="В избранное" data-slug="{{ $service->slug }}" data-title="{{ gs_display_title($service?->translation?->title) }}">
                                 <a href="javascript:void(0)" tabindex="-1">
                                     <svg width="20" height="18" viewBox="0 0 20 18" fill="none"
@@ -34,7 +34,7 @@
                                     <span class="gscard-stars"><i class="fa-solid fa-star"></i></span>
                                     <strong class="gscard-rating-num">{{ number_format($gsRating, 1) }}</strong>
                                     <span class="gscard-reviews">({{ gscardReviewsLabel($gsCount) }})</span>
-                                @else
+                                @elseif (empty($gsHideNoReviews))
                                     <span class="gscard-reviews">{{ app()->getLocale() === 'ru' ? 'Нет отзывов' : 'No reviews' }}</span>
                                 @endif
                             </div>

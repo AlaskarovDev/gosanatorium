@@ -18,6 +18,25 @@
     $curMin = $f['budget_min'] !== null ? max($pMin, (int) floor($f['budget_min'])) : $pMin;
     $curMax = $f['budget_max'] !== null ? min($pMax, (int) ceil($f['budget_max'])) : $pMax;
     $countLabel = trans_choice('санаторий|санатория|санаториев', $total, [], 'ru');
+    // Active filter chips: each one links to the same list without that filter
+    $dropUrl = function (array $keys) use ($catUrl) {
+        $qs = http_build_query(array_filter(request()->except(array_merge(['page'], $keys)), fn ($x) => $x !== null && $x !== ''));
+
+        return $catUrl . ($qs !== '' ? '?' . $qs : '');
+    };
+    $chips = [];
+    if (($f['country'] ?? '') !== '') { $chips[] = [$f['country'], ['country']]; }
+    if (($f['destination_id'] ?? 0) > 0 && ($dSel = $options['destinations']->firstWhere('id', $f['destination_id']))) {
+        $chips[] = [preg_split('/\s+[\x{2013}\x{2014}-]\s+|\s*,\s*/u', (string) $dSel->name)[0] ?? $dSel->name, ['destination_id']];
+    }
+    if (($f['disease'] ?? '') !== '' && ($dzSel = $options['diseases']->firstWhere('slug', $f['disease']))) { $chips[] = [$dzSel->name, ['disease']]; }
+    if (($f['budget_min'] ?? null) !== null || ($f['budget_max'] ?? null) !== null) { $chips[] = ['$' . $curMin . ' — $' . $curMax, ['budget_min', 'budget_max']]; }
+    if (($f['stars'] ?? 0) > 0) { $chips[] = [$f['stars'] . '★' . ($f['stars'] < 5 ? '+' : ''), ['stars']]; }
+    if (($f['rating'] ?? null) !== null) { $chips[] = ['Оценка ' . $f['rating'] . '+', ['rating']]; }
+    if (! empty($f['pool'])) { $chips[] = ['Бассейн', ['pool']]; }
+    if (! empty($f['transfer'])) { $chips[] = ['Бесплатный трансфер', ['transfer']]; }
+    if (($f['child_age'] ?? null) !== null) { $chips[] = ['Дети с ' . $f['child_age'] . ' ' . trans_choice('год|года|лет', $f['child_age'], [], 'ru'), ['child_age']]; }
+    if (($f['nights'] ?? '') !== '') { $chips[] = [$f['nights'] === 'other' ? 'Другой срок' : $f['nights'] . ' ночей', ['nights']]; }
 @endphp
 
 <div class="gs-cat" id="gsCatalog">
@@ -142,8 +161,16 @@
                 <a href="{{ $viewUrl('list') }}" @class(['gs-cat__view', 'is-on' => $view !== 'map']) @if ($view !== 'map') aria-current="true" @endif rel="nofollow"><i class="fa-regular fa-grid-2" aria-hidden="true"></i> Списком</a>
                 <a href="{{ $viewUrl('map') }}" @class(['gs-cat__view', 'is-on' => $view === 'map']) @if ($view === 'map') aria-current="true" @endif rel="nofollow"><i class="fa-regular fa-map-location-dot" aria-hidden="true"></i> На карте</a>
             </div>
-            <a class="gs-cat__fav gs-fav-link" href="{{ localize_front_url('/izbrannoe') }}">♡ Избранное <span class="gs-fav-count" style="display:none"></span></a>
+            <a class="gs-cat__fav gs-fav-link" href="{{ localize_front_url('/izbrannoe') }}" aria-label="Избранное"><i class="fa-regular fa-heart" aria-hidden="true"></i> <span class="gs-cat__fav-text">Избранное</span> <span class="gs-fav-count" style="display:none"></span></a>
         </div>
+        @if (count($chips) > 0)
+            <div class="gs-cat__chips-on" aria-label="Выбранные фильтры">
+                @foreach ($chips as [$chipLabel, $chipKeys])
+                    <a class="gs-cat__on" href="{{ $dropUrl($chipKeys) }}" rel="nofollow" aria-label="Убрать фильтр: {{ $chipLabel }}">{{ $chipLabel }} <span aria-hidden="true">✕</span></a>
+                @endforeach
+                <a class="gs-cat__on-reset" href="{{ $catUrl }}{{ $view === 'map' ? '?view=map' : '' }}" rel="nofollow">Сбросить все</a>
+            </div>
+        @endif
 
         @if ($view === 'map')
             <div class="gs-cat__map-wrap">
@@ -156,7 +183,7 @@
         @endif
 
         @if ($services->count() > 0)
-            @include('tourbooking::front.services.gscard-grid', ['allServices' => $services])
+            @include('tourbooking::front.services.gscard-grid', ['allServices' => $services, 'gsBadgeLimit' => 1, 'gsHideNoReviews' => true])
             @if ($services->hasPages())
                 <nav class="gs-cat__pager" aria-label="Страницы">
                     @if ($services->hasMorePages())
@@ -255,6 +282,72 @@
         .gs-cat__map { height: 380px; }
     }
     @media (max-width: 767px) { .gs-cat .gscard-grid { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; } .gs-cat__sort span { display: none; } }
+
+    /* 2026-12 redesign: calmer filters, toolbar card, lighter cards */
+    .gs-cat { gap: 24px; }
+    .gs-cat__filters { border: 0; border-radius: 18px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 0 0 1px rgba(16,24,40,.06); scrollbar-width: thin; }
+    .gs-cat__group { padding: 14px 0; }
+    .gs-cat__label { font-size: 13px; letter-spacing: .01em; color: #0f172a; }
+    .gs-cat__select { height: 44px; border-color: #e2e8f0; background-color: #f8fafc; transition: border-color .15s ease, background-color .15s ease; }
+    .gs-cat__select:hover { border-color: #cbd5e1; }
+    .gs-cat__select:focus { outline: none; border-color: #1a9e87; background-color: #fff; box-shadow: 0 0 0 3px rgba(26,158,135,.15); }
+    .gs-cat__chip span { border-color: #e2e8f0; background: #f8fafc; padding: 7px 13px; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+    .gs-cat__chip:hover span { border-color: #1a9e87; color: #12806d; }
+    .gs-cat__chip input:checked + span { color: #fff; }
+    .gs-cat__check { font-size: 14px; }
+    .gs-cat__apply { border-radius: 12px; }
+    .gs-cat__toolbar { background: #fff; border-radius: 16px; padding: 10px 10px 10px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 0 0 1px rgba(16,24,40,.06); gap: 10px; }
+    .gs-cat__count { font-size: 15px; color: #64748b; }
+    .gs-cat__count strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+    .gs-cat__sort select, .gs-cat__open, .gs-cat__fav { height: 40px; border-color: #e2e8f0; border-radius: 10px; }
+    .gs-cat__views { border: 0; background: #f1f5f9; border-radius: 12px; padding: 3px; gap: 2px; }
+    .gs-cat__view { height: 34px; border-radius: 9px; padding: 0 12px; color: #475569; transition: background-color .15s ease, color .15s ease; }
+    .gs-cat__view.is-on { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+    .gs-cat__view.is-on:hover { color: #0f172a; }
+    .gs-cat__fav { border-color: #e2e8f0; color: #334155; }
+    .gs-cat__fav i { color: #ef4444; }
+    .gs-cat__fav:hover { border-color: #fecaca; color: #dc2626; }
+    .gs-cat__chips-on { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 18px; }
+    .gs-cat__on { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; background: #e7f6f3; color: #0f6b5c; font-size: 13px; font-weight: 600; }
+    .gs-cat__on span { font-size: 11px; opacity: .7; }
+    .gs-cat__on:hover { background: #d3efe9; color: #0f6b5c; }
+    .gs-cat__on-reset { font-size: 13px; font-weight: 600; color: #64748b; text-decoration: underline; text-underline-offset: 3px; padding: 0 4px; }
+    .gs-cat__on-reset:hover { color: #0f172a; }
+    .gs-cat .gscard-grid { gap: 22px !important; }
+    .gs-cat .gscard-card { border: 0 !important; border-radius: 18px !important; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 0 0 1px rgba(16,24,40,.06) !important; }
+    .gs-cat .gscard-card:hover { box-shadow: 0 14px 34px rgba(16,24,40,.12), 0 0 0 1px rgba(16,24,40,.04) !important; transform: translateY(-3px) !important; }
+    .gs-cat .gscard-media, .gs-cat .gscard-img { height: 210px !important; }
+    .gs-cat .gscard-img { transition: transform .5s ease !important; }
+    .gs-cat .gscard-card:hover .gscard-img { transform: scale(1.04) !important; }
+    .gs-cat .gscard-body { padding: 16px 18px 18px !important; }
+    .gs-cat .gscard-rating:empty { display: none !important; }
+    .gs-cat .gscard-title { font-size: 17px !important; color: #0f172a !important; min-height: 0 !important; }
+    .gs-cat .gscard-address { margin-bottom: 10px !important; }
+    .gs-cat .gs-compare-wrap { margin: 0 0 12px; }
+    .gs-cat .gscard-footer { border-top: 1px dashed #e2e8f0 !important; padding-top: 14px !important; }
+    .gs-cat .gscard-price { color: #0f172a !important; font-size: 22px !important; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+    .gs-cat .gscard-cta { background: #e7f6f3 !important; color: #0f6b5c !important; border-radius: 10px !important; padding: 10px 16px !important; transition: background-color .15s ease, color .15s ease !important; }
+    .gs-cat .gscard-card:hover .gscard-cta, .gs-cat .gscard-cta:hover { background: #1a9e87 !important; color: #fff !important; }
+    @media (prefers-reduced-motion: reduce) { .gs-cat .gscard-img, .gs-cat .gscard-card { transition: none !important; } .gs-cat .gscard-card:hover, .gs-cat .gscard-card:hover .gscard-img { transform: none !important; } }
+    @media (max-width: 991px) {
+        .gs-cat__toolbar { padding: 12px; }
+        .gs-cat__count { width: 100%; padding: 0 4px; }
+        .gs-cat__filters { padding: 0 18px 18px; border-radius: 20px 20px 0 0; }
+        .gs-cat__filters { visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
+        .gs-cat.is-sheet .gs-cat__filters { visibility: visible; transition: transform .25s ease; }
+    }
+    @media (max-width: 767px) {
+        .gs-cat__toolbar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+        .gs-cat__count { grid-column: 1 / -1; }
+        .gs-cat__open { justify-content: center; }
+        .gs-cat__sort { grid-column: 2 / -1; }
+        .gs-cat__sort select { width: 100%; }
+        .gs-cat__views { grid-column: 1 / 3; display: flex; }
+        .gs-cat__view { flex: 1; justify-content: center; }
+        .gs-cat__fav { grid-column: 3; width: 44px; justify-content: center; padding: 0; }
+        .gs-cat__fav-text { display: none; }
+        .gs-cat .gscard-media, .gs-cat .gscard-img { height: 220px !important; }
+    }
 </style>
 @endpush
 
