@@ -546,7 +546,10 @@
                                     'route_id' => $route->id,
                                     'vehicle_id' => $vehicle->id,
                                     'transfer_date' => $transferDate,
-                                    'passengers' => $passengers
+                                    'passengers' => $passengers,
+                                    'transfer_time' => request('transfer_time'),
+                                    'direction' => request('direction'),
+                                    'address' => request('address'),
                                 ]) }}" class="btn-select-vehicle">
                                     <i class="fas fa-check"></i>
                                     Выбрать

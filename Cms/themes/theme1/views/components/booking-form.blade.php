@@ -130,32 +130,42 @@
                                         
                                         @if($isTransferType)
                                             {{-- ==================== TRANSFER FORM ==================== --}}
-<form x-data="transferBookingForm()" x-init="initForm()" @submit.prevent="submitForm" class="gstrf-form">
+<form x-data="transferBookingForm()" x-init="initForm()" @submit.prevent="submitForm" class="gstrf-form" novalidate>
 <style>
 .gstrf-card{background:#fff !important;border-radius:16px !important;box-shadow:0 4px 24px rgba(0,0,0,0.10) !important;padding:28px 32px !important;text-align:left}
 .gstrf-dir{display:flex !important;gap:10px;margin-bottom:18px;flex-wrap:wrap}
 .gstrf-dir-btn{border:1.5px solid #ddd !important;background:transparent !important;color:#666 !important;border-radius:50px !important;padding:8px 20px !important;font-size:14px !important;font-weight:400 !important;cursor:pointer;line-height:1.3}
 .gstrf-dir-btn.active{border:2px solid #1a9e87 !important;color:#1a9e87 !important;background:transparent !important;font-weight:500 !important}
-.gstrf-row{display:grid !important;grid-template-columns:1fr 40px 1fr !important;align-items:center !important;gap:0 !important;margin-bottom:14px}
-.gstrf-row-3{grid-template-columns:1fr 1fr 1fr !important;gap:16px !important;align-items:end !important}
+.gstrf-row{display:grid !important;grid-template-columns:1fr 40px 1fr !important;align-items:end !important;gap:0 !important;margin-bottom:14px}
+.gstrf-row-3{grid-template-columns:1fr 1fr 1fr !important;gap:16px !important;align-items:start !important}
 .gstrf-field{min-width:0;position:relative}
-.gstrf-label{display:block;font-size:11px !important;font-weight:400 !important;color:#9e9e9e !important;margin-bottom:4px !important;text-transform:none !important;letter-spacing:0.3px !important}
-.gstrf-input{width:100% !important;border:1px solid #e8e8e8 !important;border-radius:10px !important;padding:14px 16px !important;font-size:15px !important;background:#fff !important;height:52px !important;color:#222 !important;outline:none !important;box-sizing:border-box !important}
-.gstrf-input:focus{border-color:#1a9e87 !important;outline:none !important;box-shadow:0 0 0 3px rgba(26,158,135,0.12) !important}
-.gstrf-input[type="date"]::-webkit-calendar-picker-indicator{opacity:0.5}
-.gstrf-swap{width:40px !important;height:52px !important;align-self:end !important;border:none !important;background:transparent !important;color:#1a9e87 !important;font-size:18px !important;cursor:pointer;padding:0 !important;line-height:1;border-radius:0 !important}
+.gstrf-label{display:block;font-size:12px !important;font-weight:400 !important;color:#8a8a8a !important;margin:0 0 6px !important;line-height:16px !important;height:16px;text-transform:none !important;letter-spacing:0.3px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gstrf-form input.gstrf-input{display:block !important;width:100% !important;border:1px solid #e3e3e3 !important;border-radius:10px !important;padding:0 40px 0 16px !important;margin:0 !important;font-size:15px !important;background:#fff !important;height:52px !important;line-height:50px !important;color:#222 !important;outline:none !important;box-sizing:border-box !important;box-shadow:none !important;cursor:text}
+.gstrf-form input.gstrf-input::placeholder{color:#9a9a9a !important;opacity:1}
+.gstrf-form input.gstrf-input[readonly]{cursor:pointer}
+.gstrf-form input.gstrf-input:focus{border-color:#1a9e87 !important;box-shadow:0 0 0 3px rgba(26,158,135,0.12) !important}
+.gstrf-form .gstrf-err input.gstrf-input{border-color:#e05252 !important}
+.gstrf-form input[type="time"].gstrf-input{padding-right:12px !important}
+.gstrf-form input[type="time"].gstrf-input::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
+.gstrf-swap{width:40px !important;height:52px !important;border:none !important;background:transparent !important;color:#1a9e87 !important;font-size:18px !important;cursor:pointer;padding:0 !important;line-height:1;border-radius:0 !important}
 .gstrf-icon-wrap{position:relative}
 .gstrf-icon-wrap .gstrf-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#888;font-size:14px}
-.gstrf-pax{display:flex !important;align-items:center;justify-content:space-between;border:1px solid #e8e8e8 !important;border-radius:10px !important;padding:0 16px !important;height:52px !important;box-sizing:border-box !important;font-size:15px !important;background:#fff !important}
-.gstrf-pax button{width:32px;height:32px;border-radius:50% !important;border:1px solid #1a9e87 !important;background:#fff !important;color:#1a9e87 !important;font-size:18px;line-height:1;cursor:pointer;padding:0 !important}
+.gstrf-pax{display:flex !important;align-items:center;justify-content:space-between;border:1px solid #e3e3e3 !important;border-radius:10px !important;padding:0 10px !important;height:52px !important;box-sizing:border-box !important;font-size:15px !important;background:#fff !important}
+.gstrf-pax button{width:34px;height:34px;border-radius:50% !important;border:1px solid #1a9e87 !important;background:#fff !important;color:#1a9e87 !important;font-size:18px;line-height:1;cursor:pointer;padding:0 !important}
+.gstrf-pax button:disabled{opacity:.35;cursor:default}
 .gstrf-pax span{font-size:15px;font-weight:600;color:#222}
-.gstrf-help{text-align:center;font-size:12px !important;color:#888 !important;margin:0 0 4px}
+.gstrf-msg{font-size:12px;color:#e05252;margin-top:5px;line-height:1.3}
+.gstrf-help{text-align:center;font-size:13px !important;color:#777 !important;margin:2px 0 0;line-height:1.45}
+.gstrf-help b{color:#1a9e87;font-weight:600}
 .gstrf-submit{display:block;width:100% !important;margin-top:16px;border:0 !important;border-radius:12px !important;height:54px !important;padding:0 20px !important;font-size:16px !important;font-weight:600 !important;letter-spacing:0.2px !important;color:#fff !important;cursor:pointer;background:linear-gradient(135deg,#1a9e87,#2ec4a9) !important}
-.gstrf-dd{position:absolute;left:0;right:0;top:100%;z-index:50;background:#fff;border:1px solid #e0e0e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.1);max-height:240px;overflow:auto;margin-top:4px}
-.gstrf-dd div{padding:10px 14px;cursor:pointer;font-size:14px;color:#333}
-.gstrf-dd div:hover{background:#f2faf8}
-.gstrf-dropdown-item:hover{background:#f0faf8 !important;color:#1a9e87 !important}
-@media (max-width:767px){.gstrf-row,.gstrf-row-3{grid-template-columns:1fr !important;gap:12px !important}.gstrf-swap{align-self:center !important;height:40px !important;transform:rotate(90deg)}.gstrf-card{padding:20px 16px !important}}
+.gstrf-submit.gstrf-wa{background:linear-gradient(135deg,#1fa855,#25d366) !important}
+.gstrf-dd{position:absolute;left:0;right:0;top:100%;z-index:50;background:#fff;border:1px solid #e0e0e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.1);max-height:260px;overflow:auto;margin-top:4px}
+.gstrf-dd div{padding:10px 14px;cursor:pointer;font-size:14px;color:#333;line-height:1.35}
+.gstrf-dd div small{display:block;color:#888;font-size:12px}
+.gstrf-dd div:hover{background:#f2faf8;color:#1a9e87}
+.gstrf-dd .gstrf-dd-h{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.5px;cursor:default;padding:8px 14px 4px}
+.gstrf-dd .gstrf-dd-h:hover{background:#fff;color:#999}
+@media (max-width:767px){.gstrf-row,.gstrf-row-3{grid-template-columns:1fr !important;gap:12px !important}.gstrf-swap{justify-self:center;height:32px !important;transform:rotate(90deg)}.gstrf-card{padding:20px 16px !important}}
 </style>
 <div class="gstrf-card">
     <div class="gstrf-dir">
@@ -164,69 +174,71 @@
     </div>
 
     <div class="gstrf-row">
-        <div class="gstrf-field" x-ref="routeWrapper">
+        {{-- Left: airport (from) or place (to) --}}
+        <div class="gstrf-field" x-ref="leftWrap" :class="{'gstrf-err': errors.left}">
             <label class="gstrf-label" x-text="direction==='from' ? 'Аэропорт прилёта' : 'Откуда забрать'">Аэропорт прилёта</label>
-            <input type="text" class="gstrf-input" x-model="leftValue" @input="filterRoutes()" @focus="openRouteDropdown()"
-                   @keydown.escape="showRouteDropdown = false" autocomplete="off"
+            <input type="text" class="gstrf-input" x-model="leftValue" autocomplete="off"
+                   @input="leftOpen = true; errors.left = ''" @focus="leftOpen = true" @keydown.escape="leftOpen = false"
                    :placeholder="direction==='from' ? 'Например, Гянджа (GNJ)' : 'Санаторий, отель или адрес'">
-            <div class="gstrf-dd" x-show="showRouteDropdown" x-cloak>
-                <template x-for="route in filteredRoutes" :key="route.id">
-                    <div @mousedown.prevent="selectRoute(route)">
-                        <span x-text="route.name"></span>
-                        <small x-show="route.price" x-text="' • от ' + route.price + ' ₼'" style="color:#888"></small>
+            <div class="gstrf-dd" x-show="leftOpen && listFor('left').length" x-cloak>
+                <template x-for="o in listFor('left')" :key="o.key">
+                    <div :class="o.header ? 'gstrf-dd-h' : ''" @mousedown.prevent="o.header || pick('left', o)">
+                        <span x-text="o.label"></span>
+                        <small x-show="o.sub" x-text="o.sub"></small>
                     </div>
                 </template>
-                <div x-show="filteredRoutes.length === 0" style="color:#888;cursor:default">Маршрут не найден</div>
             </div>
+            <div class="gstrf-msg" x-show="errors.left" x-text="errors.left" x-cloak></div>
         </div>
-        <button type="button" class="gstrf-swap" @click="swapDirection()" aria-label="Swap">⇄</button>
-        <div class="gstrf-field" x-ref="destWrapper">
+        <button type="button" class="gstrf-swap" @click="swapDirection()" aria-label="Поменять направление">⇄</button>
+        {{-- Right: place (from) or airport (to) --}}
+        <div class="gstrf-field" x-ref="rightWrap" :class="{'gstrf-err': errors.right}">
             <label class="gstrf-label" x-text="direction==='from' ? 'Куда отвезти' : 'Аэропорт вылета'">Куда отвезти</label>
-            <input type="text" id="gstrfDestination" class="gstrf-input" x-model="rightValue" autocomplete="off"
-                   @input="showSanDropdown = direction==='from'" @focus="showSanDropdown = direction==='from'"
-                   @keydown.escape="showSanDropdown = false"
-                   :placeholder="direction==='from' ? 'Санаторий, отель или адрес' : 'Например, Гянджа (GNJ)'">
-            <div class="gstrf-dd" id="gstrfDropdown" x-show="showSanDropdown && direction==='from' && filteredSanatoriums.length" x-cloak>
-                <template x-for="s in filteredSanatoriums" :key="s.name + s.location">
-                    <div class="gstrf-dropdown-item" @mousedown.prevent="rightValue = s.name; showSanDropdown = false">
-                        <span x-text="s.name"></span>
-                        <small x-show="s.location" x-text="' • ' + s.location" style="color:#888"></small>
+            <input type="text" class="gstrf-input" x-model="rightValue" autocomplete="off"
+                   @input="rightOpen = true; errors.right = ''" @focus="rightOpen = true" @keydown.escape="rightOpen = false"
+                   :placeholder="direction==='from' ? 'Санаторий, отель или адрес' : 'Например, Баку (GYD)'">
+            <div class="gstrf-dd" x-show="rightOpen && listFor('right').length" x-cloak>
+                <template x-for="o in listFor('right')" :key="o.key">
+                    <div :class="o.header ? 'gstrf-dd-h' : ''" @mousedown.prevent="o.header || pick('right', o)">
+                        <span x-text="o.label"></span>
+                        <small x-show="o.sub" x-text="o.sub"></small>
                     </div>
                 </template>
             </div>
+            <div class="gstrf-msg" x-show="errors.right" x-text="errors.right" x-cloak></div>
         </div>
     </div>
 
     <div class="gstrf-row gstrf-row-3">
-        <div class="gstrf-field">
+        <div class="gstrf-field" :class="{'gstrf-err': errors.date}">
             <label class="gstrf-label" x-text="direction==='from' ? 'Дата встречи' : 'Дата поездки'">Дата встречи</label>
             <div class="gstrf-icon-wrap">
-                <input type="text" id="transferDatePicker-{{ $service_type->id }}" class="gstrf-input single-date-picker"
-                       placeholder="Выберите дату" x-model="transfer_date" readonly>
+                <input type="text" id="transferDatePicker-{{ $service_type->id }}" class="gstrf-input gstrf-date"
+                       placeholder="Выберите дату" readonly>
                 <span class="gstrf-icon"><i class="fa-regular fa-calendar"></i></span>
             </div>
+            <div class="gstrf-msg" x-show="errors.date" x-text="errors.date" x-cloak></div>
         </div>
         <div class="gstrf-field">
-            <label class="gstrf-label" x-text="direction==='from' ? 'Время встречи' : 'Время подачи'">Время встречи</label>
-            <div class="gstrf-icon-wrap">
-                <input type="time" class="gstrf-input" x-model="transfer_time" value="12:00">
-                <span class="gstrf-icon"><i class="fa-regular fa-clock"></i></span>
-            </div>
+            <label class="gstrf-label" x-text="direction==='from' ? 'Время прилёта' : 'Время подачи'">Время прилёта</label>
+            <input type="time" class="gstrf-input" x-model="transfer_time" step="300">
         </div>
         <div class="gstrf-field">
             <label class="gstrf-label">Пассажиры · взрослые и дети</label>
             <div class="gstrf-pax">
-                <button type="button" @click="decrementPassengers()">−</button>
-                <span id="gstrfCount" x-text="passengers">1</span>
-                <button type="button" @click="incrementPassengers()">+</button>
+                <button type="button" @click="decrementPassengers()" :disabled="passengers <= 1" aria-label="Меньше">−</button>
+                <span x-text="passengers">1</span>
+                <button type="button" @click="incrementPassengers()" :disabled="passengers >= 20" aria-label="Больше">+</button>
             </div>
         </div>
     </div>
 
-    <p class="gstrf-help">Встреча в аэропорту и поездка до санатория, отеля или указанного адреса.</p>
-    <p class="gstrf-help">Стоимость трансфера можно уточнить в WhatsApp.</p>
+    <p class="gstrf-help" x-show="!matchedRoute()">Встреча в аэропорту и поездка до санатория, отеля или указанного адреса.</p>
+    <p class="gstrf-help" x-show="matchedRoute()" x-cloak>Маршрут: <b x-text="matchedRoute() ? matchedRoute().from + ' → ' + matchedRoute().to : ''"></b>. Далее выберите автомобиль.</p>
+    <p class="gstrf-help" x-show="!matchedRoute() && leftValue && rightValue" x-cloak>Для этого направления цену подберёт консультант — заявка уйдёт в WhatsApp.</p>
 
-    <button type="submit" class="gstrf-submit">Подобрать трансфер →</button>
+    <button type="submit" class="gstrf-submit" :class="{'gstrf-wa': !matchedRoute() && leftValue && rightValue}"
+            x-text="(!matchedRoute() && leftValue && rightValue) ? 'Запросить трансфер в WhatsApp →' : 'Подобрать трансфер →'">Подобрать трансфер →</button>
 </div>
 </form>
                                             {{-- ==================== TRANSFER FORM END ==================== --}}
@@ -949,130 +961,160 @@
             }
             
             // ==================== TRANSFER BOOKING FORM ====================
+            // Airports: known aliases so "Гянджа", "GNJ", "Баку", "GYD" find the airport routes.
+            const GSTRF_AIRPORT_ALIASES = [
+                { test: /ganja|g[яa]nd[жz]|гянджа|gəncə|gence|gnj/i, words: 'ganja гянджа gəncə gence gnj' },
+                { test: /heydar|aliyev|гейдар|алиев|gyd|baku|баку/i, words: 'heydar aliyev гейдар алиев баку baku bakı gyd' },
+            ];
+            const GSTRF_WA = '994519158894';
+            function gstrfNorm(v) { return (v || '').toString().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim(); }
+            function gstrfAirportWords(name) {
+                const a = GSTRF_AIRPORT_ALIASES.find(x => x.test.test(name));
+                return gstrfNorm(name + ' ' + (a ? a.words : ''));
+            }
+            function gstrfAirportShort(name) {
+                if (/ganja/i.test(name)) return 'Гянджа (GNJ)';
+                if (/heydar|aliyev/i.test(name)) return 'Баку, аэропорт Гейдар Алиев (GYD)';
+                return name;
+            }
+
             function transferBookingForm() {
                 return {
-                    // Form Data
-                    transfer_route_id: '',
-                    transfer_route_name: '',
                     transfer_date: '',
                     transfer_time: '12:00',
                     passengers: 1,
                     direction: 'from',
                     leftValue: '',
                     rightValue: '',
-                    
-                    // Route Selection
-                    routeSearchQuery: '',
-                    showRouteDropdown: false,
+                    leftOpen: false,
+                    rightOpen: false,
+                    errors: { left: '', right: '', date: '' },
                     allRoutes: [],
-                    filteredRoutes: [],
-                    selectedRoute: null,
-
-                    // Destination (sanatorium) dropdown
-                    showSanDropdown: false,
                     allSanatoriums: [],
-                    get filteredSanatoriums() {
-                        const q = (this.rightValue || '').toLowerCase().trim();
-                        return q ? this.allSanatoriums.filter(s => s.name.toLowerCase().includes(q)) : this.allSanatoriums;
-                    },
 
-                    // ===== FIX: initForm - x-init ilə çağırılır =====
                     initForm() {
-                        this.allRoutes = window.transferRoutesData || [];
-                        this.filteredRoutes = this.allRoutes;
+                        this.allRoutes = (window.transferRoutesData || []).map(r => Object.assign({}, r, {
+                            airportShort: gstrfAirportShort(r.from),
+                            airportWords: gstrfAirportWords(r.from),
+                        }));
                         this.allSanatoriums = window.transferSanatoriumsData || [];
-                        
-                        // ===== FIX: Manual click outside handler =====
-                        const wrapper = this.$refs.routeWrapper;
                         this._onDocClick = (e) => {
-                            if (wrapper && !wrapper.contains(e.target)) {
-                                this.showRouteDropdown = false;
-                            }
-                            const dw = this.$refs.destWrapper;
-                            if (dw && !dw.contains(e.target)) {
-                                this.showSanDropdown = false;
-                            }
+                            if (this.$refs.leftWrap && !this.$refs.leftWrap.contains(e.target)) this.leftOpen = false;
+                            if (this.$refs.rightWrap && !this.$refs.rightWrap.contains(e.target)) this.rightOpen = false;
                         };
                         document.addEventListener('click', this._onDocClick, true);
+                        // Date picker: flatpickr writes the date straight into Alpine state (Alpine 3, no __x).
+                        const self = this;
+                        const el = this.$el.querySelector('.gstrf-date');
+                        const boot = () => {
+                            if (!el || el._flatpickr || typeof flatpickr === 'undefined') return;
+                            flatpickr(el, {
+                                dateFormat: 'Y-m-d', altInput: true, altFormat: 'd.m.Y', altInputClass: 'gstrf-input gstrf-date-alt',
+                                minDate: 'today', disableMobile: true, locale: { firstDayOfWeek: 1 },
+                                onChange(dates, str) { self.transfer_date = str; self.errors.date = ''; },
+                            });
+                        };
+                        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+                        setTimeout(boot, 600);
                     },
 
-                    // ===== FIX: Sadəcə aç =====
-                    openRouteDropdown() {
-                        if (this.routeSearchQuery.length === 0) {
-                            this.filteredRoutes = this.allRoutes;
+                    isAirportSide(side) { return (side === 'left') === (this.direction === 'from'); },
+                    airportText() { return this.direction === 'from' ? this.leftValue : this.rightValue; },
+                    placeText() { return this.direction === 'from' ? this.rightValue : this.leftValue; },
+
+                    airports() {
+                        const seen = {}; const out = [];
+                        this.allRoutes.forEach(r => { if (!seen[r.from]) { seen[r.from] = 1; out.push(r); } });
+                        return out;
+                    },
+                    // Dropdown items for one field: airports on the airport side; cities + sanatoriums on the other side.
+                    listFor(side) {
+                        const q = gstrfNorm(side === 'left' ? this.leftValue : this.rightValue);
+                        if (this.isAirportSide(side)) {
+                            return this.airports()
+                                .filter(r => !q || r.airportWords.includes(q) || gstrfNorm(r.airportShort).includes(q))
+                                .map(r => ({ key: 'a' + r.id, label: r.airportShort, sub: r.from, value: r.airportShort }));
                         }
-                        this.showRouteDropdown = true;
+                        const ap = this.airportRoutes();
+                        const cities = [];
+                        ap.forEach(r => { if (!cities.includes(r.to)) cities.push(r.to); });
+                        const out = [];
+                        const cityItems = cities.filter(c => !q || gstrfNorm(c).includes(q))
+                            .map(c => ({ key: 'c' + c, label: c, sub: 'Город / курорт', value: c }));
+                        const sanItems = this.allSanatoriums
+                            .filter(s => !q || gstrfNorm(s.name).includes(q) || gstrfNorm(s.location).includes(q))
+                            .slice(0, 30)
+                            .map(s => ({ key: 's' + s.name + s.location, label: s.name, sub: (s.location || '').replace(/\s*[-|]\s*/g, ', ').replace(/\s+/g, ' ').trim(), value: s.name }));
+                        if (cityItems.length) out.push({ key: 'hc', header: true, label: 'Направления' }, ...cityItems);
+                        if (sanItems.length) out.push({ key: 'hs', header: true, label: 'Санатории и отели' }, ...sanItems);
+                        return out;
+                    },
+                    pick(side, o) {
+                        if (side === 'left') { this.leftValue = o.value; this.leftOpen = false; this.errors.left = ''; }
+                        else { this.rightValue = o.value; this.rightOpen = false; this.errors.right = ''; }
                     },
 
-                    setDirection(d) { this.direction = d; },
+                    // Routes whose airport matches the airport field (all routes if it is empty).
+                    airportRoutes() {
+                        const q = gstrfNorm(this.airportText());
+                        if (!q) return this.allRoutes;
+                        return this.allRoutes.filter(r => r.airportWords.includes(q) || gstrfNorm(r.airportShort) === q || q.includes(gstrfNorm(r.from)));
+                    },
+                    // Route for airport + place: the place is a city of a route, a sanatorium in that city, or text containing the city.
+                    matchedRoute() {
+                        if (!gstrfNorm(this.airportText())) return null;
+                        const place = gstrfNorm(this.placeText());
+                        if (!place) return null;
+                        const routes = this.airportRoutes();
+                        const san = this.allSanatoriums.find(s => gstrfNorm(s.name) === place);
+                        const hay = san ? place + ' ' + gstrfNorm(san.location) : place;
+                        return routes.find(r => gstrfNorm(r.to) === place)
+                            || routes.find(r => hay.includes(gstrfNorm(r.to)))
+                            || null;
+                    },
+
+                    setDirection(d) {
+                        if (d === this.direction) return;
+                        this.swapDirection();
+                    },
                     swapDirection() {
                         this.direction = this.direction === 'from' ? 'to' : 'from';
                         const tmp = this.leftValue; this.leftValue = this.rightValue; this.rightValue = tmp;
-                        this.showSanDropdown = false;
-                        this.showRouteDropdown = false;
+                        this.leftOpen = this.rightOpen = false;
+                        this.errors = { left: '', right: '', date: '' };
                     },
 
-                    // Filter routes
-                    filterRoutes() {
-                        this.routeSearchQuery = this.leftValue;
-                        this.transfer_route_id = '';
-                        this.showRouteDropdown = true;
-                        
-                        const query = this.routeSearchQuery.toLowerCase().trim();
-                        
-                        if (query.length === 0) {
-                            this.filteredRoutes = this.allRoutes;
-                            return;
-                        }
-                        
-                        this.filteredRoutes = this.allRoutes.filter(route => 
-                            route.name.toLowerCase().includes(query) ||
-                            route.from.toLowerCase().includes(query) ||
-                            route.to.toLowerCase().includes(query)
-                        );
-                    },
-
-                    // Select route
-                    selectRoute(route) {
-                        this.selectedRoute = route;
-                        this.transfer_route_id = route.id;
-                        this.transfer_route_name = route.name;
-                        this.routeSearchQuery = route.name;
-                        this.leftValue = this.direction === 'from' ? route.from : route.to;
-                        this.rightValue = this.direction === 'from' ? route.to : route.from;
-                        this.showRouteDropdown = false;
-                    },
-
-                    // Passenger Methods
-                    incrementPassengers() { if (this.passengers < 10) this.passengers++; },
+                    incrementPassengers() { if (this.passengers < 20) this.passengers++; },
                     decrementPassengers() { if (this.passengers > 1) this.passengers--; },
 
-                    // Form Submit
                     submitForm() {
-                        if (!this.transfer_route_id) {
-                            const q = (this.leftValue || '').toLowerCase().trim();
-                            const m = q ? this.allRoutes.find(r => r.name.toLowerCase() === q || r.from.toLowerCase() === q || r.to.toLowerCase() === q) : null;
-                            if (m) { this.transfer_route_id = m.id; }
-                        }
-                        if (!this.transfer_route_id) {
-                            alert('Пожалуйста, выберите маршрут');
+                        const airportSide = this.direction === 'from' ? 'left' : 'right';
+                        const placeSide = airportSide === 'left' ? 'right' : 'left';
+                        this.errors = { left: '', right: '', date: '' };
+                        if (!gstrfNorm(this.airportText())) this.errors[airportSide] = 'Укажите аэропорт';
+                        if (!gstrfNorm(this.placeText())) this.errors[placeSide] = 'Укажите санаторий, отель или адрес';
+                        if (!this.transfer_date) this.errors.date = 'Выберите дату';
+                        if (this.errors.left || this.errors.right || this.errors.date) return;
+
+                        const route = this.matchedRoute();
+                        const lm = window.location.pathname.match(/^\/(ru|az)(\/|$)/);
+                        const lang = lm ? lm[1] : 'ru';
+                        if (route) {
+                            const params = new URLSearchParams({
+                                route_id: route.id, transfer_date: this.transfer_date, passengers: this.passengers,
+                                transfer_time: this.transfer_time || '', direction: this.direction, address: this.placeText(),
+                            });
+                            window.location.href = window.location.origin + '/' + lang + '/tour-booking/transfer/select-vehicle?' + params.toString();
                             return;
                         }
-                        if (!this.transfer_date) {
-                            alert('Пожалуйста, выберите дату');
-                            return;
-                        }
-                        
-                        const params = new URLSearchParams();
-                        params.append('route_id', this.transfer_route_id);
-                        params.append('transfer_date', this.transfer_date);
-                        params.append('passengers', this.passengers);
-                        params.append('transfer_time', this.transfer_time);
-                        params.append('direction', this.direction);
-                        if (this.rightValue) params.append('address', this.rightValue);
-                        
-                        const baseUrl = window.location.origin;
-                        window.location.href = baseUrl + '/tour-booking/transfer/select-vehicle?' + params.toString();
+                        // No ready route for this direction: send the request to a consultant in WhatsApp.
+                        const d = this.transfer_date.split('-').reverse().join('.');
+                        const msg = 'Здравствуйте! Хочу заказать трансфер.\n'
+                            + (this.direction === 'from' ? 'Из аэропорта: ' + this.leftValue + '\nКуда: ' + this.rightValue
+                                                         : 'Откуда: ' + this.leftValue + '\nВ аэропорт: ' + this.rightValue)
+                            + '\nДата: ' + d + (this.transfer_time ? ', ' + this.transfer_time : '')
+                            + '\nПассажиров: ' + this.passengers;
+                        window.open('https://wa.me/' + GSTRF_WA + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
                     }
                 }
             }
