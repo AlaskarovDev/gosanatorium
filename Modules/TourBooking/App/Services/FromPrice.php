@@ -193,6 +193,31 @@ final class FromPrice
         return $out;
     }
 
+    /**
+     * Cheapest room price of one sanatorium from today on (current and upcoming seasons, after the room
+     * discount), in the sanatorium's price basis: what «от» shows when Pricing Details is empty.
+     */
+    public static function roomMin(Service $service): ?float
+    {
+        $pricing = new RoomPricing();
+        $keys = self::upcomingKeys($pricing, (int) $service->id);
+        $basis = self::basis($service);
+        $min = null;
+        $rooms = ServiceRoom::query()
+            ->where('service_id', $service->id)
+            ->where('status', true)
+            ->with(RoomPricing::eagerLoads())
+            ->get();
+        foreach ($rooms as $room) {
+            $price = self::roomFrom($pricing, $room, $keys, $basis);
+            if ($price !== null && ($min === null || $price < $min)) {
+                $min = $price;
+            }
+        }
+
+        return $min !== null ? round($min, 2) : null;
+    }
+
     /** Price from admin «Pricing Details»: per-person price, or discount price / full price. */
     public static function adminPrice(Service $service): ?float
     {
