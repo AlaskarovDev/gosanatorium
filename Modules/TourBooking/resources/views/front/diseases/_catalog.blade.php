@@ -27,7 +27,7 @@
     $chips = [];
     if (($f['country'] ?? '') !== '') { $chips[] = [$f['country'], ['country']]; }
     if (($f['destination_id'] ?? 0) > 0 && ($dSel = $options['destinations']->firstWhere('id', $f['destination_id']))) {
-        $chips[] = [preg_split('/\s+[\x{2013}\x{2014}-]\s+|\s*,\s*/u', (string) $dSel->name)[0] ?? $dSel->name, ['destination_id']];
+        $chips[] = [preg_split('/\s+[\x{2013}\x{2014}-]\s+|\s*[,|]\s*/u', (string) $dSel->name)[0] ?? $dSel->name, ['destination_id']];
     }
     if (($f['disease'] ?? '') !== '' && ($dzSel = $options['diseases']->firstWhere('slug', $f['disease']))) { $chips[] = [$dzSel->name, ['disease']]; }
     if (($f['budget_min'] ?? null) !== null || ($f['budget_max'] ?? null) !== null) { $chips[] = ['$' . $curMin . ' — $' . $curMax, ['budget_min', 'budget_max']]; }
@@ -68,7 +68,7 @@
                     <select id="gsfDest" name="destination_id" class="gs-cat__select">
                         <option value="">Все курорты</option>
                         @foreach ($options['destinations'] as $d)
-                            @php $dName = preg_split('/\s+[\x{2013}\x{2014}-]\s+|\s*,\s*/u', (string) $d->name)[0] ?? $d->name; @endphp
+                            @php $dName = preg_split('/\s+[\x{2013}\x{2014}-]\s+|\s*[,|]\s*/u', (string) $d->name)[0] ?? $d->name; @endphp
                             <option value="{{ $d->id }}" @selected((int) ($f['destination_id'] ?? 0) === (int) $d->id)>{{ $dName }}</option>
                         @endforeach
                     </select>

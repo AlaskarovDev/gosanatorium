@@ -139,7 +139,7 @@ final class FrontDiseaseController extends Controller
             'countries' => $options['countries']->count(),
             'price_min' => $options['price_min'],
             'resorts'   => $all->filter(fn (Service $s) => $s->destination)->groupBy('destination_id')
-                ->map(fn ($g) => ['id' => (int) $g->first()->destination->id, 'name' => preg_split('/\s+[\x{2013}\x{2014}-]\s+|\s*,\s*/u', (string) $g->first()->destination->name)[0] ?? $g->first()->destination->name, 'count' => $g->count()])
+                ->map(fn ($g) => ['id' => (int) $g->first()->destination->id, 'name' => preg_split('/\s+[\x{2013}\x{2014}-]\s+|\s*[,|]\s*/u', (string) $g->first()->destination->name)[0] ?? $g->first()->destination->name, 'count' => $g->count()])
                 ->sortByDesc('count')->take(6)->values(),
         ];
 
