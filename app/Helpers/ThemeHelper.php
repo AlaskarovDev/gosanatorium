@@ -322,7 +322,7 @@ if (!function_exists('render_sanatorium_nav_items')) {
             if (str_ends_with($path, '/' . $s['slug'])) { $onSanatorium = true; break; }
         }
 
-        $children = [['title' => $ru ? 'Все санатории' : 'All sanatoriums', 'url' => '/sanatoriyi']];
+        $children = [['title' => $ru ? 'Все санатории' : 'All sanatoriums', 'url' => '/sanatoriyi', 'all' => true]];
         $children[] = ['divider' => true];
         foreach ($sanatoriums as $s) {
             $children[] = ['title' => $s['title'], 'url' => route('front.tourbooking.services.show', ['slug' => $s['slug']], false)];
@@ -345,13 +345,36 @@ if (!function_exists('render_sanatorium_nav_items')) {
             'zhkt' => 'Digestive diseases',
             'diabet' => 'Diabetes and endocrinology',
         ];
-        $dChildren = [['title' => $ru ? 'Все направления' : 'All directions', 'url' => '/napravleniya-lecheniya'], ['divider' => true]];
+        $dChildren = [['title' => $ru ? 'Все направления' : 'All directions', 'url' => '/napravleniya-lecheniya', 'all' => true], ['divider' => true]];
         foreach ($diseases as $slug => $label) {
             $dChildren[] = ['title' => $label, 'url' => '/sanatoriyi?disease=' . $slug];
         }
 
         return render_nav_dropdown($ru ? 'Санатории' : 'Sanatoriums', '/sanatoriyi', $children, $onSanatorium, 'nav-sanatoriums', true)
             . render_nav_dropdown($ru ? 'Направления лечения' : 'Treatment directions', '/napravleniya-lecheniya', $dChildren, $onDiseases, 'nav-treatments', false);
+    }
+}
+
+/**
+ * Dropdown label: short readable name + grey sub-line.
+ * "Санаторий Park Naftalan (Spa Hotel Park Naftalan)" → ["Park Naftalan", "Spa Hotel Park Naftalan"]
+ * "Ensana Sairme North 5★ — новый санаторий в Саирме, Грузия" → ["Ensana Sairme North 5★", "новый санаторий в Саирме, Грузия"]
+ */
+if (!function_exists('nav_dropdown_label')) {
+    function nav_dropdown_label($title) {
+        $t = trim(preg_replace('/\s+/u', ' ', (string) $title));
+        $sub = '';
+        if (preg_match('/^(.+?)\s+[—–-]\s+(.+)$/u', $t, $m)) {
+            $t = $m[1];
+            $sub = $m[2];
+        }
+        if (preg_match('/^(.*?)\s*\(([^)]+)\)\s*(.*)$/u', $t, $m)) {
+            $t = trim($m[1] . ' ' . $m[3]);
+            $sub = $sub !== '' ? $sub : trim($m[2]);
+        }
+        $t = preg_replace('/^(Санаторий|Спа-отель|Sanatorium)\s+/u', '', $t);
+        $t = trim(preg_replace('/\s+20\d\d$/u', '', $t));
+        return [$t !== '' ? $t : (string) $title, $sub];
     }
 }
 
@@ -365,7 +388,9 @@ if (!function_exists('render_nav_dropdown')) {
                 $out .= '<li class="nav-divider" role="separator"></li>';
                 continue;
             }
-            $out .= '<li role="none"><a role="menuitem" href="' . esc_attr(localize_front_url($c['url'])) . '">' . esc_attr($c['title']) . '</a></li>';
+            [$main, $sub] = nav_dropdown_label($c['title']);
+            $label = '<span class="nav-dd__t">' . e($main) . '</span>' . ($sub !== '' ? '<span class="nav-dd__s">' . e($sub) . '</span>' : '');
+            $out .= '<li role="none"' . (!empty($c['all']) ? ' class="nav-dd__all"' : '') . '><a role="menuitem" href="' . esc_attr(localize_front_url($c['url'])) . '" title="' . e($c['title']) . '">' . $label . '</a></li>';
         }
         return $out . '</ul></li>';
     }
