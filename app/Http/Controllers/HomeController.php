@@ -149,7 +149,7 @@ class HomeController extends Controller
         ]);
 
         $page_view = 'blogs';
-        $paginate_qty = 9;
+        $paginate_qty = 10; // 2-column grid: even count, no orphan card
         if ($request->page_view) {
             if ($request->page_view == 'blogs_with_sidebar') {
                 $page_view = 'blogs_with_sidebar';
