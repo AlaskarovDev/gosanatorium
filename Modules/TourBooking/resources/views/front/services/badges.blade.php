@@ -1,5 +1,9 @@
 @php
-    $__sbList = array_slice(gscardBadges($service), 0, (int) ($limit ?? 4));
+    $__sbList = gscardBadges($service);
+    if (!empty($prepend)) {
+        $__sbList = array_values(array_unique(array_merge([$prepend], $__sbList)));
+    }
+    $__sbList = array_slice($__sbList, 0, (int) ($limit ?? 4));
 @endphp
 @if (count($__sbList))
     <div class="gs-sbadges {{ $class ?? '' }}">
