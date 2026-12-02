@@ -3541,9 +3541,6 @@
                 'pcLabel' => \Modules\TourBooking\App\Services\FromPrice::bases()[$pcBasis] ?? 'за ночь',
                 'pcNote' => 'Цены по сезонам санатория, ориентировочно.',
             ])
-            @if ($hasRooms)
-                @include('tourbooking::front.services.quick-calc', ['service' => $service, 'qcNights' => $pcNights])
-            @endif
             <div class="bento-layout">
                 {{-- LEFT - Content --}}
                 <div class="bento-grid">
