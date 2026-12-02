@@ -469,6 +469,7 @@ Route::post('/consultant-contact', [\App\Http\Controllers\ConsultantContactContr
         'checkRoomAvailability'
     ])->name('room.check-availability');
     Route::get('/service/{slug}/rooms', [FrontServiceController::class, 'roomSelection'])->name('rooms.selection');
+    Route::get('/service/{slug}/quote', [FrontServiceController::class, 'quickQuote'])->middleware('throttle:60,1')->name('services.quick-quote');
     Route::get('/service/{slug}/rooms/filter', [FrontServiceController::class, 'filterRooms'])->name('rooms.filter');
     
     // Calculate room price

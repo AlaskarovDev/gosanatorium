@@ -98,6 +98,94 @@ final class FrontServiceController extends Controller
     }
 
     /**
+     * Price calculator on the sanatorium page: ?checkin=Y-m-d&nights=7&adults=2&children=0 →
+     * total of the stay for every room (same RoomPricing as the rooms page), cheapest first.
+     */
+    public function quickQuote(Request $request, string $slug): \Illuminate\Http\JsonResponse
+    {
+        $service = Service::where('slug', $slug)->where('status', true)
+            ->with(['rooms' => fn ($q) => $q->where('status', true)->orderBy('display_order')])
+            ->first();
+        if (! $service || $service->rooms->isEmpty()) {
+            return response()->json(['ok' => false, 'error' => 'Для этого санатория цену рассчитает менеджер.'], 404);
+        }
+
+        $nights = min(90, max(1, (int) $request->query('nights', 7)));
+        $checkin = $request->query('checkin');
+        $checkout = null;
+        if (is_string($checkin) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $checkin)) {
+            try {
+                $checkout = Carbon::createFromFormat('!Y-m-d', $checkin)->addDays($nights)->toDateString();
+            } catch (\Throwable) {
+                $checkout = null;
+            }
+        }
+        $minStay = max(1, (int) ($service->min_stay_nights ?? 1));
+        $request->query->set('checkout', $checkout);
+        [$search, $error] = $this->parseRoomSearch($request, $minStay);
+        if (! $search) {
+            return response()->json(['ok' => false, 'error' => $error ?: 'Укажите дату заезда.'], 422);
+        }
+        if (! $search['min_stay_ok']) {
+            return response()->json(['ok' => false, 'error' => 'Минимальный срок проживания — ' . $minStay . ' ' . self::nightsWord($minStay) . '.'], 422);
+        }
+
+        $allRooms = $service->rooms;
+        $allRooms->load(RoomPricing::eagerLoads());
+        $rooms = $allRooms->filter(fn ($room) => ((int) ($room->max_guests ?: 2)) >= $search['guests'])->values();
+        $stop = \Modules\TourBooking\App\Services\StopSales::forStay($rooms->pluck('id')->map(fn ($i) => (int) $i)->all(), $search['checkin'], $search['checkout']);
+        $pricing = new RoomPricing();
+        $roomsUrl = route('front.tourbooking.rooms.selection', $service->slug);
+
+        $out = [];
+        foreach ($rooms as $room) {
+            $q = $pricing->quote($room, $search['checkin'], $search['checkout'], $search['adults'], $search['children']);
+            $closed = ! empty($stop[$room->id]['closed']);
+            $out[] = [
+                'name' => (string) ($room->name ?? $room->room_name ?? 'Номер'),
+                'total' => $q ? (float) $q['total'] : null,
+                'total_text' => $q ? currency($q['total']) : null,
+                'list_text' => $q && $q['has_discount'] && $q['list_total'] > $q['total'] ? currency($q['list_total']) : null,
+                'per_night_text' => $q ? currency($q['per_night']) : null,
+                'discount' => $q && $q['has_discount'] ? (int) $q['discount_percent'] : 0,
+                'offer' => $q['free_nights_offer']['label'] ?? null,
+                'children_unpriced' => $q && $search['children'] > 0 && empty($q['child_priced']),
+                'closed' => $closed,
+            ];
+        }
+        // priced rooms first (cheapest first), then «price on request», closed rooms last
+        usort($out, fn ($a, $b) => [$a['closed'], $a['total'] === null, $a['total'] ?? 0] <=> [$b['closed'], $b['total'] === null, $b['total'] ?? 0]);
+
+        return response()->json([
+            'ok' => true,
+            'nights' => $search['nights'],
+            'checkin' => $search['checkin']->format('d.m.Y'),
+            'checkout' => $search['checkout']->format('d.m.Y'),
+            'rooms' => $out,
+            'more_url' => $roomsUrl . '?' . http_build_query(array_filter([
+                'checkin' => $search['checkin']->toDateString(),
+                'checkout' => $search['checkout']->toDateString(),
+                'adults' => $search['adults'],
+                'children' => $search['children'] ?: null,
+            ])),
+        ]);
+    }
+
+    private static function nightsWord(int $n): string
+    {
+        $m10 = $n % 10;
+        $m100 = $n % 100;
+        if ($m10 === 1 && $m100 !== 11) {
+            return 'ночь';
+        }
+        if ($m10 >= 2 && $m10 <= 4 && ($m100 < 12 || $m100 > 14)) {
+            return 'ночи';
+        }
+
+        return 'ночей';
+    }
+
+    /**
      * Read ?checkin=Y-m-d&checkout=Y-m-d&adults=2&children=0&ages=5,10 from the URL.
      *
      * @return array{0: array|null, 1: string|null} [search, error message]
