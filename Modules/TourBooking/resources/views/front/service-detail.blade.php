@@ -1102,6 +1102,44 @@
             word-break: break-word;
         }
 
+        /* Qiymət cədvəli (gs-price-table): mobil ekranda sıxılıb hərf-hərf qırılmasın,
+           sarğı div-də (overflow-x:auto) yana sürüşsün */
+        .card__text .gs-price-table {
+            max-width: none;
+            width: 100%;
+            min-width: 520px;
+            font-size: 14px;
+            line-height: 1.35;
+        }
+        .card__text .gs-price-table th,
+        .card__text .gs-price-table td {
+            max-width: none;
+            word-break: normal;
+            overflow-wrap: normal;
+            word-wrap: normal;
+            vertical-align: middle;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .card__text .gs-price-table th {
+            white-space: normal !important; /* inline nowrap başlıqları çox enli edirdi */
+        }
+        .card__text .gs-price-table tr > th:first-child,
+        .card__text .gs-price-table tr > td:first-child {
+            min-width: 140px;
+        }
+        .card__text .gs-price-table small {
+            font-weight: 400;
+            font-size: 12px;
+            color: #64748b;
+        }
+        @media (max-width: 575px) {
+            .card__text .gs-price-table { font-size: 13px; min-width: 480px; }
+            .card__text .gs-price-table th,
+            .card__text .gs-price-table td { padding: 6px 8px !important; }
+            .card__text .gs-price-table tr > th:first-child,
+            .card__text .gs-price-table tr > td:first-child { min-width: 120px; }
+        }
+
         .card__text img,
         .card__text video,
         .card__text iframe {
