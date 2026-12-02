@@ -560,6 +560,7 @@
                 if (data.booking_code) det += '<p class="mb-2"><strong>{{ __('translate.Booking Code') }}:</strong> ' + data.booking_code + '</p>';
                 if (data.total) det += '<p class="mb-2"><strong>{{ __('translate.Total') }}:</strong> ' + fmt(data.total) + '</p>';
                 if (data.message) det += '<p class="text-muted">' + data.message + '</p>';
+                if (data.booking_code) det += '<p class="mb-2"><a href="{{ url('/proverka-broni') }}?code=' + encodeURIComponent(data.booking_code) + '">Проверить статус брони</a></p>';
                 document.getElementById('bookingDetails').innerHTML = det;
             } else if (typeof toastr !== 'undefined') {
                 toastr.error(data.message || 'Failed to create booking');

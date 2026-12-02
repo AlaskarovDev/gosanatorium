@@ -76,6 +76,7 @@
                                     <td class="text-end">
                                         <span class="badge bg-primary fs-6">{{ $booking->booking_code }}</span>
                                         <span data-gs-goal-once="booking_request_sent" data-gs-goal-key="{{ $booking->booking_code }}" data-gs-goal-source="booking_form" hidden></span>
+                                        <div class="small mt-1"><a href="{{ url('/proverka-broni') }}?code={{ urlencode($booking->booking_code) }}">Проверить статус брони</a></div>
                                     </td>
                                 </tr>
                                 <tr>

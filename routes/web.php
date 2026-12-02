@@ -95,6 +95,8 @@ Route::group(['middleware' => ['HtmlSpecialchars', 'MaintenanceMode']], function
     Route::post('/privedi-druga', [\App\Http\Controllers\ReferralController::class, 'store'])->name('referral.store');
     Route::get('/referral/check', [\App\Http\Controllers\ReferralController::class, 'check'])->middleware('throttle:20,1')->name('referral.check');
     // Task 26: reviews about the company
+    Route::get('/proverka-broni', [\App\Http\Controllers\BookingStatusController::class, 'show'])->name('booking-status');
+    Route::post('/proverka-broni', [\App\Http\Controllers\BookingStatusController::class, 'check'])->middleware('throttle:20,1')->name('booking-status.check');
     Route::get('/otzyvy', [\App\Http\Controllers\CompanyReviewController::class, 'index'])->name('company-reviews');
     Route::post('/otzyvy', [\App\Http\Controllers\CompanyReviewController::class, 'store'])->middleware('throttle:10,1')->name('company-reviews.store');
     Route::get('/naftalan-protivopokazaniya', [HomeController::class, 'contraindications'])->name('contraindications');
