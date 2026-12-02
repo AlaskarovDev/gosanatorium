@@ -931,3 +931,9 @@ body{background-color:#f8fffe}
 @media(max-width:991px){.bl-page .bl-grid{margin-right:0;margin-bottom:30px}}
 @media(max-width:768px){.bl-hero{padding:84px 20px 40px}.bl-card__title{font-size:18px}.bl-card__body{padding:16px 18px 18px}}
 @media(prefers-reduced-motion:reduce){.bl-card,.bl-card__thumb img{transition:none}.bl-card:hover,.bl-card:hover .bl-card__thumb img{transform:none}}
+
+/* Blog post: plain hero without background photo */
+.tg-breadcrumb-area.gs-bc-plain{background:linear-gradient(135deg,#0f6b5c 0%,#1a9e87 100%);padding-top:175px;padding-bottom:36px}
+.gs-bc-plain .tg-hero-top-shadow,.gs-bc-plain .tg-breadcrumb-shadow{display:none}
+.gs-bc-plain .tg-breadcrumb-title{font-size:32px}
+@media (max-width:575px){.tg-breadcrumb-area.gs-bc-plain{padding-top:150px;padding-bottom:28px}.gs-bc-plain .tg-breadcrumb-title{font-size:26px}}

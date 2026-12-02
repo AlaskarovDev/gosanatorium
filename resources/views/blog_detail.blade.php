@@ -39,10 +39,10 @@
     @endphp
 
 
-    @include('breadcrumb', ['breadcrumb_tag' => 'div'])
+    @include('breadcrumb', ['breadcrumb_tag' => 'div', 'breadcrumb_plain' => true])
 
     <!-- tg-blog-grid-area-start -->
-    <div class="tg-blog-grid-area pt-130 pb-80">
+    <div class="tg-blog-grid-area pt-50 pb-80">
         <div class="container">
             <div class="row">
                 <div class="col-xl-9 col-lg-8">

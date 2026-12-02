@@ -1,5 +1,6 @@
-<div class="tg-breadcrumb-area tg-breadcrumb-spacing-5 fix p-relative z-index-1 include-bg"
-    data-background="{{ asset($general_setting->breadcrumb_image) }}">
+@php $gsBcPlain = ! empty($breadcrumb_plain); @endphp
+<div class="tg-breadcrumb-area tg-breadcrumb-spacing-5 fix p-relative z-index-1 {{ $gsBcPlain ? 'gs-bc-plain' : 'include-bg' }}"
+    @unless ($gsBcPlain) data-background="{{ asset($general_setting->breadcrumb_image) }}" @endunless>
     <div class="tg-hero-top-shadow"></div>
     <div class="tg-breadcrumb-shadow"></div>
     <div class="container">
@@ -33,6 +34,7 @@
             </div>
         </div>
     </div>
+    @unless ($gsBcPlain)
     <div class="tg-hero-bottom-shape d-none d-md-block">
         <span>
           @include('svg.breadcrumb_shape1')
@@ -43,4 +45,5 @@
           @include('svg.breadcrumb_shape2')
         </span>
     </div>
+    @endunless
 </div>
