@@ -139,7 +139,7 @@ final class FromPrice
 
         $compute = fn () => self::compute(Service::query()->where('status', true)->pluck('id')->all());
         try {
-            $key = 'gs_from_price:v3:' . (int) Cache::get(self::VERSION_KEY, 0) . ':' . self::today()->toDateString();
+            $key = 'gs_from_price:v4:' . (int) Cache::get(self::VERSION_KEY, 0) . ':' . self::today()->toDateString();
 
             return self::$map = Cache::remember($key, now()->addHours(6), $compute);
         } catch (\Throwable) {
@@ -172,6 +172,22 @@ final class FromPrice
         foreach ($serviceIds as $id) {
             $service = $services->get($id);
             if (! $service) {
+                continue;
+            }
+            // Sanatoriums with the new price lists: «от» = cheapest 1-guest room price (current and upcoming
+            // seasons), so it always matches the price list; admin «Pricing Details» only as a fallback.
+            if (self::usesPriceList($service)) {
+                $keys = $keysFor[$id] ??= self::upcomingKeys($pricing, (int) $id);
+                $min = null;
+                foreach ($rooms->get($id, collect()) as $room) {
+                    $price = self::roomFrom($pricing, $room, $keys, self::BASIS_PERSON);
+                    if ($price !== null && ($min === null || $price < $min)) {
+                        $min = $price;
+                    }
+                }
+                $min ??= self::adminPrice($service);
+                $out[$id] = $min !== null ? round($min, 2) : null;
+
                 continue;
             }
             // The price typed in admin «Pricing Details» is shown as is (no division, no recalculation).
@@ -216,6 +232,28 @@ final class FromPrice
         }
 
         return $min !== null ? round($min, 2) : null;
+    }
+
+    /** Slug parts of the sanatoriums whose prices were loaded from the 2026–2027 price lists. */
+    private const PRICE_LIST_SLUGS = [
+        'gashalti', 'chinar', 'garabagh', 'nafta-sanatoriy', 'karvan', 'lankaran-springs', 'park-naftalan',
+        'borjomi-palace', 'sun-city', 'sairme-hotels', 'gold-naftalan',
+    ];
+
+    /** True for the sanatoriums with the new price lists: their «от» comes from the room prices. */
+    public static function usesPriceList(Service $service): bool
+    {
+        $slug = mb_strtolower((string) $service->slug);
+        if ($slug === '' || str_contains($slug, 'skidka')) {
+            return false;
+        }
+        foreach (self::PRICE_LIST_SLUGS as $part) {
+            if (str_contains($slug, $part)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Price from admin «Pricing Details»: per-person price, or discount price / full price. */
