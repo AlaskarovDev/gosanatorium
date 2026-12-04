@@ -33,11 +33,9 @@
             </a>
             @endif
 
-            @if($phoneClean)
-            <a href="https://t.me/+{{ $phoneClean }}" target="_blank" title="Telegram" class="offcanvas-social-btn offcanvas-telegram">
+            <a href="{{ company_fact('telegram_url') }}" target="_blank" rel="noopener" title="Telegram" class="offcanvas-social-btn offcanvas-telegram">
                 <i class="fab fa-telegram-plane"></i>
             </a>
-            @endif
 
             <a href="https://vk.com/gosanatorium" target="_blank" rel="noopener" title="VK" class="offcanvas-social-btn offcanvas-vk">
                 <i class="fab fa-vk"></i>

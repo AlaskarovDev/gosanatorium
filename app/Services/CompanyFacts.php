@@ -27,7 +27,7 @@ class CompanyFacts
         'phone_second'        => ['Телефон (второй, Тбилиси)', '+995 568 10 27 44', 'text'],
         'email'               => ['E-mail', 'info@gosanatorium.com', 'text'],
         'whatsapp'            => ['WhatsApp (номер, только цифры)', '994519158894', 'text'],
-        'telegram'            => ['Telegram (имя без @)', 'gosanatorium', 'text'],
+        'telegram'            => ['Telegram (имя без @)', 'gosanatorium_com', 'text'],
         'cancellation_short'  => ['Отмена — коротко (для карточек и бейджей)', 'бесплатная отмена за 7–14 дней до заезда', 'text'],
         'cancellation_full'   => ['Отмена — полный текст', 'Стандартный срок отмены без штрафа — за 7–14 дней до даты заезда. Для горящих предложений срок может быть короче — 3–4 дня. Если вы не приехали и не предупредили, санаторий вправе удержать стоимость одних суток.', 'textarea'],
         'prepayment_policy'   => ['Предоплата', 'Без предоплаты — оплата при заезде', 'text'],
@@ -89,9 +89,17 @@ class CompanyFacts
             'phone_main_tel'        => '+' . preg_replace('/\D/', '', $this->get('phone_main')),
             'phone_second_tel'      => '+' . preg_replace('/\D/', '', $this->get('phone_second')),
             'whatsapp_url'          => 'https://wa.me/' . preg_replace('/\D/', '', $this->get('whatsapp')),
-            'telegram_url'          => 'https://t.me/' . ltrim($this->get('telegram'), '@'),
+            'telegram_url'          => 'https://t.me/' . $this->telegramHandle(),
             default                 => null,
         };
+    }
+
+    /** Telegram channel without @; the old «gosanatorium» value saved in admin now means the new channel. */
+    public function telegramHandle(): string
+    {
+        $handle = ltrim($this->get('telegram'), '@');
+
+        return ($handle === '' || strtolower($handle) === 'gosanatorium') ? self::FIELDS['telegram'][1] : $handle;
     }
 
     public function foundedYear(): int

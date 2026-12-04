@@ -18,9 +18,7 @@
                 @if($phoneClean)
                 <li><a href="https://wa.me/{{ $phoneClean }}" target="_blank" class="mobile-social-whatsapp"><i class="fab fa-whatsapp"></i></a></li>
                 @endif
-                @if($phoneClean)
-                <li><a href="https://t.me/+{{ $phoneClean }}" target="_blank" class="mobile-social-telegram"><i class="fab fa-telegram-plane"></i></a></li>
-                @endif
+                <li><a href="{{ company_fact('telegram_url') }}" target="_blank" rel="noopener" class="mobile-social-telegram"><i class="fab fa-telegram-plane"></i></a></li>
                 <li><a href="https://vk.com/gosanatorium" target="_blank" rel="noopener" class="mobile-social-vk"><i class="fab fa-vk"></i></a></li>
             </ul>
         </div>

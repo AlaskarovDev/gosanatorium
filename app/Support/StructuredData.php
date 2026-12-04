@@ -65,9 +65,7 @@ class StructuredData
             'https://facebook.com/gosanatorium',
             'https://vk.com/gosanatorium',
         ];
-        if ($tg = trim((string) $facts->get('telegram'), " @")) {
-            $sameAs[] = 'https://t.me/' . $tg;
-        }
+        $sameAs[] = $facts->get('telegram_url');
         foreach (['google_url', 'yandex_url'] as $k) { // Task 26
             $u = trim((string) $facts->get($k));
             if (preg_match('#^https?://#i', $u)) {
