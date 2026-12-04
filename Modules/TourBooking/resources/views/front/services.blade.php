@@ -1,9 +1,15 @@
 @extends('layout_inner_page')
 
 @section('title')
-    <title>{{ __('translate.Services') }} | Санатории</title>
-    <meta name="title" content="{{ __('translate.Services') }}">
-    <meta name="description" content="{{ __('translate.Services') }}">
+    @if (app()->getLocale() === 'ru')
+        <title>Санатории Азербайджана и Грузии — цены и бронирование | GoSanatorium</title>
+        <meta name="title" content="Санатории Азербайджана и Грузии — цены и бронирование">
+        <meta name="description" content="Санатории Нафталана, Боржоми, Цхалтубо, Саирме и Баку: сравните цены, отзывы и условия. Бесплатный подбор под ваш диагноз, бронирование без предоплаты.">
+    @else
+        <title>Sanatoriums in Azerbaijan and Georgia — prices and booking | GoSanatorium</title>
+        <meta name="title" content="Sanatoriums in Azerbaijan and Georgia — prices and booking">
+        <meta name="description" content="Sanatoriums in Naftalan, Borjomi, Tskaltubo, Sairme and Baku: compare prices, reviews and conditions. Free selection for your diagnosis, booking without prepayment.">
+    @endif
 @endsection
 
 @push('style_section')
@@ -647,6 +653,54 @@
             .sf-card { padding: 18px 16px; }
             .svc-hero { padding-top: 110px; }
         }
+
+        /* ===== Redesign 2026-12 ===== */
+        .svc-hero { padding-top: 190px; padding-bottom: 56px; background: radial-gradient(1200px 500px at 85% -10%, rgba(86,12,227,.35), transparent 60%), radial-gradient(900px 420px at 0% 110%, rgba(15,118,110,.35), transparent 60%), linear-gradient(160deg, #0b1224 0%, #131c33 55%, #1b2540 100%); }
+        .svc-hero__intro { max-width: 1200px; margin: 0 auto 28px; color: #fff; }
+        .svc-crumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.55); margin-bottom: 14px; }
+        .svc-crumbs a { color: rgba(255,255,255,.75); text-decoration: none; }
+        .svc-crumbs a:hover { color: #fff; }
+        .svc-page-body .svc-hero__title { color: #fff; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; text-wrap: balance; }
+        .svc-hero__lead { color: rgba(255,255,255,.72); font-size: 17px; max-width: 640px; margin: 0 0 18px; text-wrap: pretty; }
+        .svc-hero__facts { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+        .svc-hero__facts li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.9); font-size: 13px; font-weight: 500; }
+        .svc-hero__facts i { color: #34d399; }
+        .sf-card { border-radius: 20px; padding: 22px 24px; background: rgba(255,255,255,.06); }
+        .svc-listing { padding: 40px 0 80px; }
+        .svc-layout { grid-template-columns: 290px 1fr; gap: 32px; }
+        .fl-card { border-radius: 18px; border-color: #e7e9f0; }
+        .fl-header .fl-header-title { font-family: 'DM Sans', sans-serif; font-size: 18px; font-weight: 700; }
+        .fl-check-text { font-size: 14px; color: #334155; }
+        .fl-check input:checked + .fl-box { background: #560ce3; border-color: #560ce3; }
+        .fl-search input:focus, .fl-price-input:focus, .svc-sort:focus { border-color: #560ce3; }
+        .fl-more, .fl-reset { color: #560ce3; }
+        .fl-reset { background: rgba(86,12,227,.08); }
+        .fl-reset:hover { background: #560ce3; color: #fff; }
+        .fl-toggle { display: none; }
+        .svc-toolbar { background: #fff; border: 1px solid #e7e9f0; border-radius: 14px; padding: 10px 12px 10px 18px; }
+        .svc-count { font-size: 14px; color: #334155; }
+        .svc-sort { border-width: 1px; border-radius: 10px; height: 40px; }
+        .svc-view-btn.active { color: #560ce3; }
+        .tg-listing-card-item.gsv-card { margin-bottom: 0; }
+        @media (max-width: 991px) {
+            .svc-hero { padding-top: 130px; padding-bottom: 36px; }
+            .fl-sidebar { order: 1; position: relative; top: 0; }
+            .svc-content-area { order: 2; }
+            .fl-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 14px 18px; background: #fff; border: 1px solid #e7e9f0; border-radius: 14px; font-weight: 600; font-size: 15px; color: #0f172a; }
+            .fl-toggle span { display: inline-flex; align-items: center; gap: 10px; }
+            .fl-toggle span i { color: #560ce3; }
+            .fl-toggle__chev { transition: transform .2s ease; }
+            .fl-toggle__chev.is-open { transform: rotate(180deg); }
+            .fl-card { display: none; margin-top: 10px; }
+            .fl-card.is-open { display: block; }
+            .svc-layout { gap: 16px; }
+        }
+        @media (max-width: 575px) {
+            .svc-hero { padding-top: 110px; }
+            .svc-hero__lead { font-size: 15px; }
+            .svc-hero__facts li { font-size: 12px; padding: 6px 12px; }
+            .svc-toolbar { padding: 10px 12px; }
+        }
     </style>
 @endpush
 
@@ -659,6 +713,21 @@
                 <div class="svc-hero__bg"></div>
                 <div class="svc-hero__content">
                     <div class="svc-container">
+                        @php $__ru = app()->getLocale() === 'ru'; @endphp
+                        <div class="svc-hero__intro">
+                            <nav class="svc-crumbs" aria-label="breadcrumb">
+                                <a href="{{ url('/') }}">{{ $__ru ? 'Главная' : 'Home' }}</a>
+                                <span aria-hidden="true">/</span>
+                                <span aria-current="page">{{ $__ru ? 'Санатории' : 'Sanatoriums' }}</span>
+                            </nav>
+                            <h1 class="svc-hero__title">{{ $__ru ? 'Санатории Азербайджана и Грузии' : 'Sanatoriums in Azerbaijan and Georgia' }}</h1>
+                            <p class="svc-hero__lead">{{ $__ru ? 'Нафталан, Боржоми, Цхалтубо, Саирме и Баку — сравните цены и условия и выберите санаторий под ваш диагноз.' : 'Naftalan, Borjomi, Tskaltubo, Sairme and Baku — compare prices and conditions and choose a sanatorium for your diagnosis.' }}</p>
+                            <ul class="svc-hero__facts">
+                                <li><i class="fa-solid fa-circle-check"></i> {{ $__ru ? 'Бронирование без предоплаты' : 'Booking without prepayment' }}</li>
+                                <li><i class="fa-solid fa-circle-check"></i> {{ $__ru ? 'Бесплатный подбор под диагноз' : 'Free selection for your diagnosis' }}</li>
+                                <li><i class="fa-solid fa-circle-check"></i> {{ $__ru ? 'Работаем 24/7' : 'Available 24/7' }}</li>
+                            </ul>
+                        </div>
                         <div class="sf-card" data-aos="fade-up">
                             <div class="sf-grid">
 
@@ -777,8 +846,12 @@
                     <div class="svc-layout">
 
                         {{-- SIDEBAR --}}
-                        <aside class="fl-sidebar" data-aos="fade-right">
-                            <div class="fl-card">
+                        <aside class="fl-sidebar" x-data="{ mobileFilters: false }">
+                            <button type="button" class="fl-toggle" @click="mobileFilters = !mobileFilters" :aria-expanded="mobileFilters.toString()">
+                                <span><i class="fa-solid fa-sliders"></i> {{ app()->getLocale() === 'ru' ? 'Фильтры' : 'Filters' }}</span>
+                                <i class="fa-solid fa-chevron-down fl-toggle__chev" :class="{ 'is-open': mobileFilters }"></i>
+                            </button>
+                            <div class="fl-card" :class="{ 'is-open': mobileFilters }">
 
                                 <div class="fl-header">
                                     <div class="fl-header-title">Фильтры</div>
@@ -875,37 +948,12 @@
                                     @endfor
                                 </ul>
 
-                                <div class="fl-divider"></div>
-
-                                {{-- Languages --}}
-                                <div x-data="{ show: false }">
-                                    <div class="fl-title">Язык</div>
-                                    <ul class="fl-list">
-                                        @foreach ($languages as $key => $language)
-                                            <li x-show="show || {{ $key }} < 4" x-transition>
-                                                <label class="fl-check">
-                                                    <input value="{{ $language?->name }}"
-                                                           x-model="filters.languages" type="checkbox">
-                                                    <span class="fl-box"><i class="fa-solid fa-check"></i></span>
-                                                    <span class="fl-check-text">{{ $language?->value }}</span>
-                                                </label>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                    @if (count($languages) > 4)
-                                        <div class="fl-more" @click="show = !show">
-                                            <i :class="show ? 'fa-solid fa-minus' : 'fa-solid fa-plus'"></i>
-                                            <span x-text="show ? 'Свернуть' : 'Показать ещё'"></span>
-                                        </div>
-                                    @endif
-                                </div>
-
                             </div>
                         </aside>
 
                         {{-- CONTENT --}}
                         <div class="svc-content-area">
-                            <div class="svc-toolbar" data-aos="fade-up">
+                            <div class="svc-toolbar">
                                 <div class="svc-count">
                                     <span class="custom_pagination_count"></span>
                                 </div>

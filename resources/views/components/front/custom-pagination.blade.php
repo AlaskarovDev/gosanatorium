@@ -5,11 +5,11 @@
                 <li>
                     @if ($items->onFirstPage())
                         <span class="p-btn next page-numbers disabled">
-                            Previous Page
+                            {{ app()->getLocale() === 'ru' ? '← Назад' : '← Previous' }}
                         </span>
                     @else
                         <a class="p-btn next page-numbers" href="{{ $items->previousPageUrl() }}">
-                            Previous Page
+                            {{ app()->getLocale() === 'ru' ? '← Назад' : '← Previous' }}
                         </a>
                     @endif
                 </li>
@@ -52,11 +52,11 @@
                 <li>
                     @if ($items->hasMorePages())
                         <a class="p-btn next page-numbers" href="{{ $items->nextPageUrl() }}">
-                            Next Page
+                            {{ app()->getLocale() === 'ru' ? 'Вперёд →' : 'Next →' }}
                         </a>
                     @else
                         <span class="p-btn next page-numbers disabled">
-                            Next Page
+                            {{ app()->getLocale() === 'ru' ? 'Вперёд →' : 'Next →' }}
                         </span>
                     @endif
                 </li>
