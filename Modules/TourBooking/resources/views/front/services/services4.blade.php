@@ -342,8 +342,8 @@
         })(jQuery);
     </script>
 
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.7/dist/loadingoverlay.min.js">
+    <script defer src="{{ asset('global/vendor/alpinejs/alpine.min.js') }}"></script>
+    <script src="{{ asset('global/vendor/loadingoverlay/loadingoverlay.min.js') }}">
     </script>
     <script>
         document.addEventListener('alpine:init', () => {

@@ -10,7 +10,7 @@
 
 @push('style_section')
     <link rel="stylesheet" href="{{ asset('global/select2/select2.min.css') }}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{{ asset('global/vendor/flatpickr/flatpickr.min.css') }}">
     <style>
         /* Currency Input Field Styling */
         .crancy__item-form--currency {
@@ -801,7 +801,7 @@
 @push('js_section')
     <script src="{{ asset('global/select2/select2.min.js') }}"></script>
     <script src="{{ asset('global/tinymce/js/tinymce/tinymce.min.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="{{ asset('global/vendor/flatpickr/flatpickr.min.js') }}"></script>
     <script>
         (function($) {
             "use strict"

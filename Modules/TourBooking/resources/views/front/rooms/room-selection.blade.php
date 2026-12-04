@@ -7,8 +7,8 @@
 
 @push('style_section')
 {{-- Flatpickr CSS --}}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/airbnb.css">
+<link rel="stylesheet" href="{{ asset('global/vendor/flatpickr/flatpickr.min.css') }}">
+<link rel="stylesheet" href="{{ asset('global/vendor/flatpickr/themes/airbnb.css') }}">
 
 <style>
 /* ========== CSS VARIABLES ========== */
@@ -2747,8 +2747,8 @@ body.booking-modal-open div[data-pf-id] { display: none !important; }
 @endsection
 
 @push('js_section')
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+<script src="{{ asset('global/vendor/flatpickr/flatpickr.min.js') }}"></script>
+<script src="{{ asset('global/vendor/flatpickr/l10n/ru.js') }}"></script>
 
 <script>
 (function() {
