@@ -437,12 +437,26 @@ function destinations()
         ->get();
 }
 
+/**
+ * Sanatoriums pinned to the top of the homepage list, in this order (site owner's request).
+ * They are shown even if "popular / show on homepage" is off; only status = active is required.
+ */
+function homePinnedServiceSlugs(): array
+{
+    return [
+        'sairme-hotels-and-resorts-2026',   // Sairme South (Sairme Hotels & Resorts)
+        'borjomi-palace-sanatoriy-2026',
+        'gold-naftalan-hotel-spa-2026',
+        'gashalti-health-hotel-naftalan-2026',
+    ];
+}
+
 function popularServices($count = 16, $isPagination = false)
 {
-    $query = Service::select('id', 'price_per_person', 'slug', 'location', 'is_featured', 'badges', 'full_price', 'discount_price', 'is_new', 'duration', 'group_size', 'service_type_id', 'destination_id', 'is_per_person')
+    $pinned = homePinnedServiceSlugs();
+
+    $base = fn () => Service::select('id', 'price_per_person', 'slug', 'location', 'is_featured', 'badges', 'full_price', 'discount_price', 'is_new', 'duration', 'group_size', 'service_type_id', 'destination_id', 'is_per_person')
         ->where('status', true)
-        ->where('is_popular', true)
-        ->where('show_on_homepage', true)
         ->withExists('myWishlist')
         ->with([
             'thumbnail:id,service_id,caption,file_path',
@@ -450,10 +464,30 @@ function popularServices($count = 16, $isPagination = false)
             'destination:id,name,country',
         ])
         ->withCount('activeReviews')
-        ->withAvg('activeReviews', 'rating')
+        ->withAvg('activeReviews', 'rating');
+
+    $query = $base()
+        ->where('is_popular', true)
+        ->where('show_on_homepage', true)
         ->latest();
 
-    return $isPagination ? $query->paginate($count) : $query->take($count)->get();
+    if ($isPagination) {
+        return $query->paginate($count);
+    }
+
+    // Pinned sanatoriums first, in the order of homePinnedServiceSlugs().
+    $pinnedServices = $base()
+        ->whereIn('slug', $pinned)
+        ->get()
+        ->sortBy(fn ($s) => array_search($s->slug, $pinned, true))
+        ->values()
+        ->each(fn ($s) => $s->setAttribute('is_home_pinned', true));
+
+    $rest = $query->whereNotIn('slug', $pinned)
+        ->take(max(0, $count - $pinnedServices->count()))
+        ->get();
+
+    return $pinnedServices->concat($rest)->values();
 }
 
 /**
