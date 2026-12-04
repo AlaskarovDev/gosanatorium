@@ -26,10 +26,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/airbnb.css">
+    <link href="{{ asset('global/vendor/aos/aos.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('global/vendor/glightbox/glightbox.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('global/vendor/flatpickr/flatpickr.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('global/vendor/flatpickr/themes/airbnb.css') }}">
 
     <style>
         /* ═══════════════════════════════════════════════════════════════
@@ -4562,11 +4562,11 @@
 @endsection
 
 @push('js_section')
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="{{ asset('global/vendor/aos/aos.js') }}"></script>
+    <script src="{{ asset('global/vendor/glightbox/glightbox.min.js') }}"></script>
+    <script src="{{ asset('global/vendor/flatpickr/flatpickr.min.js') }}"></script>
+    <script src="{{ asset('global/vendor/flatpickr/l10n/ru.js') }}"></script>
+    <script defer src="{{ asset('global/vendor/alpinejs/alpine.min.js') }}"></script>
     <script>
     // Compact sections: description «Развернуть всё», «Читать полностью», FAQ «Показать все вопросы»
     (function () {

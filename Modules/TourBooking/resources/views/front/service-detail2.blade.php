@@ -299,7 +299,7 @@ function gstdGuests(d){var el=document.getElementById('gstdGuests');el.textConte
         })(jQuery);
     </script>
 
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="{{ asset('global/vendor/alpinejs/alpine.min.js') }}"></script>
     <script>
         function reviewForm() {
             return {

@@ -45,8 +45,8 @@
   <div class="gsmapblock-list" id="gsmapblock-list-ge"></div>
   <div class="gsmapblock-canvaswrap"><div id="gsmapblock-map-ge" style="width:100%; height:500px; border-radius:12px; overflow:hidden; z-index:1;"></div></div>
 </div>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="{{ asset('global/vendor/leaflet/leaflet.css') }}">
+<script src="{{ asset('global/vendor/leaflet/leaflet.js') }}"></script>
 <script>
 (function () {
 // Real sanatoriums from the database; coordinates from each sanatorium's Google Maps link (App\Services\SanatoriumMap).

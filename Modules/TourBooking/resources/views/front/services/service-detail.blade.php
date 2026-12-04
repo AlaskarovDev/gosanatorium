@@ -17,14 +17,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     
     {{-- Библиотека анимаций AOS --}}
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="{{ asset('global/vendor/aos/aos.css') }}" rel="stylesheet">
     
     {{-- GLightbox для галереи изображений --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">
+    <link rel="stylesheet" href="{{ asset('global/vendor/glightbox/glightbox.min.css') }}">
     
     {{-- Flatpickr для выбора даты --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/airbnb.css">
+    <link rel="stylesheet" href="{{ asset('global/vendor/flatpickr/flatpickr.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('global/vendor/flatpickr/themes/airbnb.css') }}">
     
     <style>
         .gs-translate-btn{display:inline-block;margin-top:10px;padding:5px 14px;font-size:12px;font-weight:600;color:#1a9e87;background:#f0faf8;border:1px solid #d0f0eb;border-radius:50px;cursor:pointer;transition:all .2s}
@@ -2431,14 +2431,14 @@ function gsTranslate(btn){
 }
     </script>
     {{-- AOS --}}
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="{{ asset('global/vendor/aos/aos.js') }}"></script>
     {{-- GLightbox --}}
-    <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+    <script src="{{ asset('global/vendor/glightbox/glightbox.min.js') }}"></script>
     {{-- Flatpickr --}}
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ru.js"></script>
+    <script src="{{ asset('global/vendor/flatpickr/flatpickr.min.js') }}"></script>
+    <script src="{{ asset('global/vendor/flatpickr/l10n/ru.js') }}"></script>
     {{-- Alpine.js --}}
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="{{ asset('global/vendor/alpinejs/alpine.min.js') }}"></script>
 
     <script>
         // Инициализация AOS

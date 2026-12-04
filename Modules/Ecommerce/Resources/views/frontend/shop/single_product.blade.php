@@ -370,7 +370,7 @@
 
 
     @push('style_section')
-        <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+        <link href="{{ asset('global/vendor/aos/aos.css') }}" rel="stylesheet">
         <style>
             ul.tourex-tabs-menu li a {
                 border: 2px solid transparent;
@@ -383,7 +383,7 @@
     @endpush
 
     @push('js_section')
-        <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+        <script src="{{ asset('global/vendor/aos/aos.js') }}"></script>
         <script src="{{ asset('frontend/assets/js/tabs-slider.js') }}"></script>
         <script>
             "use strict";
