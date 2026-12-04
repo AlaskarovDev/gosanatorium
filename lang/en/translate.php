@@ -2003,6 +2003,7 @@
 'Transactions ID' => 'Transactions ID',
 'Check Availability' => 'Check Availability',
 'per night' => 'per night',
+'Price on request' => 'Price on request',
 'Twin Beds' => 'Twin Beds',
 'Double Bed' => 'Double Bed',
 'Single Bed' => 'Single Bed',

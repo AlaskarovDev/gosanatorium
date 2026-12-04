@@ -7,6 +7,7 @@ namespace Modules\TourBooking\App\Http\Controllers\Front;
 use App\Enums\Language;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,6 +21,7 @@ use Modules\TourBooking\App\Models\Destination;
 use Modules\TourBooking\App\Models\Review;
 use Modules\TourBooking\App\Models\Service;
 use Modules\TourBooking\App\Models\ServiceReview;
+use Modules\TourBooking\App\Models\ServiceRoom;
 use Modules\TourBooking\App\Models\ServiceSlugHistory;
 use Modules\TourBooking\App\Models\ServiceType;
 use Modules\TourBooking\App\Repositories\ServiceRepository;
@@ -95,6 +97,52 @@ final class FrontServiceController extends Controller
         return view('tourbooking::front.rooms.room-selection', compact(
             'service', 'rooms', 'allRooms', 'nights', 'search', 'searchError', 'quotes', 'minStay', 'stopSales', 'tierGaps', 'cheaperHints'
         ));
+    }
+
+    /**
+     * Price of a stay for the room selection modal: same calculation as the room page and the booking form
+     * (season grid by number of adults, room discount, date and stay discounts, free-night offers).
+     * on_request = no price in the grid for these dates/guests (the manager quotes it, no guessing).
+     */
+    public function roomQuote(Request $request, int $room): JsonResponse
+    {
+        $date = ['required', 'date_format:Y-m-d'];
+        $v = $request->validate([
+            'checkin' => $date,
+            'checkout' => $date,
+            'adults' => ['required', 'integer', 'min:1', 'max:6'],
+            'children' => ['nullable', 'integer', 'min:0', 'max:6'],
+        ]);
+        $checkIn = Carbon::createFromFormat('!Y-m-d', $v['checkin']);
+        $checkOut = Carbon::createFromFormat('!Y-m-d', $v['checkout']);
+        $nights = (int) $checkIn->diffInDays($checkOut, false);
+        if ($nights < 1 || $nights > 60) {
+            return response()->json(['ok' => false, 'on_request' => true, 'nights' => max(0, $nights)]);
+        }
+
+        $model = ServiceRoom::query()->where('id', $room)->where('status', true)
+            ->whereHas('service', fn ($q) => $q->where('status', true))
+            ->with(RoomPricing::eagerLoads())->firstOrFail();
+        $adults = (int) $v['adults'];
+        if ($adults > (int) ($model->max_guests ?: 2)) {
+            return response()->json(['ok' => false, 'on_request' => true, 'nights' => $nights]);
+        }
+
+        $q = (new RoomPricing())->quote($model, $checkIn, $checkOut, $adults, (int) ($v['children'] ?? 0));
+        if (! $q) {
+            return response()->json(['ok' => false, 'on_request' => true, 'nights' => $nights]);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'on_request' => false,
+            'nights' => $q['nights'],
+            'per_night' => $q['per_night'],
+            'total' => $q['total'],
+            'list_total' => $q['list_total'] ?? $q['total'],
+            'has_discount' => (bool) ($q['has_discount'] ?? false),
+            'discount_percent' => (int) ($q['discount_percent'] ?? 0),
+        ]);
     }
 
     /**

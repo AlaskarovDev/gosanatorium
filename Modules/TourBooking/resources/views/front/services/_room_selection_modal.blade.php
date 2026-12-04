@@ -53,6 +53,13 @@
                 <div class="room-list">
                     @php
                         $rooms = $service->rooms()->where('status', true)->orderBy('display_order')->get();
+                        $rooms->load(\Modules\TourBooking\App\Services\RoomPricing::eagerLoads());
+                        // Price grid per room (season × adults), the same prices as the booking form uses.
+                        $gsModalPricing = new \Modules\TourBooking\App\Services\RoomPricing();
+                        $gsModalSeasons = $gsModalPricing->activeSeasons((int) $service->id)
+                            ->map(fn ($s) => ['id' => $s->id, 'from' => optional($s->start_date)->toDateString(), 'to' => optional($s->end_date)->toDateString()])
+                            ->filter(fn ($s) => $s['from'] && $s['to'])->values();
+                        $gsTodaySeason = $gsModalPricing->seasonForDate(now(), (int) $service->id);
                     @endphp
                     
                     @forelse($rooms as $room)
@@ -125,31 +132,47 @@
                                     <div class="col-lg-3 col-md-4 col-12">
                                         <div class="room-price-box p-3 bg-light rounded text-center">
                                             @php
-                                                $effectivePrice = method_exists($room, 'priceForDate')
-                                                    ? ($room->current_price_per_night ?? $room->discount_price ?? $room->price_per_night)
-                                                    : ($room->discount_price ?? $room->price_per_night);
+                                                $gsGrid = $gsModalPricing->grid($room);
+                                                $gsRatio = \Modules\TourBooking\App\Services\RoomPricing::ratioFor($room);
+                                                $gsRow = $gsGrid[$gsTodaySeason?->id ?? 'base'] ?? ($gsGrid['base'] ?? []);
+                                                unset($gsRow[0]);
+                                                ksort($gsRow);
+                                                $gsDefault = $gsRow[2] ?? (count($gsRow) ? reset($gsRow) : null);
+                                                $gsDefault = $gsDefault !== null ? round($gsDefault * $gsRatio, 2) : null;
+                                                $gsGridJson = [];
+                                                foreach ($gsGrid as $gk => $gRow) {
+                                                    foreach ($gRow as $ga => $gp) {
+                                                        if ((int) $ga > 0) { $gsGridJson[(string) $gk][(int) $ga] = round($gp * $gsRatio, 2); }
+                                                    }
+                                                }
                                             @endphp
-                                            
-                                            @if($room->discount_price)
-                                                <del class="text-muted d-block small">{!! currency_span($room->price_per_night) !!}</del>
-                                            @endif
-                                            
-                                            <span class="h4 text-primary d-block room-base-price" data-price="{{ $effectivePrice }}">
-                                                {!! currency_span($effectivePrice) !!}
+
+                                            <script type="application/json" class="room-grid-data">@json(['seasons' => $gsModalSeasons, 'grid' => (object) $gsGridJson])</script>
+
+                                            {{-- Prices for every number of guests (season of the check-in date) --}}
+                                            <ul class="room-guest-prices list-unstyled small text-start mb-2" @if(!count($gsRow)) hidden @endif>
+                                                @foreach($gsRow as $ga => $gp)
+                                                    <li data-adults="{{ $ga }}"><span>{{ $ga }} {{ $guestWord($ga) }}</span> <strong>{!! currency_span(round($gp * $gsRatio, 2)) !!}</strong></li>
+                                                @endforeach
+                                            </ul>
+
+                                            <del class="text-muted d-block small room-list-price" hidden></del>
+                                            <span class="h4 text-primary d-block room-base-price" data-price="{{ $gsDefault ?? 0 }}">
+                                                @if($gsDefault !== null){!! currency_span($gsDefault) !!}@else{{ __('translate.Price on request') }}@endif
                                             </span>
-                                            <small class="text-muted">/ {{ __('translate.per night') }}</small>
-                                            
+                                            <small class="text-muted room-per-night-label">/ {{ __('translate.per night') }}</small>
+
                                             <div class="room-total-price mt-2">
                                                 <strong>{{ __('translate.Total') }}: </strong>
                                                 <span class="total-price-value text-success fw-bold">
-                                                    {!! currency_span($effectivePrice) !!}
+                                                    @if($gsDefault !== null){!! currency_span($gsDefault) !!}@else—@endif
                                                 </span>
                                             </div>
 
                                             <button type="button" class="btn btn-primary w-100 mt-2 select-room-btn"
                                                     data-room-id="{{ $room->id }}"
                                                     data-room-name="{{ $room->name }}"
-                                                    data-room-price="{{ $effectivePrice }}">
+                                                    data-room-price="{{ $gsDefault ?? 0 }}">
                                                 <i class="fa-solid fa-check me-1"></i>{{ __('translate.Select') }}
                                             </button>
                                         </div>
@@ -215,6 +238,9 @@
         transform: scale(1.05);
     }
     
+    .room-guest-prices li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px dashed #e5e7eb; }
+    .room-guest-prices li:last-child { border-bottom: 0; }
+    .room-guest-prices li.is-selected { font-weight: 600; color: var(--bs-primary, #0d6efd); }
     .room-price-box {
         border: 1px solid #e0e0e0;
     }
@@ -276,18 +302,89 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Update total prices for all rooms
-    function updateTotalPrices(nights) {
-        document.querySelectorAll('.room-item').forEach(function(room) {
-            var basePriceEl = room.querySelector('.room-base-price');
-            var totalPriceEl = room.querySelector('.total-price-value');
-            
-            if (basePriceEl && totalPriceEl) {
-                var basePrice = parseFloat(basePriceEl.dataset.price);
-                var total = basePrice * nights;
-                totalPriceEl.textContent = '$' + total.toFixed(2);
-            }
+    // Prices of every room for the chosen dates and guests (same calculation as the booking form)
+    var GS_QUOTE_URL = @json(route('front.tourbooking.rooms.quote', ['room' => 0])).replace('/rooms/0/quote', '/rooms/__ID__/quote');
+    var GS_ON_REQUEST = @json(__('translate.Price on request'));
+    var gsQuoteSeq = 0;
+
+    function gsPriceHtml(usd) {
+        var txt = '$' + Number(usd).toFixed(2);
+        return '<span class="js-price" data-price-usd="' + Number(usd).toFixed(2) + '">' + txt + '</span>';
+    }
+
+    function gsGuestWord(n) {
+        var ru = document.documentElement.lang ? document.documentElement.lang.indexOf('ru') === 0 : true;
+        if (!ru) return n === 1 ? 'Guest' : 'Guests';
+        var m10 = n % 10, m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return 'гость';
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'гостя';
+        return 'гостей';
+    }
+
+    // Season of the check-in date → list «1 гость $71 · 2 гостя $92 · 3 гостя $138»
+    function gsRenderGuestPrices(room, checkIn, guests) {
+        var dataEl = room.querySelector('.room-grid-data');
+        var list = room.querySelector('.room-guest-prices');
+        if (!dataEl || !list) return;
+        var data;
+        try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+        var key = 'base';
+        (data.seasons || []).some(function (s) {
+            if (checkIn && s.from <= checkIn && s.to >= checkIn) { key = String(s.id); return true; }
+            return false;
         });
+        var row = (data.grid || {})[key] || (data.grid || {}).base || {};
+        var adults = Object.keys(row).map(Number).filter(function (a) { return a > 0; }).sort(function (a, b) { return a - b; });
+        list.innerHTML = '';
+        adults.forEach(function (a) {
+            var li = document.createElement('li');
+            li.setAttribute('data-adults', a);
+            if (a === guests) li.className = 'is-selected';
+            li.innerHTML = '<span>' + a + ' ' + gsGuestWord(a) + '</span> <strong>' + gsPriceHtml(row[a]) + '</strong>';
+            list.appendChild(li);
+        });
+        list.hidden = adults.length === 0;
+    }
+
+    function updateTotalPrices(nights) {
+        var checkIn = (document.getElementById('modal_check_in') || {}).value;
+        var checkOut = (document.getElementById('modal_check_out') || {}).value;
+        var guests = parseInt((document.getElementById('modal_guests') || {}).value || '2', 10);
+        var seq = ++gsQuoteSeq;
+
+        document.querySelectorAll('.room-item').forEach(function (room) {
+            gsRenderGuestPrices(room, checkIn, guests);
+            if (room.classList.contains('hidden-room') || !checkIn || !checkOut) return;
+            var priceEl = room.querySelector('.room-base-price');
+            var totalEl = room.querySelector('.total-price-value');
+            var listEl = room.querySelector('.room-list-price');
+            var btn = room.querySelector('.select-room-btn');
+            var url = GS_QUOTE_URL.replace('__ID__', room.dataset.roomId)
+                + '?checkin=' + encodeURIComponent(checkIn) + '&checkout=' + encodeURIComponent(checkOut) + '&adults=' + guests;
+            fetch(url, { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (q) {
+                    if (seq !== gsQuoteSeq || !priceEl || !totalEl) return; // an older answer: keep the latest one
+                    if (!q || !q.ok) {
+                        priceEl.dataset.price = 0;
+                        priceEl.textContent = GS_ON_REQUEST;
+                        totalEl.textContent = '—';
+                        if (listEl) listEl.hidden = true;
+                        return;
+                    }
+                    priceEl.dataset.price = q.per_night;
+                    priceEl.innerHTML = gsPriceHtml(q.per_night);
+                    totalEl.innerHTML = gsPriceHtml(q.total);
+                    if (listEl) {
+                        listEl.hidden = !(q.has_discount && q.list_total > q.total);
+                        if (!listEl.hidden) listEl.innerHTML = gsPriceHtml(q.list_total / q.nights);
+                    }
+                    if (btn) btn.dataset.roomPrice = q.per_night;
+                    if (window.updateAllPrices) window.updateAllPrices();
+                })
+                .catch(function () {});
+        });
+        if (window.updateAllPrices) window.updateAllPrices();
     }
 
     // Filter rooms by guest count
@@ -334,7 +431,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     if (guestsSelect) {
-        guestsSelect.addEventListener('change', filterRoomsByGuests);
+        guestsSelect.addEventListener('change', function () { filterRoomsByGuests(); calculateNights(); });
     }
 
     // Select room button click
@@ -368,8 +465,8 @@ document.addEventListener('DOMContentLoaded', function() {
     var roomModal = document.getElementById('roomSelectionModal');
     if (roomModal) {
         roomModal.addEventListener('shown.bs.modal', function() {
-            calculateNights();
             filterRoomsByGuests();
+            calculateNights();
             
             // Force focus on modal
             this.focus();
