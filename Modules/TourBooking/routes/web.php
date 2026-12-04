@@ -470,6 +470,9 @@ Route::post('/consultant-contact', [\App\Http\Controllers\ConsultantContactContr
     ])->name('room.check-availability');
     Route::get('/service/{slug}/rooms', [FrontServiceController::class, 'roomSelection'])->name('rooms.selection');
     Route::get('/service/{slug}/rooms/filter', [FrontServiceController::class, 'filterRooms'])->name('rooms.filter');
+    // Room selection modal on the sanatorium page: price of the stay for the chosen dates and guests (RoomPricing::quote)
+    Route::get('/rooms/{room}/quote', [FrontServiceController::class, 'roomQuote'])
+        ->whereNumber('room')->middleware('throttle:120,1')->name('rooms.quote');
     
     // Calculate room price
     Route::post('/rooms/{room}/calculate-price', [FrontBookingController::class, 'calculateRoomPrice'])

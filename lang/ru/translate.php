@@ -2023,6 +2023,7 @@
 'Transactions ID' => 'ID транзакции',
 'Check Availability' => 'Проверить наличие',
 'per night' => 'за ночь',
+'Price on request' => 'Цена по запросу',
 'Twin Beds' => '2 отдельные кровати',
 'Double Bed' => 'Двуспальная кровать',
 'Single Bed' => 'Односпальная кровать',
