@@ -447,7 +447,7 @@ function homePinnedServiceSlugs(): array
         'sairme-hotels-and-resorts-2026',   // Sairme South (Sairme Hotels & Resorts)
         'borjomi-palace-sanatoriy-2026',
         'gold-naftalan-hotel-spa-2026',
-        'legends-tskaltubo-spa-resort',
+        'gashalti-health-hotel-naftalan-2026',
     ];
 }
 
