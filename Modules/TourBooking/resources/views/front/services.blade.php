@@ -667,7 +667,8 @@
         .svc-hero__facts i { color: #34d399; }
         .sf-card { border-radius: 20px; padding: 22px 24px; background: rgba(255,255,255,.06); }
         .svc-listing { padding: 40px 0 80px; }
-        .svc-layout { grid-template-columns: 290px 1fr; gap: 32px; }
+        @media (min-width: 992px) { .svc-layout { grid-template-columns: 290px 1fr; gap: 32px; } }
+        .svc-layout > * { min-width: 0; }
         .fl-card { border-radius: 18px; border-color: #e7e9f0; }
         .fl-header .fl-header-title { font-family: 'DM Sans', sans-serif; font-size: 18px; font-weight: 700; }
         .fl-check-text { font-size: 14px; color: #334155; }
