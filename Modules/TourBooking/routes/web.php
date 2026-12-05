@@ -560,6 +560,12 @@ Route::group(['prefix' => 'api/transfer', 'middleware' => ['web']], function () 
 | İki seqmentli olduğu üçün aşağıdakı tək-seqmentli /{slug} catch-all ilə
 | konflikt yaratmır, amma aydınlıq üçün ondan əvvəl qeydiyyatdan keçirilir.
 */
+// SEO landings «resort × facet»: /hotels/naftalan-azerbaydzhan/kozha, …/4-zvezdy, …/s-detmi
+Route::get('/hotels/{slug}/{facet}', [FrontServiceController::class, 'hotelsByDestinationFacet'])
+    ->where(['slug' => '[a-z0-9-]+', 'facet' => '[a-z0-9-]+'])
+    ->middleware(['web', 'HtmlSpecialchars', 'MaintenanceMode'])
+    ->name('front.tourbooking.hotels.destination.facet');
+
 Route::get('/hotels/{slug}', [FrontServiceController::class, 'hotelsByDestination'])
     ->where('slug', '[a-z0-9-]+')
     ->middleware(['web', 'HtmlSpecialchars', 'MaintenanceMode'])

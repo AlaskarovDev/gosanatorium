@@ -58,6 +58,15 @@ class SitemapController extends Controller
                 ->each(function ($d) use (&$urls) {
                     $urls[] = $this->makeEntry('hotels/' . $d->slug, '0.8', 'weekly', $d->updated_at);
                 });
+
+            // SEO landings «resort × facet» (/hotels/{slug}/{facet}) of every active resort
+            Destination::where('status', true)->whereNotNull('slug')->where('slug', '!=', '')->get()
+                ->each(function ($d) use (&$urls) {
+                    $facets = new \Modules\TourBooking\App\Services\DestinationFacets(new \Modules\TourBooking\App\Services\DestinationListing($d), $d);
+                    foreach ($facets->available() as $f) {
+                        $urls[] = $this->makeEntry('hotels/' . $d->slug . '/' . $f['slug'], '0.7', 'weekly', $d->updated_at);
+                    }
+                });
         }
 
         // Sanatoriums

@@ -43,7 +43,7 @@
                                                             <h4 class="crancy-table__product-title">{{ $item->page_key }}</h4>
                                                         </td>
                                                         <td class="crancy-table__column-2 crancy-table__data-2">
-                                                            <h4 class="crancy-table__product-title">{{ $item->seo_title }}</h4>
+                                                            <h4 class="crancy-table__product-title">@if (filled($item->seo_title)){{ $item->seo_title }}@else<span class="text-muted">— авто (текст страницы) —</span>@endif</h4>
                                                         </td>
                                                         <td class="crancy-table__column-2 crancy-table__data-2">
                                                             <h4 class="crancy-table__product-title">{{ \Illuminate\Support\Str::limit($item->seo_description, 100) }}</h4>
