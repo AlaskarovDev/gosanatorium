@@ -254,9 +254,9 @@ class HomeController extends Controller
         $this->applySeo('blog-' . $blog->slug, [
             'title'       => $blog->seo_title ?: $blog->title,
             // no SEO description and no short description → first sentences of the post body
-            'description' => $blog->seo_description ?: (trim(strip_tags((string) $blog->short_description)) !== ''
-                ? strip_tags((string) $blog->short_description)
-                : \App\Support\BlogContent::excerpt((string) $blog->description)),
+            'description' => $blog->seo_description
+                ?: (\App\Support\BlogContent::excerpt((string) $blog->short_description)
+                ?: \App\Support\BlogContent::excerpt((string) $blog->description)),
             'keywords'    => $blogTags,
             'image'       => $blog->image ? asset($blog->image) : null,
         ]);
