@@ -2989,6 +2989,25 @@
         .popular-section__header { text-align: center; margin-bottom: 50px; }
         .popular-section__title { font-size: 40px; margin-bottom: 12px; }
         .popular-section__subtitle { font-size: 16px; color: var(--text-secondary); }
+        .popular-section__all { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 15px; font-weight: 600; color: #0f766e; text-decoration: none; }
+        .popular-section__all:hover { color: #0d9488; }
+        .popular-section__all svg { transition: transform .2s ease; }
+        .popular-section__all:hover svg { transform: translateX(3px); }
+        .gs-similar-listing .swiper-wrapper { align-items: stretch; }
+        .gs-similar-listing .swiper-slide { height: auto; }
+        .gs-similar-listing .tg-listing-card-item { height: 100%; display: flex; flex-direction: column; margin-bottom: 0; }
+        .gs-similar-listing .tg-listing-card-thumb { aspect-ratio: 4 / 3; flex: 0 0 auto; }
+        .gs-similar-listing .tg-listing-card-thumb > a { display: block; height: 100%; }
+        .gs-similar-listing .tg-listing-card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .gs-similar-listing .tg-listing-card-content { flex: 1 1 auto; display: flex; flex-direction: column; }
+        .gs-similar-listing .tg-listing-card-title { min-height: 2.6em; line-height: 1.3; }
+        .gs-similar-listing .tg-listing-card-duration-map { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .gs-similar-listing .tg-listing-avai { margin-top: auto; padding-top: 14px; }
+        .gs-similar-listing .tg-listing-4-pagination { position: static; margin-top: 24px; }
+        @media (min-width: 992px) {
+            section.popular-section > .container { max-width: min(1340px, calc(100% - 200px)) !important; }
+            .popular-section { overflow: hidden; }
+        }
 
         .availability-box {
             margin-top: 16px;
@@ -4328,6 +4347,10 @@
                         Другие санатории, которые выбирают наши гости
                     @endif
                 </p>
+                <a href="{{ route('front.tourbooking.services') }}" class="popular-section__all">
+                    Посмотреть все санатории
+                    <svg width="18" height="14" viewBox="0 0 21 16" fill="none" aria-hidden="true"><path d="M1.0017 8.00001H19.9514M19.9514 8.00001L12.9766 1.02515M19.9514 8.00001L12.9766 14.9749" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
             </div>
             @include('tourbooking::front.services.popular-services', ['gsHideHeader' => true])
         </div>

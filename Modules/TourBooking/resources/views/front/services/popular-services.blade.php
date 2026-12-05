@@ -1,11 +1,13 @@
 <!-- tg-listing-area-start -->
-<div class="tg-listing-area pt-90 pb-115 p-relative z-index-9">
+<div @class(['tg-listing-area p-relative z-index-9', 'pt-90 pb-115' => !($gsHideHeader ?? false), 'gs-similar-listing' => ($gsHideHeader ?? false)])>
+    @unless ($gsHideHeader ?? false)
     <img class="tg-listing-3-shape tg-listing-4-shape d-none d-xl-block"
         src="{{ asset('frontend/assets/img/shape/tree.png') }}" alt="">
-    <div class="container">
+    @endunless
+    <div @class(['container' => !($gsHideHeader ?? false)])>
+        @unless ($gsHideHeader ?? false)
         <div class="row align-items-end">
             <div class="col-lg-9">
-                @unless ($gsHideHeader ?? false)
                 <div class="tg-location-section-title mb-40">
                     <div class="gs-h5 tg-section-subtitle mb-15 wow fadeInUp" data-wow-delay=".4s" data-wow-duration=".9s">
                         {{ __('translate.Most Popular Tour Packages') }}
@@ -14,7 +16,6 @@
                         {{ __('translate.Our Popular Tours') }}
                     </h2>
                 </div>
-                @endunless
             </div>
             <div class="col-lg-3">
                 <div class="tg-location-3-btn text-end wow fadeInUp mb-40" data-wow-delay=".6s" data-wow-duration=".9s">
@@ -45,6 +46,7 @@
                 </div>
             </div>
         </div>
+        @endunless
         <div class="row">
             <div class="col-12">
                 <div class="swiper-container tg-listing-slider p-relative fix">
