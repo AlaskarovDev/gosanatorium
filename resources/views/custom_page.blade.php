@@ -1333,6 +1333,7 @@
 .gscon-stat-num{font-size:28px !important;font-weight:900 !important;color:#1a9e87 !important;line-height:1 !important;margin-bottom:4px !important}
 .gscon-stat-lbl{font-size:12px !important;color:#6b7280 !important;line-height:1.4 !important;text-transform:none !important}
 .gscon-doctor-desc{font-size:15px !important;color:#4b5563 !important;line-height:1.7 !important;margin-bottom:24px !important;text-transform:none !important}
+.gscon-doctor-limits{font-size:13.5px !important;color:#4b5563 !important;line-height:1.6 !important;background:#f3f6f8 !important;border-left:3px solid #1a9e87 !important;border-radius:8px !important;padding:12px 14px !important;margin:-8px 0 20px !important;text-transform:none !important}
 .gscon-spec-list{display:flex !important;flex-wrap:wrap !important;gap:8px !important;margin-bottom:28px !important}
 .gscon-spec-tag{background:rgba(26,158,135,0.1) !important;border:1px solid rgba(26,158,135,0.25) !important;border-radius:8px !important;padding:6px 14px !important;font-size:13px !important;font-weight:600 !important;color:#1a9e87 !important;text-transform:none !important}
 .gscon-video-btn{display:inline-flex !important;align-items:center !important;gap:10px !important;padding:14px 28px !important;background:linear-gradient(135deg,#1a9e87,#2ec4a9) !important;color:#ffffff !important;font-size:15px !important;font-weight:700 !important;border-radius:50px !important;text-decoration:none !important;box-shadow:0 6px 20px rgba(26,158,135,0.35) !important;transition:all 0.3s !important;border:none !important;cursor:pointer !important}
@@ -1794,11 +1795,13 @@
                         <div class="gscon-doctor-role">Главный врач · Дерматовенеролог</div>
                         <div class="gscon-doctor-edu">Азербайджанский Медицинский Университет, 2006</div>
                         <div class="gscon-doctor-stats">
-                            <div class="gscon-stat-box"><div class="gscon-stat-num">{{ company_fact('experience_years') }}</div><div class="gscon-stat-lbl">лет опыта</div></div>
+                            {{-- Audit 06.12.2026: no outcome claims («98% успешных») and no company years shown as the doctor's experience --}}
                             <div class="gscon-stat-box"><div class="gscon-stat-num">5 000+</div><div class="gscon-stat-lbl">пациентов</div></div>
-                            <div class="gscon-stat-box"><div class="gscon-stat-num">98%</div><div class="gscon-stat-lbl">успешных случаев</div></div>
+                            <div class="gscon-stat-box"><div class="gscon-stat-num">0</div><div class="gscon-stat-lbl">плата за консультацию</div></div>
+                            <div class="gscon-stat-box"><div class="gscon-stat-num">15 мин</div><div class="gscon-stat-lbl">время ответа</div></div>
                         </div>
                         <p class="gscon-doctor-desc">Специализируется на подборе санаторного лечения для пациентов с кожными заболеваниями — псориаз, экзема, атопический дерматит. Помогает найти оптимальный курорт с учётом диагноза, бюджета и предпочтений.</p>
+                        <p class="gscon-doctor-limits"><strong>Что входит в консультацию:</strong> врач смотрит ваши диагнозы, выписки и анализы и советует санаторий и процедуры. Онлайн-консультация не ставит диагноз, не назначает лекарства и не заменяет очный приём лечащего врача. Окончательную программу лечения назначает врач санатория после осмотра.</p>
                         <div class="gscon-spec-list">
                             <span class="gscon-spec-tag">Псориаз</span>
                             <span class="gscon-spec-tag">Экзема</span>
@@ -1855,11 +1858,11 @@
                         @if($custom_page->banner_title)<h1 class="def-banner__headline">{{ $custom_page->banner_title }}</h1>@endif
                         @if($custom_page->banner_description)<p class="def-banner__desc">{{ $custom_page->banner_description }}</p>@endif
                         <div class="def-stats">
-                            <div class="def-stat"><span class="def-stat__num">{{ company_fact('experience_years') }}</span><span class="def-stat__lbl">лет опыта</span></div>
-                            <div class="def-stat__sep"></div>
                             <div class="def-stat"><span class="def-stat__num">5000+</span><span class="def-stat__lbl">пациентов</span></div>
                             <div class="def-stat__sep"></div>
-                            <div class="def-stat"><span class="def-stat__num">98%</span><span class="def-stat__lbl">успешности</span></div>
+                            <div class="def-stat"><span class="def-stat__num">0</span><span class="def-stat__lbl">плата за консультацию</span></div>
+                            <div class="def-stat__sep"></div>
+                            <div class="def-stat"><span class="def-stat__num">15 мин</span><span class="def-stat__lbl">время ответа</span></div>
                         </div>
                     </div>
                     <div class="def-video">

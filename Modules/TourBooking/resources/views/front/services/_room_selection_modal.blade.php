@@ -1,5 +1,5 @@
 {{-- Room Selection Modal - Place this at the END of the page, before </body> --}}
-<div class="modal fade" id="roomSelectionModal" tabindex="-1" aria-labelledby="roomSelectionModalLabel" aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true" style="z-index: 99999 !important;">
+<div data-nosnippet class="modal fade" id="roomSelectionModal" tabindex="-1" aria-labelledby="roomSelectionModalLabel" aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true" style="z-index: 99999 !important;">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content" style="position: relative; z-index: 99999;">
             <div class="modal-header bg-primary text-white">

@@ -1,6 +1,6 @@
 {{-- Room Booking Popup — modern redesign with counters + extras + live pricing --}}
 
-<div class="modal fade" id="roomBookingModal" tabindex="-1" aria-labelledby="roomBookingModalLabel" aria-hidden="true">
+<div data-nosnippet class="modal fade" id="roomBookingModal" tabindex="-1" aria-labelledby="roomBookingModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content rb-modal">
             <div class="modal-header rb-header">

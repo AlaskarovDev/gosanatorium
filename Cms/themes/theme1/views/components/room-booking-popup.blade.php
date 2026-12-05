@@ -1,5 +1,5 @@
 {{-- Room Selection & Booking Popup Modal --}}
-<div class="modal fade" id="roomBookingModal" tabindex="-1" aria-labelledby="roomBookingModalLabel" aria-hidden="true">
+<div data-nosnippet class="modal fade" id="roomBookingModal" tabindex="-1" aria-labelledby="roomBookingModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
@@ -63,7 +63,7 @@
 </div>
 
 {{-- Guest Booking Form Modal --}}
-<div class="modal fade" id="guestBookingModal" tabindex="-1" aria-labelledby="guestBookingModalLabel" aria-hidden="true">
+<div data-nosnippet class="modal fade" id="guestBookingModal" tabindex="-1" aria-labelledby="guestBookingModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-success text-white">
@@ -192,7 +192,7 @@
 </div>
 
 {{-- Booking Success Modal --}}
-<div class="modal fade" id="bookingSuccessModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+<div data-nosnippet class="modal fade" id="bookingSuccessModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content text-center">
             <div class="modal-body py-5">

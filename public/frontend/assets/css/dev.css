@@ -1732,3 +1732,12 @@ h3.gs-h4 { font-size: 18px; }
     .gsv-card.tg-listing-card-item:hover { transform: none; }
     .gsv-card:hover .gsv-card__img img { transform: none; }
 }
+
+/* Audit 06.12.2026: privacy policy text (partials/legal/privacy_default) */
+.gs-legal{max-width:820px;color:#374151;font-size:16px;line-height:1.7}
+.gs-legal h2{font-size:28px;margin:0 0 16px;color:#111827}
+.gs-legal h3{font-size:19px;margin:28px 0 10px;color:#111827}
+.gs-legal ul{padding-left:20px;margin:0 0 12px}
+.gs-legal li{margin-bottom:6px;list-style:disc}
+.gs-legal a{color:#1a9e87;text-decoration:underline}
+.gs-legal__meta{margin-top:28px;font-size:14px;color:#6b7280}
