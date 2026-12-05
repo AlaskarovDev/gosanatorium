@@ -1,3 +1,5 @@
+{{-- Booking modals: kept in <template>, injected into <body> by the script below (not part of indexed page text) --}}
+<template id="gsBookingModals">
 {{-- Room Selection & Booking Popup Modal --}}
 <div data-nosnippet class="modal fade" id="roomBookingModal" tabindex="-1" aria-labelledby="roomBookingModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
@@ -219,6 +221,7 @@
         </div>
     </div>
 </div>
+</template>
 
 {{-- Room Card Template --}}
 <template id="roomCardTemplate">
@@ -434,6 +437,12 @@
 </style>
 
 <script>
+    // Modals live in <template> so crawlers / text readers don't see «Нет номеров», «Бронирование отправлено» etc.
+    // as page content (audit 06.12.2026). Inject them synchronously before any code below touches them.
+    (function () {
+        var t = document.getElementById('gsBookingModals');
+        if (t && t.content) { document.body.appendChild(t.content.cloneNode(true)); t.parentNode.removeChild(t); }
+    })();
     // Room Booking Popup Script
     let serviceId = null;
     let roomsData = [];

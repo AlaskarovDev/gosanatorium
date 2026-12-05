@@ -30,6 +30,9 @@
       <p class="hfaq-subtitle">У Вас Есть Вопросы? Мы Собрали Ответы</p>
       <h2 class="hfaq-title">Часто задаваемые вопросы</h2>
     </div>
+    @php
+        ob_start();
+    @endphp
     <div class="hfaq-list">
 
       <div class="hfaq-item">
@@ -93,6 +96,12 @@
       </div>
 
     </div>
+    @php
+        $gsHfaqHtml = ob_get_clean();
+    @endphp
+    {!! $gsHfaqHtml !!}
+    {{-- FAQPage JSON-LD from the same questions (audit 06.12.2026, item 6) --}}
+    {!! \App\Support\StructuredData::script(\App\Support\StructuredData::faq(\App\Support\StructuredData::faqFromHtml($gsHfaqHtml, 'hfaq-question', 'hfaq-answer'))) !!}
     <div style="height:40px"></div>
   </div>
 </div>

@@ -20,6 +20,11 @@
         .tg-page-hero .container { position: relative; z-index: 1; }
         .tg-page-hero h1 { text-shadow: 0 2px 8px rgba(0,0,0,.5); }
         .tg-page-hero p { text-shadow: 0 1px 6px rgba(0,0,0,.6); color: rgba(255,255,255,.9); }
+        .gs-disease-note { max-width: 860px; margin: 32px auto 0; padding: 20px 24px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; }
+        .gs-disease-note__title { font-weight: 700; font-size: 17px; color: #0f172a; margin-bottom: 10px; }
+        .gs-disease-note ul { margin: 0; padding-left: 20px; list-style: disc; }
+        .gs-disease-note li { margin: 6px 0; color: #334155; font-size: 15px; line-height: 1.55; }
+        .gs-disease-note a { text-decoration: underline; }
         .gs-disease-credit { text-align: center; font-size: 12px; color: #94a3b8; margin-top: 24px; }
         .tg-page-hero h1 { color: #fff; font-size: 38px; margin-bottom: 12px; }
         .tg-page-hero p { color: rgba(255,255,255,.7); max-width: 720px; margin: 0 auto; }
@@ -63,10 +68,38 @@
             @else
                 <div class="gs-disease-empty">{{ \Modules\TourBooking\App\Models\Disease::t('Coming soon') }}</div>
             @endif
+            {{-- Audit 06.12.2026 (item 4): what sanatorium treatment is and is not, for every disease page --}}
+            <div class="gs-disease-note">
+                <div class="gs-disease-note__title">Важно знать перед поездкой</div>
+                <ul>
+                    <li>Санаторное лечение проводится вне обострения и дополняет лечение у вашего врача, но не заменяет его.</li>
+                    <li>Программу процедур назначает врач санатория после осмотра при заезде, с учётом ваших анализов и диагноза.</li>
+                    <li>Есть противопоказания (острые состояния, онкология, беременность и др.): <a href="{{ localize_front_url('/naftalan-protivopokazaniya') }}">полный список</a>.</li>
+                    <li>При обострении, сильной боли или новых симптомах сначала обратитесь к врачу по месту жительства.</li>
+                </ul>
+            </div>
             @include('partials.medical_disclaimer')
             @if ($disease->image_credit)
                 <div class="gs-disease-credit">{{ $disease->image_credit }}</div>
             @endif
         </div>
     </section>
+    @php
+        $gsCrumbs = [
+            \App\Support\Breadcrumbs::home(),
+            ['name' => \Modules\TourBooking\App\Models\Disease::t('Sanatoriums by Treatment Profile'), 'url' => route('diseases.index')],
+            ['name' => (string) $disease->name, 'url' => null],
+        ];
+    @endphp
+    @include('partials.breadcrumb_trail', ['crumbs' => $gsCrumbs])
+    {!! \App\Support\StructuredData::script(array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'MedicalWebPage',
+        'name' => (string) $disease->h1,
+        'url' => url()->current(),
+        'inLanguage' => app()->getLocale(),
+        'about' => ['@type' => 'MedicalCondition', 'name' => (string) $disease->name],
+        'lastReviewed' => optional($disease->updated_at)->toDateString(),
+        'publisher' => ['@id' => \App\Support\StructuredData::ORG_ID],
+    ])) !!}
 @endsection

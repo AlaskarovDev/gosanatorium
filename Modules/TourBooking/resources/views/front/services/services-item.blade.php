@@ -81,7 +81,7 @@
                             </div>
 
                             <div class="gsv-card__tools">
-                                <button type="button" class="gs-compare-btn gsv-compare" data-slug="{{ $service->slug }}" data-title="{{ $__title }}" aria-pressed="false"><span class="gs-compare-box"></span><span class="gs-compare-label">Сравнить</span></button>
+                                <button type="button" class="gs-compare-btn gsv-compare" data-slug="{{ $service->slug }}" data-title="{{ $__title }}" aria-pressed="false" title="Сравнить цены, лечение, процедуры, питание и трансфер (до 3 санаториев)"><span class="gs-compare-box"></span><span class="gs-compare-label">Сравнить</span></button>
                             </div>
                         </div>
                     </article>
