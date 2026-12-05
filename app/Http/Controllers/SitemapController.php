@@ -50,6 +50,12 @@ class SitemapController extends Controller
             $urls[] = $this->makeEntry($path, $priority, $freq);
         }
 
+        // «Путеводитель туриста»
+        $urls[] = $this->makeEntry('putevoditel', '0.6', 'monthly');
+        foreach (array_keys(\App\Support\Guides::all()) as $guideSlug) {
+            $urls[] = $this->makeEntry('putevoditel/' . $guideSlug, '0.6', 'monthly');
+        }
+
         // Destinations (/hotels/{slug}) — the ones shown on the home page
         if (class_exists(Destination::class)) {
             Destination::where('status', true)->where('is_featured', true)

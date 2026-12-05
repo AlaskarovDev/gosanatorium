@@ -142,6 +142,12 @@ final class DestinationFacets
     {
         $added = 0;
         $existing = \App\Models\SeoMeta::pluck('page_key')->flip();
+        foreach (array_merge(['guides'], array_map(fn ($g) => 'guide.' . $g, array_keys(\App\Support\Guides::all()))) as $key) {
+            if (! $existing->has($key)) {
+                \App\Models\SeoMeta::create(['page_key' => $key, 'robots' => 'index,follow']);
+                $added++;
+            }
+        }
         Destination::where('status', true)->whereNotNull('slug')->where('slug', '!=', '')->get()
             ->each(function (Destination $d) use (&$added, $existing) {
                 $facets = new self(new DestinationListing($d), $d);
@@ -189,7 +195,7 @@ final class DestinationFacets
                 $description = "{$h1}: {$nSan}" . ($from ? ", цены от {$from} за ночь" : '') . '. Сравните программы лечения и забронируйте без предоплаты.';
                 $intro = self::INTROS[$this->resortKey()][$facet['slug']]
                     ?? "В этой подборке — санатории {$gen}, в которых есть программы по направлению «{$facet['label']}». Состав процедур и длительность курса зависят от санатория и назначаются врачом после осмотра.";
-                $crumb = $facet['label'];
+                $crumb = trim(explode('/', $facet['label'])[0]);
                 $faq = [
                     ['q' => "Сколько стоит лечение ({$what}) в {$in}?", 'a' => $from
                         ? "Цены в санаториях этой подборки начинаются от {$from} за ночь. Точная стоимость зависит от дат, номера и программы лечения, её видно в карточке санатория после выбора дат."
@@ -220,7 +226,7 @@ final class DestinationFacets
                 $minAge = $ages->isNotEmpty() ? (int) $ages->min() : null;
                 $ageShort = $minAge === null ? null : ($minAge === 0 ? 'с любого возраста' : 'с ' . $minAge . ' ' . DestinationListing::plural($minAge, 'года', 'лет', 'лет'));
                 $ageText = $ageShort ? " Минимальный возраст ребёнка зависит от санатория, в этой подборке детей принимают {$ageShort}." : '';
-                $intro = "Санатории {$gen}, которые принимают семьи с детьми.{$ageText} Лечение детей назначает педиатр санатория, а стоимость места для ребёнка видна при бронировании номера.";
+                $intro = "Санатории {$gen}, которые принимают семьи с детьми.{$ageText} Стоимость места для ребёнка видна при бронировании номера. Нафталановые процедуры детям, как правило, не назначают, поэтому программу для ребёнка уточняйте заранее.";
                 $crumb = 'С детьми';
                 $faq = [
                     ['q' => "С какого возраста принимают детей в санатории {$gen}?", 'a' => $ageShort ? "В этой подборке детей принимают {$ageShort}. Условия каждого санатория указаны в его карточке." : 'Условия каждого санатория указаны в его карточке.'],
