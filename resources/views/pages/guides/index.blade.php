@@ -2,7 +2,7 @@
 @include('pages.guides._style')
 
 @section('front-content')
-<div class="ct-hero">
+<div class="ct-hero gsg-hero">
     <div class="ct-hero__inner">
         <h1 class="ct-hero__title">Путеводитель туриста</h1>
         <p class="ct-hero__sub">Короткие практические советы перед поездкой в санаторий Нафталана, Баку или Грузии.</p>

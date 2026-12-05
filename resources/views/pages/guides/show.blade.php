@@ -3,7 +3,7 @@
 
 @section('front-content')
 @php $guidesUrl = localize_front_url('/putevoditel'); @endphp
-<div class="ct-hero">
+<div class="ct-hero gsg-hero">
     <div class="ct-hero__inner">
         <h1 class="ct-hero__title">{{ $guide['h1'] }}</h1>
     </div>

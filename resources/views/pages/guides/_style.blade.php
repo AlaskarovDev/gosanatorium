@@ -31,6 +31,6 @@
 .gsg-list span{font-size:14px;line-height:1.55;color:#64748b}
 .gsg-more{margin:44px 0 0}
 .gsg-more h2{font-size:22px;margin:0 0 14px;color:#0f172a;text-transform:none}
-@media (max-width:767px){.gsg-wrap{padding:28px 16px 56px}.gsg-wrap h1{font-size:27px}.gsg-lead{font-size:16px}.gsg-sec h2,.gsg-faq h2{font-size:21px}.gsg-cta{padding:20px}.gsg-cta .gsg-btn{width:100%;justify-content:center}}
+@media (max-width:767px){.ct-hero.gsg-hero{padding-top:130px}.gsg-wrap{padding:28px 16px 56px}.gsg-wrap h1{font-size:27px}.gsg-lead{font-size:16px}.gsg-sec h2,.gsg-faq h2{font-size:21px}.gsg-cta{padding:20px}.gsg-cta .gsg-btn{width:100%;justify-content:center}}
 </style>
 @endpush
