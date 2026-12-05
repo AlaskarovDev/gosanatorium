@@ -20,6 +20,9 @@
     $pageUrl = url()->current();
     $resetUrl = $pageUrl;
     $f = $filters;
+    $facet = $facet ?? null;
+    $facetLinks = $facetLinks ?? collect();
+    $cityUrl = localize_front_url('/hotels/' . $destination->slug);
 @endphp
 
 @push('style_section')
@@ -50,6 +53,12 @@
         .gsd-btn { height: 42px; padding: 0 22px; border: 0; border-radius: 10px; background: #1a9e87; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
         .gsd-btn:hover { opacity: .92; }
         .gsd-reset { font-size: 14px; color: #1a9e87; font-weight: 600; text-decoration: underline; }
+        .gsd-facets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+        .gsd-facets-title { font-size: 13px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .4px; margin: 0 0 10px; }
+        .gsd-facets a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #0f172a; font-size: 14px; line-height: 1.3; text-decoration: none; }
+        .gsd-facets a:hover { border-color: #1a9e87; color: #1a9e87; }
+        .gsd-facets a[aria-current="page"] { background: #1a9e87; border-color: #1a9e87; color: #fff; }
+        .gsd-facets a span { color: inherit; opacity: .65; font-size: 13px; }
         .gsd-count { color: #475569; font-size: 15px; margin: 0 0 14px; }
         .gsd-empty { text-align: center; padding: 40px 16px; background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; }
         .gsd-empty p { font-size: 17px; color: #334155; margin-bottom: 16px; }
@@ -89,7 +98,12 @@
             <ol class="gsd-crumbs">
                 <li><a href="{{ localize_front_url('/') }}">Главная</a></li>
                 <li><a href="{{ $sanatoriyiUrl }}">Санатории</a></li>
-                <li aria-current="page">{{ $listing->city() }}</li>
+                @if ($facet)
+                    <li><a href="{{ $cityUrl }}">{{ $listing->city() }}</a></li>
+                    <li aria-current="page">{{ $facetTexts['crumb'] }}</li>
+                @else
+                    <li aria-current="page">{{ $listing->city() }}</li>
+                @endif
             </ol>
             <h1>{{ $seo['h1'] }}</h1>
             <p class="gsd-hero-sub">
@@ -100,8 +114,22 @@
 
     <section class="gsd-section">
         <div class="container">
-            @if (filled(strip_tags((string) $destination->intro_text)))
+            @if ($facet)
+                <div class="gsd-intro"><p>{{ $facetTexts['intro'] }}</p></div>
+            @elseif (filled(strip_tags((string) $destination->intro_text)))
                 <div class="gsd-intro">{!! clean($destination->intro_text) !!}</div>
+            @endif
+
+            @if ($facetLinks->isNotEmpty())
+                <nav aria-label="Подборки санаториев {{ $listing->cityGenitive() }}">
+                    <p class="gsd-facets-title">Подборки: санатории {{ $listing->cityGenitive() }}</p>
+                    <ul class="gsd-facets">
+                        <li><a href="{{ $cityUrl }}" @if (!$facet) aria-current="page" @endif>Все</a></li>
+                        @foreach ($facetLinks as $fl)
+                            <li><a href="{{ $fl['url'] }}" @if ($facet && $facet['slug'] === $fl['slug']) aria-current="page" @endif>{{ $fl['label'] }} <span>{{ $fl['count'] }}</span></a></li>
+                        @endforeach
+                    </ul>
+                </nav>
             @endif
 
             <form class="gsd-filters" method="GET" action="{{ $pageUrl }}">
@@ -197,7 +225,7 @@
 
             {{-- Task 34: average of the sanatoriums' minimum prices per month --}}
             @php
-                $pcIds = \Modules\TourBooking\App\Models\Service::where('status', true)->where('destination_id', $destination->id)->pluck('id')->map(fn ($i) => (int) $i)->all();
+                $pcIds = $facetIds ?? \Modules\TourBooking\App\Models\Service::where('status', true)->where('destination_id', $destination->id)->pluck('id')->map(fn ($i) => (int) $i)->all();
                 foreach (['person', 'room'] as $pcBasis) {
                     $pcData = \Modules\TourBooking\App\Services\FromPrice::monthlyMins($pcIds, 12, $pcBasis);
                     $pcAvg = [];
@@ -221,7 +249,14 @@
                 ])
             </div>
 
-            @if (filled(strip_tags((string) $destination->seo_text)))
+            @if ($facet)
+                @if (filled(strip_tags((string) ($facetTexts['about'] ?? ''))))
+                    <div class="gsd-seo"><h2>О лечении: {{ $facet['label'] }}</h2>{!! clean($facetTexts['about']) !!}</div>
+                @endif
+                @if ($facet['type'] === 'disease')
+                    <div class="mt-30">@include('partials.medical_disclaimer')</div>
+                @endif
+            @elseif (filled(strip_tags((string) $destination->seo_text)))
                 <div class="gsd-seo">{!! clean($destination->seo_text) !!}</div>
             @endif
 
@@ -246,7 +281,12 @@
             'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Главная', 'item' => \App\Support\StructuredData::abs(localize_front_url('/'))],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => 'Санатории', 'item' => \App\Support\StructuredData::abs($sanatoriyiUrl)],
-                ['@type' => 'ListItem', 'position' => 3, 'name' => $listing->city(), 'item' => $pageUrl],
+                ...($facet
+                    ? [
+                        ['@type' => 'ListItem', 'position' => 3, 'name' => $listing->city(), 'item' => \App\Support\StructuredData::abs($cityUrl)],
+                        ['@type' => 'ListItem', 'position' => 4, 'name' => $facetTexts['crumb'], 'item' => $pageUrl],
+                    ]
+                    : [['@type' => 'ListItem', 'position' => 3, 'name' => $listing->city(), 'item' => $pageUrl]]),
             ],
         ], [
             '@context' => 'https://schema.org',

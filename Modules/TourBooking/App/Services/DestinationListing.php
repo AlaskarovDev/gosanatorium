@@ -104,9 +104,13 @@ final class DestinationListing
      *
      * @return array{items: LengthAwarePaginator, all: Collection, filters: array<string, mixed>, active: bool}
      */
-    public function paginate(Request $request): array
+    public function paginate(Request $request, ?\Closure $preset = null, ?Collection $all = null): array
     {
-        $all = $this->all();
+        // $preset: fixed filter of an SEO landing page (/hotels/{slug}/{facet}); $all keeps the page's own counts.
+        $all ??= $this->all();
+        if ($preset !== null) {
+            $all = $all->filter($preset)->values();
+        }
 
         $sort = (string) $request->query('sort', 'popular');
         if (!array_key_exists($sort, self::SORTS)) {

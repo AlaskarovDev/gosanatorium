@@ -35,6 +35,13 @@ class SeoMetaController extends Controller
 
     public function index()
     {
+        // SEO landings «resort × facet» appear here automatically (empty fields = automatic texts)
+        try {
+            \Modules\TourBooking\App\Services\DestinationFacets::registerSeoKeys();
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         $seoItems = SeoMeta::orderBy('page_key')->get();
 
         return view('admin.seo.index', compact('seoItems'));

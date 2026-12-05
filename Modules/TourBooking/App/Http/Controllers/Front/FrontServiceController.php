@@ -30,6 +30,7 @@ use Modules\TourBooking\App\Services\RoomPricing;
 
 final class FrontServiceController extends Controller
 {
+    use \App\Traits\UsesSeoMeta;
 
     public function __construct(
         private ServiceRepository $serviceRepository,
@@ -941,6 +942,61 @@ final class FrontServiceController extends Controller
             'seo' => $seo,
             'faqItems' => method_exists($destination, 'faqItems') ? $destination->faqItems() : [],
             'sorts' => \Modules\TourBooking\App\Services\DestinationListing::SORTS,
+            'facetLinks' => (function () use ($listing, $destination, $result) {
+                try {
+                    $facets = new \Modules\TourBooking\App\Services\DestinationFacets($listing, $destination);
+
+                    return $facets->available($result['all'])->map(fn ($f) => $f + ['url' => $facets->url($f['slug'])]);
+                } catch (\Throwable $e) {
+                    report($e);
+
+                    return collect();
+                }
+            })(),
+        ]);
+    }
+
+    /**
+     * SEO landing «resort × facet»: /hotels/{slug}/{facet} (treatment direction, stars, «с детьми», «с бассейном»).
+     * Unknown or too small facets → 301 to the resort page.
+     */
+    public function hotelsByDestinationFacet(Request $request, string $slug, string $facet): ViewResponse|\Illuminate\Http\RedirectResponse
+    {
+        $destination = Destination::where('slug', $slug)
+            ->where('status', true)
+            ->firstOrFail();
+
+        $listing = new \Modules\TourBooking\App\Services\DestinationListing($destination);
+        $facets = new \Modules\TourBooking\App\Services\DestinationFacets($listing, $destination);
+        $all = $listing->all();
+        $current = $facets->find($facet, $all);
+        if ($current === null) {
+            return redirect(localize_front_url('/hotels/' . $destination->slug), 301);
+        }
+
+        $result = $listing->paginate($request, $facets->matcher($current), $all);
+        $texts = $facets->texts($current, $result['all']);
+
+        $this->applySeo(\Modules\TourBooking\App\Services\DestinationFacets::pageKey($destination, $facet), [
+            'title' => $texts['title'],
+            'description' => $texts['description'],
+            'image' => $destination->hero_image ?: $destination->image,
+        ]);
+
+        return view('tourbooking::front.destination-hotels', [
+            'destination' => $destination,
+            'listing' => $listing,
+            'services' => $result['items'],
+            'filters' => $result['filters'],
+            'filtersActive' => $result['active'],
+            'totalCount' => $result['all']->count(),
+            'seo' => ['title' => $texts['title'], 'description' => $texts['description'], 'h1' => $texts['h1']],
+            'faqItems' => $texts['faq'],
+            'sorts' => \Modules\TourBooking\App\Services\DestinationListing::SORTS,
+            'facet' => $current,
+            'facetTexts' => $texts,
+            'facetLinks' => $facets->available($all)->map(fn ($f) => $f + ['url' => $facets->url($f['slug'])]),
+            'facetIds' => $result['all']->pluck('id')->map(fn ($i) => (int) $i)->all(),
         ]);
     }
 
