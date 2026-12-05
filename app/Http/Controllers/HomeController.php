@@ -232,8 +232,19 @@ class HomeController extends Controller
     }
 
 
+    /** Old / mistyped post links still used inside admin texts → the live post (301). */
+    private const BLOG_SLUG_REDIRECTS = [
+        'borjomi-ili-tskaltubo-2026' => 'borzomi-ili-cxaltubo-cto-vybrat-dlia-leceniia-v-2026-godu',
+        '-strahovka-gruziya-2026-' => 'obiazatelnaia-straxovka-dlia-vieezda-v-gruziiu-v-2026-godu-vse-cto-nuzno-znat-turistam-iz-rossii-i-sng',
+        'strahovka-gruziya-2026' => 'obiazatelnaia-straxovka-dlia-vieezda-v-gruziiu-v-2026-godu-vse-cto-nuzno-znat-turistam-iz-rossii-i-sng',
+    ];
+
     public function blog($slug)
     {
+        if (isset(self::BLOG_SLUG_REDIRECTS[$slug])) {
+            return redirect(url('/blog/' . self::BLOG_SLUG_REDIRECTS[$slug]), 301);
+        }
+
         $blog = Blog::with(['author', 'writer', 'expert', 'linkedService.translation', 'linkedService.thumbnail', 'category'])->where('status', 1)->where('slug', $slug)->firstOrFail();
 
         $blog->views = $blog->views + 1;
@@ -242,7 +253,10 @@ class HomeController extends Controller
         $blogTags = collect(json_decode($blog->tags ?? '[]') ?: [])->pluck('value')->filter()->implode(', ');
         $this->applySeo('blog-' . $blog->slug, [
             'title'       => $blog->seo_title ?: $blog->title,
-            'description' => $blog->seo_description ?: strip_tags((string) $blog->short_description),
+            // no SEO description and no short description → first sentences of the post body
+            'description' => $blog->seo_description ?: (trim(strip_tags((string) $blog->short_description)) !== ''
+                ? strip_tags((string) $blog->short_description)
+                : \App\Support\BlogContent::excerpt((string) $blog->description)),
             'keywords'    => $blogTags,
             'image'       => $blog->image ? asset($blog->image) : null,
         ]);

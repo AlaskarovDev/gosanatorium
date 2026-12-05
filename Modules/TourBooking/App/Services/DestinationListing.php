@@ -165,7 +165,7 @@ final class DestinationListing
             $list->count(),
             self::PER_PAGE,
             $page,
-            ['path' => $request->url(), 'query' => $request->query()]
+            ['path' => url()->current(), 'query' => $request->query()]
         );
 
         $prices = $all->pluck('gs_from_price')->filter();

@@ -7,7 +7,7 @@
         <div class="row">
             <div class="col-12">
                 <div class="tg-breadcrumb-content text-center">
-                    @php $gsBcTag = ($breadcrumb_tag ?? 'h2') === 'div' ? 'div' : 'h2'; @endphp
+                    @php $gsBcTag = in_array($breadcrumb_tag ?? 'h2', ['div', 'h1'], true) ? $breadcrumb_tag : 'h2'; @endphp
                     <{{ $gsBcTag }} class="tg-breadcrumb-title mb-10 fs-40">{{ $breadcrumb_title }}</{{ $gsBcTag }}>
                     <div class="tg-breadcrumb-list-4">
                         @if (! empty($breadcrumb_items))

@@ -48,7 +48,7 @@
     <p class="gscons2-sub">Помогу подобрать санаторий под ваш запрос и бюджет</p>
     <div class="gscons2-card">
       @if($consultant->photo)
-        <img src="/images/consultants/{{ $consultant->photo }}" alt="{{ $consultant->name }}" class="gscons2-photo">
+        <img src="/images/consultants/{{ $consultant->photo }}" alt="{{ $consultant->name }}" class="gscons2-photo" width="160" height="160" loading="lazy" decoding="async">
       @else
         <div class="gscons2-photo-placeholder">{{ mb_substr($consultant->name, 0, 1) }}</div>
       @endif

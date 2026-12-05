@@ -214,12 +214,14 @@ final class FrontDiseaseController extends Controller
             $list->count(),
             $perPage,
             $page,
-            ['path' => $request->url(), 'query' => $request->except('page')]
+            ['path' => url()->current(), 'query' => $request->except('page')]
         );
 
-        $this->applySeo('sanatoriums', [
-            'title'       => $disease ? $disease->h1 : \Modules\TourBooking\App\Services\SeoText::catalogTitle(),
-            'description' => 'Каталог санаториев Нафталана и Грузии: цены, лечение, отзывы.',
+        // Filtered by disease: own title/description (the page shares its H1 with /bolezni/{slug},
+        // so the title says «каталог» to keep the two pages from having the same <title>).
+        $this->applySeo($disease ? 'sanatoriums.' . $disease->slug : 'sanatoriums', [
+            'title'       => $disease ? $disease->h1 . ': каталог, цены и фильтры' : \Modules\TourBooking\App\Services\SeoText::catalogTitle(),
+            'description' => $disease ? $disease->meta_description : 'Каталог санаториев Нафталана и Грузии: цены, лечение, отзывы.',
         ]);
 
         return view('tourbooking::front.diseases.sanatoriums', compact('services', 'disease', 'filtersActive', 'f', 'sort', 'view', 'options', 'mapPoints', 'hero'));

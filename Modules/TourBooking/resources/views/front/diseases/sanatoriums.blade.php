@@ -7,7 +7,7 @@
     @if ($services->currentPage() > 1 || ($filtersActive ?? false) || ($sort ?? 'popular') !== 'popular' || ($view ?? 'list') === 'map')
         <meta name="robots" content="noindex, follow">
     @endif
-    <meta name="description" content="{{ $disease ? \Illuminate\Support\Str::limit(strip_tags($disease->description ?? $disease->name), 160) : 'Все санатории Нафталана и Грузии на одном сайте. Сравните цены, процедуры и отзывы. ' . \App\Services\CompanyFacts::plural(company_facts()->partnersCount(), 'санаторий', 'санатория', 'санаториев') . ' в каталоге. Бронирование без предоплаты.' }}">
+    <meta name="description" content="{{ $disease ? $disease->meta_description : 'Все санатории Нафталана и Грузии на одном сайте. Сравните цены, процедуры и отзывы. ' . \App\Services\CompanyFacts::plural(company_facts()->partnersCount(), 'санаторий', 'санатория', 'санаториев') . ' в каталоге. Бронирование без предоплаты.' }}">
 @endsection
 
 @push('style_section')

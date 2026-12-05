@@ -12,9 +12,9 @@ use Illuminate\Support\Str;
 class BlogContent
 {
     /** @return array{toc: array<int, array{id: string, text: string}>, first: string, rest: string} */
-    public static function prepare(?string $html): array
+    public static function prepare(?string $html, ?string $title = null): array
     {
-        $html = (string) $html;
+        $html = self::stripBodyH1((string) $html, $title);
         $toc = [];
         $used = [];
 
@@ -50,6 +50,34 @@ class BlogContent
         [$first, $rest] = self::splitAtThird($html);
 
         return ['toc' => $toc, 'first' => $first, 'rest' => $rest];
+    }
+
+    /** Plain-text start of the post body (headings skipped), for a meta description fallback. */
+    public static function excerpt(string $html, int $limit = 160): string
+    {
+        $html = preg_replace('/<(h[1-6]|script|style|table|figure)\b.*?<\/\1>/isu', ' ', $html) ?? $html;
+        $text = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+
+        return Str::limit($text, $limit - 3);
+    }
+
+    /**
+     * The page already has the post title as its only <h1>. An <h1> pasted into the post body (often the same
+     * title again or an empty «&nbsp;») is removed when empty or equal to the title, otherwise shown as <h2>.
+     */
+    public static function stripBodyH1(string $html, ?string $title = null): string
+    {
+        $norm = fn (string $t) => mb_strtolower(trim(preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode(strip_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? ''));
+        $titleNorm = $title !== null ? $norm($title) : null;
+
+        return preg_replace_callback('/<h1\b([^>]*)>(.*?)<\/h1>/isu', function ($m) use ($norm, $titleNorm) {
+            $text = $norm($m[2]);
+            if ($text === '' || ($titleNorm !== null && $text === $titleNorm)) {
+                return '';
+            }
+
+            return '<h2' . $m[1] . '>' . $m[2] . '</h2>';
+        }, $html) ?? $html;
     }
 
     /** Split before the first H2 after 1/3 of the text, or after the first paragraph after 1/3. */
