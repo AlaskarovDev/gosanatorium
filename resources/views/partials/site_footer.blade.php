@@ -17,7 +17,7 @@
 .gsfooter-contact-icon{font-size:16px!important;margin-top:2px!important;flex-shrink:0!important}
 .gsfooter-bottom{margin-top:48px!important;border-top:1px solid rgba(255,255,255,0.08)!important;padding:20px 32px!important;max-width:1200px!important;margin-left:auto!important;margin-right:auto!important;display:flex!important;justify-content:space-between!important;align-items:center!important;flex-wrap:wrap!important;gap:12px!important}
 .gsfooter-copy{font-size:13px!important;color:rgba(255,255,255,0.35)!important}
-.gsfooter-bottom-links{display:flex!important;gap:20px!important}
+.gsfooter-bottom-links{display:flex!important;flex-wrap:wrap!important;gap:8px 20px!important}
 .gsfooter-bottom-links a{font-size:13px!important;color:rgba(255,255,255,0.35)!important;text-decoration:none!important}
 .gsfooter-bottom-links a:hover{color:#2ec4a9!important}
 @media(max-width:900px){.gsfooter-inner{grid-template-columns:1fr 1fr!important;gap:32px!important}}
@@ -114,7 +114,9 @@
   <div class="gsfooter-bottom">
     <span class="gsfooter-copy">© {{ date('Y') }} {{ company_fact('legal_name') }}{{ company_fact('voen') !== '' ? ' · VÖEN ' . company_fact('voen') : '' }}. Все права защищены.</span>
     <div class="gsfooter-bottom-links">
-      <a href="{{ gs_page_url('consultant') }}">Бесплатная консультация</a>
+      <a href="{{ url('/bez-predoplaty') }}">Оплата и отмена</a>
+      <a href="{{ route('terms-conditions') }}">Условия использования</a>
+      <a href="{{ route('privacy-policy') }}">Политика конфиденциальности</a>
       <a href="{{ route('contact-us') }}">Связаться с нами</a>
     </div>
   </div>

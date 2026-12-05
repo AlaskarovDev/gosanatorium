@@ -19,12 +19,12 @@
 
         @php $hero_ru = app()->getLocale() === 'ru'; @endphp
         <div class="hero-headline hero-text-block p-relative z-index-1">
-            <h1 class="hero-title">{{ $hero_ru ? 'Забронируйте санаторий — оплатите по прибытии' : 'Book a sanatorium — pay on arrival' }}</h1>
-            <p class="hero-subtitle">{{ $hero_ru ? 'Нафталан · Боржоми · Цхалтубо · Саирме' : 'Naftalan · Borjomi · Tskaltubo · Sairme' }}<span class="hero-subtitle__more"> — {{ $hero_ru ? 'бронирование бесплатно, консультация врача бесплатно' : 'free booking, free doctor consultation' }}</span></p>
+            <h1 class="hero-title">{{ $hero_ru ? 'Забронируйте санаторий — оплата при заселении' : 'Book a sanatorium — pay at check-in' }}</h1>
+            <p class="hero-subtitle">{{ $hero_ru ? 'Нафталан · Боржоми · Цхалтубо · Саирме' : 'Naftalan · Borjomi · Tskaltubo · Sairme' }}<span class="hero-subtitle__more"> — {{ $hero_ru ? 'бронирование и подбор санатория бесплатно' : 'free booking and free help choosing a sanatorium' }}</span></p>
             {{-- Mobil (≤767px): şərtlər qısa çiplər kimi başlığın altında, ilk ekranda görünsün;
                  formanın altında olanda üzən WhatsApp və alt menyu ilə üst-üstə düşürdü (QA #2059) --}}
             <ul class="hero-trust hero-trust--mobile" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
-                <li>✓ {{ $hero_ru ? 'Без предоплаты' : 'No prepayment' }}</li>
+                <li>✓ <a href="{{ url('/bez-predoplaty') }}">{{ $hero_ru ? 'Без предоплаты*' : 'No prepayment*' }}</a></li>
                 <li>✓ {{ $hero_ru ? 'Ответ за 15 минут' : 'Reply in 15 min' }}</li>
                 <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('cancellation_short')) : 'Free cancellation 7–14 days before arrival' }}</li>
             </ul>
@@ -37,10 +37,15 @@
 
         {{-- Rəqib analizi (29.11.2026): şərtlər axtarışın yanında açıq görünsün --}}
         <ul class="hero-trust hero-trust--desktop p-relative z-index-1" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
-            <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('prepayment_policy')) : 'No prepayment, no card needed' }}</li>
+            <li>✓ <a href="{{ url('/bez-predoplaty') }}">{{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('prepayment_policy')) : 'No prepayment, no card needed' }}*</a></li>
             <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('cancellation_short')) : 'Free cancellation 7–14 days before arrival' }}</li>
             <li>✓ {{ $hero_ru ? 'Ответ консультанта за 15 минут' : 'Consultant replies within 15 minutes' }}</li>
         </ul>
+        {{-- Audit 06.12.2026: «без предоплаты» — with its condition, not as an absolute promise --}}
+        <p class="hero-terms-note p-relative z-index-1">{{ $hero_ru
+            ? '* Для подтверждённых бронирований. В высокий сезон или при заезде от 21 дня санаторий может попросить данные карты как гарантию — деньги не списываются.'
+            : '* For confirmed bookings. In high season or for stays of 21+ nights the sanatorium may ask for card details as a guarantee — nothing is charged.' }}
+            <a href="{{ url('/bez-predoplaty') }}">{{ $hero_ru ? 'Условия оплаты и отмены' : 'Payment and cancellation terms' }} →</a></p>
     </div>
     <!-- tg-hero-static-area-end -->
 @endif
@@ -281,6 +286,10 @@
     .tg-hero-static .hero-trust { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin: 20px auto 0; padding: 0 16px; max-width: 960px; }
     .tg-hero-static .hero-trust li { color: #fff; font-size: 15px; font-weight: 600; line-height: 1.4; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
     .tg-hero-static .hero-trust--mobile { display: none; }
+    .tg-hero-static .hero-trust a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+    .tg-hero-static .hero-terms-note { max-width: 760px; margin: 10px auto 0; padding: 0 16px 18px; text-align: center; color: rgba(255,255,255,.88); font-size: 12.5px; line-height: 1.45; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
+    .tg-hero-static .hero-terms-note a { color: #fff; font-weight: 600; text-decoration: underline; white-space: nowrap; }
+    @media (max-width: 767px) { .tg-hero-static .hero-terms-note { font-size: 11.5px; padding-bottom: 14px; } }
     @media (max-width: 767px) {
         .tg-hero-static .hero-trust--desktop { display: none; }
         .tg-hero-static .hero-trust--mobile { display: flex; gap: 4px 14px; margin: 10px auto 0; padding: 0; max-width: 360px; }

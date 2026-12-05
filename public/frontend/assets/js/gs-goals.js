@@ -6,7 +6,8 @@
  *   - GA4 directly (only if Admin → Google Analytics is on): gtag('event', <goal>, { send_to: G-... })
  *
  * Goals: whatsapp_click, telegram_click, phone_click, booking_modal_open,
- *        booking_request_sent, contact_form_sent, show_prices_click
+ *        booking_request_sent, contact_form_sent, show_prices_click,
+ *        view_sanatorium, select_dates, compare_sanatorium, view_price (audit 06.12.2026)
  *
  * Other scripts can call window.gsGoal('<goal>', { ...params }).
  * Debug: add ?gs_goals_debug=1 to the URL (or localStorage.gsGoalsDebug = 1) to log events to the console.
@@ -80,8 +81,42 @@
             else if (/^tel:/i.test(href)) gsGoal('phone_click', { place: placeOf(a) });
         }
 
-        if (t.closest('#rsSubmit')) gsGoal('show_prices_click', { place: 'room_search' });
+        if (t.closest('#rsSubmit')) {
+            gsGoal('show_prices_click', { place: 'room_search' });
+            gsGoal('view_price', { place: 'room_search' });
+        }
+
+        // «Сравнить»: only when a sanatorium is added (button not pressed yet). Capture phase runs
+        // before gs-compare.js flips aria-pressed and stops the event.
+        var cmp = t.closest('.gs-compare-btn');
+        if (cmp && cmp.getAttribute('aria-pressed') !== 'true') {
+            gsGoal('compare_sanatorium', { sanatorium: cmp.getAttribute('data-slug') || '' });
+        }
     }, true);
+
+    // ---------- Dates selected (any check-in / check-out field, once per page) ----------
+    var DATE_FIELD = /check_?in|check_?out|checkin|checkout|arrival|departure|date_?range|dates?$/i;
+    var datesSent = false;
+    document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (datesSent || !el || el.tagName !== 'INPUT') return;
+        var key = (el.name || '') + ' ' + (el.id || '');
+        if (!DATE_FIELD.test(key) || !String(el.value || '').trim()) return;
+        datesSent = true;
+        gsGoal('select_dates', { field: el.name || el.id || '' });
+    }, true);
+
+    // ---------- Sanatorium page viewed (page has Hotel structured data) ----------
+    function fireView() {
+        var nodes = document.querySelectorAll('script[type="application/ld+json"]');
+        for (var i = 0; i < nodes.length; i++) {
+            if (/"@type"\s*:\s*"Hotel"/.test(nodes[i].textContent || '')) {
+                var slug = location.pathname.replace(/^\/(ru|en|az)\//, '').replace(/\/$/, '');
+                gsGoal('view_sanatorium', { sanatorium: slug });
+                return;
+            }
+        }
+    }
 
     // ---------- Booking modal opened ----------
     var BOOKING_MODALS = ['roomBookingModal', 'roomSelectionModal', 'guestBookingModal'];
@@ -127,6 +162,7 @@
             fireOnce(m.getAttribute('data-gs-goal-once'), m.getAttribute('data-gs-goal-key') || location.pathname, m.getAttribute('data-gs-goal-source'));
         }
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fireMarks);
-    else fireMarks();
+    function onReady() { fireMarks(); fireView(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onReady);
+    else onReady();
 })();
