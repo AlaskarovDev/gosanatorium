@@ -1,8 +1,9 @@
 @extends('layout_inner_page')
 
 @section('title')
-    <title>{{ $blog->seo_title }}</title>
-    <meta name="title" content="{{ $blog->seo_title }}">
+    @php($gsBlogTitle = \Modules\TourBooking\App\Services\SeoText::fit($blog->seo_title ?: $blog->title))
+    <title>{{ $gsBlogTitle }}</title>
+    <meta name="title" content="{{ $gsBlogTitle }}">
     <meta name="description" content="{{ $blog->seo_description }}">
 
     @php

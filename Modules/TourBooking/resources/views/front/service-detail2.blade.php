@@ -68,7 +68,7 @@
 <div class="gstd-about-card"><div class="gstd-about-icon"><i class="fas fa-procedures"></i></div><div class="gstd-about-val">33–72</div><div class="gstd-about-lbl">Процедур в туре</div></div>
 </div>
 <h2 class="gstd-section-title">О санатории</h2>
-<div class="gstd-desc-text">{!! \Modules\TourBooking\App\Services\FromPrice::fill($service?->translation?->description ?? $service->description ?? '', $service) !!}</div>
+<div class="gstd-desc-text">{!! \App\Support\InternalLinks::normalize(\Modules\TourBooking\App\Services\FromPrice::fill($service?->translation?->description ?? $service->description ?? '', $service)) !!}</div>
 @include('partials.sanatorium-results-block')
 <div class="gstd-highlights">
 <div class="gstd-hl-item"><i class="fas fa-check-circle"></i><span class="gstd-hl-text">{{ company_fact('prepayment_policy') }}</span></div>

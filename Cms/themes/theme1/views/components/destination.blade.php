@@ -17,10 +17,10 @@
             <div class="gsdest-grid">
                 @foreach ($destination_items as $destination_item)
                     @php
-                        // Təmiz SEO URL: /ru/hotels/{slug}/ — slug varsa onu işlət,
+                        // Təmiz SEO URL: /ru/hotels/{slug} (slash-sız, kanonik; slash 301 edir) — slug varsa onu işlət,
                         // yoxdursa köhnə (texniki) URL-ə geri düş ki, link sınmasın.
                         $destination_url = !empty($destination_item->slug)
-                            ? rtrim(route('front.tourbooking.hotels.destination', ['slug' => $destination_item->slug]), '/') . '/'
+                            ? rtrim(route('front.tourbooking.hotels.destination', ['slug' => $destination_item->slug]), '/')
                             : route('front.tourbooking.services', ['destination_id' => $destination_item->id, 'destination' => $destination_item->name]);
                         $dest_count = (int) $destination_item->services_count;
                     @endphp

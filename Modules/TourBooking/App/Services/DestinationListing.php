@@ -231,8 +231,9 @@ final class DestinationListing
 
         $title = trim(strip_tags(html_entity_decode((string) $d->meta_title)));
         if ($title === '') {
-            $title = "Санатории {$this->cityGenitive()}: цены {$year} с лечением | GoSanatorium";
+            $title = SeoText::withSuffix("Санатории {$this->cityGenitive()}: цены {$year} с лечением");
         }
+        $title = SeoText::fit($title);
 
         $description = self::cleanMeta((string) $d->meta_description);
         if ($description === '') {

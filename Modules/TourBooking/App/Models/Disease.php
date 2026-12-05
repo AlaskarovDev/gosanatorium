@@ -124,6 +124,18 @@ final class Disease extends Model
     }
 
     /**
+     * Admin description for public pages, or '' when it is a placeholder
+     * (test values like «aaaa» or a single word shorter than 40 characters of text).
+     */
+    public function getPublicDescriptionAttribute(): string
+    {
+        $html = (string) $this->description;
+        $text = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+
+        return mb_strlen($text) >= 40 ? $html : '';
+    }
+
+    /**
      * Meta description (≤160 chars): the admin description when it is a real sentence,
      * otherwise a generated one (short admin texts like «Урология» or test values are not shown to Google).
      */

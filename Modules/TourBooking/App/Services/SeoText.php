@@ -28,13 +28,44 @@ class SeoText
             $cut = mb_substr($cut, 0, $space);
         }
 
-        return rtrim($cut, " ,;:—–-.(") . '…';
+        return preg_replace('/[\s,;:—–.(-]+$/u', '', $cut) . '…';
     }
 
     /** Plain one-line title. */
     public static function title(?string $text): string
     {
         return self::description($text, 1000);
+    }
+
+    /**
+     * Keeps a <title> short enough for search results: drops the « | GoSanatorium» brand
+     * suffix when the title is longer than 65 characters; if it is still longer than $max,
+     * keeps the longest part that ends before a «—», «:» or «|» and is 50..$max characters
+     * (commas are not cut: they usually separate a list of resorts).
+     * Titles that cannot be cut that way are left as they are.
+     */
+    public static function fit(?string $title, int $max = 75): string
+    {
+        $title = self::title($title);
+        if (mb_strlen($title) > 65) {
+            $title = trim(preg_replace('/\s*[|—–-]\s*GoSanatorium(\.com)?\s*$/iu', '', $title));
+        }
+        if (mb_strlen($title) <= $max) {
+            return $title;
+        }
+
+        $best = null;
+        foreach ([' — ', ' – ', ': ', ' | '] as $sep) {
+            $offset = 0;
+            while (($pos = mb_strpos($title, $sep, $offset)) !== false) {
+                if ($pos >= 50 && $pos <= $max && ($best === null || $pos > $best)) {
+                    $best = $pos;
+                }
+                $offset = $pos + 1;
+            }
+        }
+
+        return $best === null ? $title : preg_replace('/[\s,;:—–-]+$/u', '', mb_substr($title, 0, $best));
     }
 
     /** Adds « | GoSanatorium» only when the whole title stays within 65 characters. */
@@ -49,7 +80,7 @@ class SeoText
         $tr = $service?->translation;
         $seo = self::title($tr?->seo_title ?? '');
         if ($seo !== '') {
-            return $seo;
+            return self::fit($seo);
         }
 
         $name = self::title($tr?->title ?? $service?->title ?? 'Санаторий');
@@ -68,7 +99,7 @@ class SeoText
         }
         $title .= ': цены ' . now('Asia/Baku')->year . ', лечение, отзывы';
 
-        return self::withSuffix($title);
+        return self::fit(self::withSuffix($title));
     }
 
     public static function serviceDescription($service): string

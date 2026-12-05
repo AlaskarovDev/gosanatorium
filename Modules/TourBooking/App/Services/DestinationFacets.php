@@ -190,7 +190,7 @@ final class DestinationFacets
             case 'disease':
                 $h1base = $disease ? (string) $disease->h1 : 'Санатории: ' . $facet['label'];
                 $h1 = $h1base . ' в ' . $in;
-                $title = $h1 . ': цены ' . $year . ' | GoSanatorium';
+                $title = SeoText::fit(SeoText::withSuffix($h1 . ': цены ' . $year));
                 $what = mb_strtolower($facet['label']);
                 $description = "{$h1}: {$nSan}" . ($from ? ", цены от {$from} за ночь" : '') . '. Сравните программы лечения и забронируйте без предоплаты.';
                 $intro = self::INTROS[$this->resortKey()][$facet['slug']]
@@ -208,7 +208,7 @@ final class DestinationFacets
             case 'stars':
                 $stars = self::STARS[$facet['slug']];
                 $h1 = "Санатории {$gen} {$stars} " . DestinationListing::plural($stars, 'звезда', 'звезды', 'звёзд');
-                $title = $h1 . ': цены ' . $year . ' с лечением | GoSanatorium';
+                $title = SeoText::fit(SeoText::withSuffix($h1 . ': цены ' . $year . ' с лечением'));
                 $description = "{$h1}: {$nSan}" . ($from ? ", цены от {$from} за ночь" : '') . '. Лечение, отзывы, бронирование без предоплаты.';
                 $intro = "Подборка санаториев {$gen} категории {$stars}*. Во всех есть собственная лечебная база, питание и проживание в одном пакете. Сравните цены, программы и отзывы и выберите подходящий вариант.";
                 $crumb = $facet['label'];
@@ -220,7 +220,7 @@ final class DestinationFacets
                 break;
             case 'kids':
                 $h1 = "Санатории {$gen} для отдыха с детьми";
-                $title = $h1 . ' ' . $year . ': цены и условия | GoSanatorium';
+                $title = SeoText::fit(SeoText::withSuffix($h1 . ' ' . $year . ': цены и условия'));
                 $description = "{$h1}: {$nSan}, которые принимают детей" . ($from ? ", цены от {$from} за ночь" : '') . '. Возраст детей, лечение, бронирование без предоплаты.';
                 $ages = $items->pluck('child_min_age')->filter(fn ($a) => $a !== null)->map(fn ($a) => (int) $a);
                 $minAge = $ages->isNotEmpty() ? (int) $ages->min() : null;
@@ -236,7 +236,7 @@ final class DestinationFacets
                 break;
             default: // pool
                 $h1 = "Санатории {$gen} с бассейном";
-                $title = $h1 . ': цены ' . $year . ' | GoSanatorium';
+                $title = SeoText::fit(SeoText::withSuffix($h1 . ': цены ' . $year));
                 $description = "{$h1}: {$nSan}" . ($from ? ", цены от {$from} за ночь" : '') . '. Лечение, бассейн, отзывы, бронирование без предоплаты.';
                 $intro = "Санатории {$gen} с открытым или крытым бассейном. Бассейн входит в инфраструктуру санатория, а часы работы и сезон открытого бассейна уточняйте в карточке санатория.";
                 $crumb = 'С бассейном';
@@ -251,7 +251,7 @@ final class DestinationFacets
             'title' => $title,
             'description' => DestinationListing::cleanMeta($description),
             'intro' => $intro,
-            'about' => $disease?->description,
+            'about' => $disease?->public_description,
             'faq' => $faq,
             'crumb' => $crumb,
         ];

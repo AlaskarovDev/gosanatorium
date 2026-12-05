@@ -40,8 +40,15 @@
                 <span> / {{ $disease->name }}</span>
             </div>
             <h1>{{ $disease->h1 }}</h1>
-            @if ($disease->description)
-                <p>{{ \Illuminate\Support\Str::limit(strip_tags($disease->description), 400) }}</p>
+            @php
+                $gsIntro = trim(strip_tags($disease->public_description));
+                // placeholder texts from the admin panel («aaaa», one word) → the generated meta description
+                if ($gsIntro === '') {
+                    $gsIntro = (string) $disease->meta_description;
+                }
+            @endphp
+            @if ($gsIntro !== '')
+                <p>{{ \Illuminate\Support\Str::limit($gsIntro, 400) }}</p>
             @endif
         </div>
     </section>
