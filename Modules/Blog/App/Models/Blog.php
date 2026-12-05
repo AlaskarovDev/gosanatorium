@@ -99,6 +99,10 @@ class Blog extends Model
         return $this->front_translate?->seo_description;
     }
 
+    public function getSeoKeywordsAttribute(){
+        return $this->front_translate?->seo_keywords;
+    }
+
 
 
 
