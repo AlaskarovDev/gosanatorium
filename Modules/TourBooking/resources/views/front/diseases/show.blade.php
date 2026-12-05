@@ -2,8 +2,8 @@
 
 @section('title')
     <title>{{ $disease->h1 }}</title>
-    <meta name="title" content="{{ $disease->name }}">
-    <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($disease->description ?? $disease->name), 160) }}">
+    <meta name="title" content="{{ $disease->h1 }}">
+    <meta name="description" content="{{ $disease->meta_description }}">
 @endsection
 
 @push('style_section')

@@ -103,6 +103,8 @@ final class Disease extends Model
         // Bug 3: old empty duplicates of sustavy / kozha
         'bolezni-sustavov' => 'sustavy',
         'bolezni-kozhi' => 'kozha',
+        // links inside older blog posts
+        'bolezni-nervnoj-sistemy' => 'nevrologiya',
     ];
 
     /** H1 of the filtered sanatorium list, e.g. «Санатории для лечения суставов». */
@@ -119,6 +121,26 @@ final class Disease extends Model
     public function getDescriptionAttribute(): ?string
     {
         return $this->localized('description');
+    }
+
+    /**
+     * Meta description (≤160 chars): the admin description when it is a real sentence,
+     * otherwise a generated one (short admin texts like «Урология» or test values are not shown to Google).
+     */
+    public function getMetaDescriptionAttribute(): string
+    {
+        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $this->description), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+        if (mb_strlen($text) >= 70) {
+            return \Illuminate\Support\Str::limit($text, 157);
+        }
+
+        $h1 = rtrim($this->h1, '. ');
+
+        return match (self::pageLang()) {
+            'az' => $h1 . ' — Naftalan, Bakı, Lənkəran və Gürcüstan: qiymətlər, prosedurlar, qonaq rəyləri. Sanatoriyanı pulsuz seçirik.',
+            'en' => $h1 . ' in Naftalan, Baku, Lankaran and Georgia: prices, procedures and guest reviews. Free help choosing a sanatorium.',
+            default => $h1 . ' в Нафталане, Баку, Ленкорани и Грузии: цены, процедуры, отзывы гостей. Бесплатно поможем выбрать санаторий.',
+        };
     }
 
     /**

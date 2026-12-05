@@ -19,7 +19,7 @@
 
 @section('front-content')
 
-  @include('breadcrumb')
+  @include('breadcrumb', ['breadcrumb_tag' => 'h1'])
 
     <section>
       <div class="td_height_100 td_height_lg_50"></div>

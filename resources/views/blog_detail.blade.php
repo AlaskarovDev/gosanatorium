@@ -35,7 +35,7 @@
 
 @section('front-content')
     @php
-        $gsPost = \App\Support\BlogContent::prepare($blog->description);
+        $gsPost = \App\Support\BlogContent::prepare($blog->description, $blog?->title);
     @endphp
 
 

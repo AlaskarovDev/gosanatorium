@@ -110,7 +110,7 @@
         <!-- Mobile Menu  -->
         @include('components.common_mobile_menu')
         <!-- End Mobile Menu -->
-    <script>(function () { var widget = document.createElement('script'); widget.defer = true; widget.dataset.pfId = '8719c067-19f4-4029-b81e-a90b282e3a7f'; widget.src = 'https://widget.yourgood.app/script/widget.js?id=8719c067-19f4-4029-b81e-a90b282e3a7f&now='+Date.now(); document.head.appendChild(widget); })()</script>
+    {{-- Yourgood widget is loaded once, after page load, in layouts/app.blade.php (a second copy here threw a "lottie-animation already defined" error) --}}
         <!-- offCanvas-menu -->
         @include('components.common_offcanvas')
         <!-- offCanvas-menu-end -->
