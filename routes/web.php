@@ -101,6 +101,9 @@ Route::group(['middleware' => ['HtmlSpecialchars', 'MaintenanceMode']], function
     Route::post('/otzyvy', [\App\Http\Controllers\CompanyReviewController::class, 'store'])->middleware('throttle:10,1')->name('company-reviews.store');
     Route::get('/naftalan-protivopokazaniya', [HomeController::class, 'contraindications'])->name('contraindications');
     Route::get('/{locale}/naftalan-protivopokazaniya', [HomeController::class, 'contraindications'])->where('locale', 'ru|az|en')->name('contraindications.locale');
+    // «Путеводитель туриста»: practical guides
+    Route::get('/putevoditel', [\App\Http\Controllers\GuideController::class, 'index'])->name('guides.index');
+    Route::get('/putevoditel/{slug}', [\App\Http\Controllers\GuideController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('guides.show');
     Route::get('/{locale}/naftalan-produkty', [App\Http\Controllers\NaftalanProductsController::class, 'index'])->where('locale', 'ru|az|en')->name('naftalan.products');
     // Promotions: one URL scheme /{locale}/akcii and /{locale}/akcii/{slug} (locale prefix is handled by SetLocaleFromUrl).
     Route::get('/akcii', [App\Http\Controllers\AkciiController::class, 'index'])->name('akcii.frontend.index');
