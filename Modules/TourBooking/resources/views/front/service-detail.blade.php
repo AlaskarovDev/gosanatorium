@@ -4321,8 +4321,9 @@
             <div class="popular-section__header" data-aos="fade-up">
                 <h2 class="popular-section__title">Похожие санатории</h2>
                 <p class="popular-section__subtitle">
-                    @if ($service->destination?->name)
-                        Другие санатории: {{ $service->destination->name }} и рядом
+                    @php $gsSimilarPlace = trim(preg_split('/\s+[-|–]\s+/u', (string) $service->destination?->name)[0] ?? ''); @endphp
+                    @if ($gsSimilarPlace !== '')
+                        Другие санатории — {{ $gsSimilarPlace }} и рядом
                     @else
                         Другие санатории, которые выбирают наши гости
                     @endif
