@@ -17,7 +17,7 @@
         }
     @endphp
 
-    <meta name="keyword" content="{{ $tags }}">
+    <meta name="keywords" content="{{ $blog->seo_keywords ?: rtrim($tags, ', ') }}">
 @endsection
 
 @push('style_section')
@@ -193,6 +193,7 @@
 
     {{-- Task 14: BlogPosting JSON-LD --}}
     {!! \App\Support\StructuredData::script(\App\Support\StructuredData::blogPosting($blog, ($general_setting->logo ?? null) ? asset($general_setting->logo) : null)) !!}
+    {!! \App\Support\StructuredData::script(\App\Support\StructuredData::faq(\App\Support\StructuredData::faqFromArticle($blog->description))) !!}
 @endsection
 
 @push('js_section')

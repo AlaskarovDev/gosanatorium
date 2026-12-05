@@ -2,6 +2,8 @@
 
 namespace Modules\Blog\App\Http\Controllers;
 
+use Illuminate\Support\Facades\Schema;
+
 use Auth;
 use Image, File, Str;
 use Illuminate\Http\Request;
@@ -74,6 +76,9 @@ class BlogController extends Controller
             $blog_trans->short_description = $request->short_description;
             $blog_trans->seo_title = $request->seo_title ? $request->seo_title : $request->title;
             $blog_trans->seo_description = $request->seo_description ? $request->seo_description : $request->title;
+            if (Schema::hasColumn('blog_translations', 'seo_keywords')) {
+                $blog_trans->seo_keywords = $request->seo_keywords;
+            }
             $blog_trans->save();
 
         }
@@ -140,6 +145,9 @@ class BlogController extends Controller
         $blog_trans->short_description = $request->short_description;
         $blog_trans->seo_title = $request->seo_title ? $request->seo_title : $request->title;
         $blog_trans->seo_description = $request->seo_description ? $request->seo_description : $request->title;
+        if (Schema::hasColumn('blog_translations', 'seo_keywords')) {
+            $blog_trans->seo_keywords = $request->seo_keywords;
+        }
         $blog_trans->save();
 
 
@@ -235,6 +243,9 @@ class BlogController extends Controller
             $new_trans->short_description = $blog_translate->short_description;
             $new_trans->seo_title = $blog_translate->seo_title;
             $new_trans->seo_description = $blog_translate->seo_description;
+            if (Schema::hasColumn('blog_translations', 'seo_keywords')) {
+                $new_trans->seo_keywords = $blog_translate->seo_keywords;
+            }
             $new_trans->save();
 
         }

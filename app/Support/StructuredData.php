@@ -276,6 +276,20 @@ class StructuredData
         return $items;
     }
 
+    /**
+     * FAQ items from a blog article: the <h3> question + following <p> answer pairs
+     * under the «Частые вопросы» / FAQ <h2>. Empty when the article has no such section.
+     */
+    public static function faqFromArticle(?string $html): array
+    {
+        if (! $html || ! preg_match('~<h2[^>]*>[^<]*(Частые вопросы|FAQ|Вопросы и ответы)[^<]*</h2>(.*?)(?=<h2|$)~uis', $html, $m)) {
+            return [];
+        }
+        preg_match_all('~<h3[^>]*>(.*?)</h3>\s*<p[^>]*>(.*?)</p>~uis', $m[2], $pairs, PREG_SET_ORDER);
+
+        return array_map(fn ($p) => ['q' => $p[1], 'a' => $p[2]], $pairs);
+    }
+
     /** ItemList of sanatorium URLs. */
     public static function itemList(string $name, $services, int $offset = 1): ?array
     {
@@ -321,6 +335,7 @@ class StructuredData
                 'logo' => $logo ? ['@type' => 'ImageObject', 'url' => $logo] : null,
             ]),
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => url()->current()],
+            'keywords' => trim((string) ($blog->seo_keywords ?? '')) ?: null,
             'inLanguage' => 'ru',
         ]);
     }
