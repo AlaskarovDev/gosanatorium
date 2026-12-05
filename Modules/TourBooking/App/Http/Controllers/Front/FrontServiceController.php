@@ -727,9 +727,67 @@ final class FrontServiceController extends Controller
             ->latest()
             ->paginate(100);
 
-        $popularServices = $this->popularServices();
+        // "Похожие санатории": same resort first, then the same country, topped up with popular ones.
+        $popularServices = $this->similarServices($service);
 
         return view($serviceView, compact('service', 'paginatedReviews', 'averageRatings', 'reviews', 'avgRating', 'popularServices', 'amenities'));
+    }
+
+    /**
+     * Services similar to the given one: same destination (resort) first, then the same country,
+     * then popular services — the current service excluded, at most $limit items.
+     */
+    public function similarServices(Service $service, int $limit = 6)
+    {
+        $base = fn () => Service::select('id', 'service_type_id', 'destination_id', 'price_per_person', 'slug', 'location', 'is_featured', 'badges', 'full_price', 'discount_price', 'is_new', 'duration', 'group_size')
+            ->where('status', true)
+            ->where('id', '!=', $service->id)
+            ->withExists('myWishlist')
+            ->with([
+                'thumbnail:id,service_id,caption,file_path',
+                'translation:id,service_id,locale,title,short_description',
+            ])
+            ->withCount('activeReviews')
+            ->withAvg('activeReviews', 'rating');
+
+        $items = collect();
+
+        if ($service->destination_id) {
+            $items = $base()
+                ->where('destination_id', $service->destination_id)
+                ->when($service->service_type_id, fn ($q) => $q->where('service_type_id', $service->service_type_id))
+                ->orderByDesc('is_popular')
+                ->latest()
+                ->take($limit)
+                ->get();
+        }
+
+        $country = $service->destination?->country;
+        if ($items->count() < $limit && $country) {
+            $items = $items->concat(
+                $base()
+                    ->whereNotIn('id', $items->pluck('id'))
+                    ->whereHas('destination', fn ($q) => $q->where('country', $country))
+                    ->when($service->service_type_id, fn ($q) => $q->where('service_type_id', $service->service_type_id))
+                    ->orderByDesc('is_popular')
+                    ->latest()
+                    ->take($limit - $items->count())
+                    ->get()
+            );
+        }
+
+        if ($items->count() < $limit) {
+            $items = $items->concat(
+                $base()
+                    ->whereNotIn('id', $items->pluck('id'))
+                    ->where('is_popular', true)
+                    ->latest()
+                    ->take($limit - $items->count())
+                    ->get()
+            );
+        }
+
+        return $items->values();
     }
 
     public function popularServices()
