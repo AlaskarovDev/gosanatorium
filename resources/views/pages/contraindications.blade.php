@@ -22,7 +22,6 @@
     <title>Противопоказания к нафталановому лечению 2026 — полный список | GoSanatorium</title>
     <meta name="title" content="Противопоказания к нафталановому лечению 2026 — полный список | GoSanatorium">
     <meta name="description" content="Полный список противопоказаний к нафталановому лечению. Кому нельзя принимать нафталановые ванны, абсолютные и относительные противопоказания. Консультация бесплатно.">
-    <script type="application/ld+json">{!! json_encode($gscSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endsection
 
 @push('style_section')
@@ -120,4 +119,7 @@
         <a class="gscontra-btn" href="mailto:info@gosanatorium.com">Email</a>
     </section>
 </div>
+{{-- FAQPage + BreadcrumbList JSON-LD (was inside @section('title'), which the layout never renders) --}}
+<script type="application/ld+json">{!! json_encode($gscSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+@include('partials.breadcrumb_trail', ['crumbs' => \App\Support\Breadcrumbs::page('Противопоказания к лечению нафталаном')])
 @endsection
