@@ -72,13 +72,13 @@ final class FrontServiceController extends Controller
             if ($search['min_stay_ok']) {
                 $pricing = new RoomPricing();
                 foreach ($rooms as $room) {
-                    $q = $pricing->quote($room, $search['checkin'], $search['checkout'], $search['adults'], $search['children']);
+                    $q = $pricing->quote($room, $search['checkin'], $search['checkout'], $search['adults'], $search['children'], $search['ages']);
                     $quotes[$room->id] = $q;
                     if (! $q && isset($pricing->tierGaps[$room->id])) {
                         $tierGaps[$room->id] = $pricing->tierGaps[$room->id]; // Bug 4: «Для N ночей цену уточнит менеджер»
                     } elseif ($q && ! empty($q['tier_price']) && $search['nights'] < 88) {
                         // Bug 4: «11 ночей выйдут дешевле: …»
-                        $hint = $pricing->cheaperLonger($room, $search['checkin'], $search['nights'], $search['adults'], $search['children'], (float) $q['total']);
+                        $hint = $pricing->cheaperLonger($room, $search['checkin'], $search['nights'], $search['adults'], $search['children'], (float) $q['total'], 2, $search['ages']);
                         if ($hint) {
                             $cheaperHints[$room->id] = $hint + ['url' => request()->fullUrlWithQuery(['checkout' => $search['checkin']->copy()->addDays($hint['nights'])->toDateString()])];
                         }
@@ -112,6 +112,7 @@ final class FrontServiceController extends Controller
             'checkout' => $date,
             'adults' => ['required', 'integer', 'min:1', 'max:6'],
             'children' => ['nullable', 'integer', 'min:0', 'max:6'],
+            'ages' => ['nullable', 'string', 'max:40'],
         ]);
         $checkIn = Carbon::createFromFormat('!Y-m-d', $v['checkin']);
         $checkOut = Carbon::createFromFormat('!Y-m-d', $v['checkout']);
@@ -128,7 +129,7 @@ final class FrontServiceController extends Controller
             return response()->json(['ok' => false, 'on_request' => true, 'nights' => $nights]);
         }
 
-        $q = (new RoomPricing())->quote($model, $checkIn, $checkOut, $adults, (int) ($v['children'] ?? 0));
+        $q = (new RoomPricing())->quote($model, $checkIn, $checkOut, $adults, (int) ($v['children'] ?? 0), explode(',', (string) ($v['ages'] ?? '')));
         if (! $q) {
             return response()->json(['ok' => false, 'on_request' => true, 'nights' => $nights]);
         }

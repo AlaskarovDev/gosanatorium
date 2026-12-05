@@ -48,6 +48,7 @@ final class GuestBookingController extends Controller
         $adults = max(1, (int) $request->input('adults', $request->input('guests', 2)));
         $children = max(0, (int) $request->input('children', 0));
         $guests = $adults + $children;
+        $ages = RoomPricing::normalizeAges(explode(',', (string) $request->input('ages', '')), $children);
 
         // Calculate nights
         $checkInDate = Carbon::parse($checkIn);
@@ -71,7 +72,7 @@ final class GuestBookingController extends Controller
             // Same calculation as the room selection page: per night by season, for this number of adults
             $room->load(RoomPricing::eagerLoads());
             $gsPricing = new RoomPricing();
-            $quote = $gsPricing->quote($room, $checkInDate, $checkOutDate, min(4, $adults), $children);
+            $quote = $gsPricing->quote($room, $checkInDate, $checkOutDate, min(4, $adults), $children, $ages);
             // Bug 4: no length-of-stay price for this number of nights → the manager quotes it (never a guessed price)
             if (! $quote && isset($gsPricing->tierGaps[$room->id])) {
                 return redirect()->to(route('front.tourbooking.rooms.selection', ['slug' => $service->slug]) . '?' . http_build_query([
@@ -79,7 +80,7 @@ final class GuestBookingController extends Controller
                     'checkout' => $checkOutDate->toDateString(),
                     'adults' => $adults,
                     'children' => $children,
-                ]));
+                ] + ($ages ? ['ages' => implode(',', $ages)] : [])));
             }
         }
 
@@ -151,6 +152,7 @@ final class GuestBookingController extends Controller
             'guests' => $guests,
             'adults' => $adults,
             'children' => $children,
+            'ages' => $ages,
             'totalPrice' => $totalPrice,
             'pricePerNight' => $pricePerNight,
             'extrasBreakdown' => $extrasBreakdown,
@@ -180,6 +182,7 @@ final class GuestBookingController extends Controller
             'country' => 'nullable|string|max:100',
             'address' => 'nullable|string|max:500',
             'notes' => 'nullable|string|max:1000',
+            'ages' => 'nullable|string|max:40',
             'create_account' => 'nullable|boolean',
             'password' => 'nullable|required_if:create_account,1|string|min:6|confirmed',
             'terms' => 'required|accepted',
@@ -337,7 +340,7 @@ final class GuestBookingController extends Controller
                 'customer_email' => $validated['email'],
                 'customer_phone' => $validated['phone'],
                 'customer_address' => $validated['address'] ?? null,
-                'customer_notes' => $validated['notes'] ?? null,
+                'customer_notes' => self::notesWithAges($validated['notes'] ?? null, $validated['ages'] ?? null, (int) $childrenCount),
                 'extra_services' => $extrasBreakdown,
             ]);
 
@@ -435,6 +438,18 @@ final class GuestBookingController extends Controller
     /**
      * Send confirmation email to customer
      */
+/** Guest notes + «Возраст детей: 4, 8» (the child price depends on the age). */
+private static function notesWithAges(?string $notes, ?string $ages, int $children): ?string
+{
+    $list = RoomPricing::normalizeAges(explode(',', (string) $ages), $children);
+    if ($list === []) {
+        return $notes;
+    }
+    $line = 'Возраст детей: ' . implode(', ', $list);
+
+    return trim(($notes ? $notes . "\n" : '') . $line);
+}
+
 private function sendCustomerNotification(Booking $booking): void
 {
     // Email yalnız admin confirm etdikdə göndərilir (BookingController::bookingConfirm)

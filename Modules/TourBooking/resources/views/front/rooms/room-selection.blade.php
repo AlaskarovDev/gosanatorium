@@ -3181,6 +3181,7 @@ body.booking-modal-open div[data-pf-id] { display: none !important; }
             '&check_out=' + fmt(bookingData.checkOut) +
             '&adults=' + bookingData.adults +
             '&children=' + bookingData.children +
+            (bookingData.quoteTotal !== null && RS_SEARCH && RS_SEARCH.ages && RS_SEARCH.ages.length && bookingData.children === RS_SEARCH.children ? '&ages=' + RS_SEARCH.ages.join(',') : '') +
             '&nights=' + bookingData.nights +
             '&total=' + bookingData.total.toFixed(2) +
             optParam;

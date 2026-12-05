@@ -119,6 +119,12 @@ class ServiceRoom extends Model
         return $this->hasMany(RoomStayTier::class, 'room_id');
     }
 
+    /** Child prices by age (season × age range × nights range), see RoomPricing. */
+    public function childPrices(): HasMany
+    {
+        return $this->hasMany(RoomChildPrice::class, 'room_id');
+    }
+
     /**
      * Today's effective per-night price after any active seasonal rule.
      */
