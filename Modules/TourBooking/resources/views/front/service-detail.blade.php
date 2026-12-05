@@ -4319,8 +4319,14 @@
     <section class="popular-section">
         <div class="container">
             <div class="popular-section__header" data-aos="fade-up">
-                <h2 class="popular-section__title">Вам также понравится</h2>
-                <p class="popular-section__subtitle">Откройте для себя похожие туры</p>
+                <h2 class="popular-section__title">Похожие санатории</h2>
+                <p class="popular-section__subtitle">
+                    @if ($service->destination?->name)
+                        Другие санатории: {{ $service->destination->name }} и рядом
+                    @else
+                        Другие санатории, которые выбирают наши гости
+                    @endif
+                </p>
             </div>
             @include('tourbooking::front.services.popular-services', ['gsHideHeader' => true])
         </div>
