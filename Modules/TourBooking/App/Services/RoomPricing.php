@@ -42,6 +42,11 @@ final class RoomPricing
 
     private static ?bool $offersReady = null;
 
+    private static ?bool $childAgesReady = null;
+
+    /** @var array<int, array> child prices by age per room id: [key] => list of [ageFrom, ageTo, min, max|null, price|null] */
+    private array $childBands = [];
+
     /** @var array<int, Collection<int, ServiceFreeNightOffer>> «ночи в подарок» offers per service id */
     private array $freeNightOffers = [];
 
@@ -122,6 +127,87 @@ final class RoomPricing
         return self::$stayReady;
     }
 
+    public static function childAgesReady(): bool
+    {
+        if (self::$childAgesReady === null) {
+            try {
+                self::$childAgesReady = Schema::hasTable('room_child_prices');
+            } catch (\Throwable) {
+                self::$childAgesReady = false;
+            }
+        }
+
+        return self::$childAgesReady;
+    }
+
+    /** Child prices by age of a room: [ 'base' | seasonId => [[ageFrom, ageTo, minNights, maxNights|null, price|null], …] ]. */
+    public function childBands(ServiceRoom $room): array
+    {
+        if (isset($this->childBands[$room->id])) {
+            return $this->childBands[$room->id];
+        }
+        $out = [];
+        if (self::childAgesReady()) {
+            $rows = $room->relationLoaded('childPrices') ? $room->childPrices : $room->childPrices()->get();
+            foreach ($rows as $r) {
+                $out[$r->season_id ?? self::BASE][] = [(int) $r->age_from, (int) $r->age_to, (int) $r->min_nights,
+                    $r->max_nights === null ? null : (int) $r->max_nights, $r->price === null ? null : round((float) $r->price, 2)];
+            }
+        }
+
+        return $this->childBands[$room->id] = $out;
+    }
+
+    /**
+     * Children by age for one night, when the room has child prices by age and every child's age is known:
+     * [beds taken by guests in the room price, children price, all children priced] or null (use the flat child price).
+     * Children with a free price (0) take no bed. The other children first fill the free beds of the room
+     * (room capacity = base_price_for: the room price already covers them; the guest gets the cheapest split),
+     * the rest pay their age price (extra bed). A missing/null age price = the manager tells the child price.
+     *
+     * @param  list<int>  $ages
+     */
+    public function childSplit(ServiceRoom $room, string|int $key, int $adults, array $ages, int $nights): ?array
+    {
+        if ($ages === []) {
+            return null;
+        }
+        $bands = $this->childBands($room);
+        $list = $bands[$key] ?? $bands[self::BASE] ?? null;
+        if (! $list) {
+            return null;
+        }
+        $bedded = [];
+        foreach ($ages as $age) {
+            $price = null;
+            foreach ($list as [$from, $to, $min, $max, $p]) {
+                if ($age >= $from && $age <= $to && $nights >= $min && ($max === null || $nights <= $max)) {
+                    $price = $p;
+                    break;
+                }
+            }
+            if ($price !== null && $price <= 0) {
+                continue; // free, no bed
+            }
+            $bedded[] = $price;
+        }
+        // Unknown prices first, then the most expensive: they take the room's own beds.
+        usort($bedded, fn ($a, $b) => ($b ?? INF) <=> ($a ?? INF));
+        $capacity = max(1, (int) ($room->base_price_for ?: ($room->max_guests ?: 2)));
+        $inRoom = array_slice($bedded, 0, max(0, $capacity - $adults));
+        $sum = 0.0;
+        $priced = true;
+        foreach (array_slice($bedded, count($inRoom)) as $p) {
+            if ($p === null) {
+                $priced = false;
+            } else {
+                $sum += $p;
+            }
+        }
+
+        return [$adults + count($inRoom), round($sum, 2), $priced];
+    }
+
     public static function offersReady(): bool
     {
         if (self::$offersReady === null) {
@@ -162,8 +248,9 @@ final class RoomPricing
     }
 
     /** Tests: switch the optional tables on/off without a database. */
-    public static function setReady(?bool $grid = null, ?bool $dateDiscounts = null, ?bool $stay = null): void
+    public static function setReady(?bool $grid = null, ?bool $dateDiscounts = null, ?bool $stay = null, ?bool $childAges = null): void
     {
+        self::$childAgesReady = $childAges ?? ($stay === null ? null : false);
         self::$tableReady = $grid;
         self::$discountsReady = $dateDiscounts;
         self::$stayReady = $stay;
@@ -273,6 +360,9 @@ final class RoomPricing
         $loads = self::tableReady() ? ['occupancyPrices', 'seasonPrices'] : ['seasonPrices'];
         if (self::stayReady()) {
             $loads[] = 'stayTiers';
+        }
+        if (self::childAgesReady()) {
+            $loads[] = 'childPrices';
         }
 
         return $loads;
@@ -419,9 +509,10 @@ final class RoomPricing
      *
      * @return array{nights:int,total:float,list_total:float,per_night:float,has_discount:bool,discount_percent:int,adults:int,nights_detail:array}|null
      */
-    public function quote(ServiceRoom $room, CarbonInterface $checkIn, CarbonInterface $checkOut, int $adults, int $children = 0): ?array
+    public function quote(ServiceRoom $room, CarbonInterface $checkIn, CarbonInterface $checkOut, int $adults, int $children = 0, array $ages = []): ?array
     {
-        $quote = $this->regularQuote($room, $checkIn, $checkOut, $adults, $children);
+        $ages = self::normalizeAges($ages, $children);
+        $quote = $this->regularQuote($room, $checkIn, $checkOut, $adults, $children, $ages);
         if ($quote === null) {
             return null;
         }
@@ -429,17 +520,30 @@ final class RoomPricing
         if ($offer === null) {
             return $quote;
         }
-        $promo = $this->offerQuote($room, Carbon::parse($checkIn->toDateString()), $quote['nights'], $adults, $children, $offer);
+        $promo = $this->offerQuote($room, Carbon::parse($checkIn->toDateString()), $quote['nights'], $adults, $children, $offer, $ages);
 
         // The guest always gets the lower price: the offer only when it is cheaper than the normal stay.
         return $promo !== null && $promo['total'] < $quote['total'] - 0.005 ? $promo : $quote;
+    }
+
+    /** Ages of the children (whole years 0–17) when all of them are known, otherwise []. */
+    public static function normalizeAges(array $ages, int $children): array
+    {
+        $out = [];
+        foreach ($ages as $a) {
+            if (is_numeric($a)) {
+                $out[] = min(17, max(0, (int) $a));
+            }
+        }
+
+        return $children > 0 && count($out) === $children ? $out : [];
     }
 
     /**
      * Stay with a «ночи в подарок» offer: every night at the offer's price season (own season when none),
      * then free_nights of them are free. Not combined with date or stay discounts. Null when a price is missing.
      */
-    private function offerQuote(ServiceRoom $room, CarbonInterface $checkIn, int $nights, int $adults, int $children, ServiceFreeNightOffer $offer): ?array
+    private function offerQuote(ServiceRoom $room, CarbonInterface $checkIn, int $nights, int $adults, int $children, ServiceFreeNightOffer $offer, array $ages = []): ?array
     {
         $grid = $this->grid($room);
         $ratio = self::ratioFor($room);
@@ -453,12 +557,18 @@ final class RoomPricing
             $night = $checkIn->copy()->addDays($i);
             $season = $priceKey ? $priceSeason : $this->seasonForDate($night, (int) $room->service_id);
             $key = $priceKey ?? ($season ? $season->id : self::BASE);
-            $list = $grid[$key][$adults] ?? null;
+            $split = $children > 0 ? $this->childSplit($room, $key, $adults, $ages, $nights) : null;
+            $list = $grid[$key][$split[0] ?? $adults] ?? null;
             if ($list === null) {
                 return null;
             }
             $childList = 0.0;
-            if ($children > 0) {
+            if ($split !== null) {
+                $childList = $split[1];
+                if (! $split[2]) {
+                    $childPriced = false;
+                }
+            } elseif ($children > 0) {
                 $one = $grid[$key][self::CHILD] ?? $grid[self::BASE][self::CHILD] ?? null;
                 if ($one === null) {
                     $childPriced = false;
@@ -520,7 +630,7 @@ final class RoomPricing
     }
 
     /** Normal price of a stay (seasons, tiers, date and stay discounts), see quote(). */
-    private function regularQuote(ServiceRoom $room, CarbonInterface $checkIn, CarbonInterface $checkOut, int $adults, int $children = 0): ?array
+    private function regularQuote(ServiceRoom $room, CarbonInterface $checkIn, CarbonInterface $checkOut, int $adults, int $children = 0, array $ages = []): ?array
     {
         $checkIn = Carbon::parse($checkIn->toDateString());
         $checkOut = Carbon::parse($checkOut->toDateString());
@@ -546,7 +656,10 @@ final class RoomPricing
             $season = $this->seasonForDate($night, (int) $room->service_id);
             $key = $season ? $season->id : self::BASE;
             // Bug 4: the tier is chosen by the number of nights of the whole booking; each night by its own season.
-            $tier = self::tierPrice($tiers, $key, $adults, $nights);
+            // Children by age: those in the room's own beds count as guests of the room price.
+            $split = $children > 0 ? $this->childSplit($room, $key, $adults, $ages, $nights) : null;
+            $guests = $split[0] ?? $adults;
+            $tier = self::tierPrice($tiers, $key, $guests, $nights);
             if ($tier === false) {
                 $this->tierGaps[$room->id] = $nights;
 
@@ -555,12 +668,17 @@ final class RoomPricing
             if ($tier !== null) {
                 $usedTier = true;
             }
-            $list = $tier ?? ($grid[$key][$adults] ?? null);
+            $list = $tier ?? ($grid[$key][$guests] ?? null);
             if ($list === null) {
                 return null;
             }
             $childList = 0.0;
-            if ($children > 0) {
+            if ($split !== null) {
+                $childList = $split[1];
+                if (! $split[2]) {
+                    $childPriced = false;
+                }
+            } elseif ($children > 0) {
                 $childTier = self::tierPrice($tiers, $key, self::CHILD, $nights);
                 $one = is_float($childTier) ? $childTier : ($grid[$key][self::CHILD] ?? $grid[self::BASE][self::CHILD] ?? null);
                 if ($one === null) {
@@ -640,12 +758,12 @@ final class RoomPricing
      * Bug 4 hint: when 1 or 2 more nights cost less than the current stay (a cheaper tier),
      * returns ['nights' => N, 'total' => …] of the cheapest such stay, otherwise null.
      */
-    public function cheaperLonger(ServiceRoom $room, CarbonInterface $checkIn, int $nights, int $adults, int $children, float $currentTotal, int $maxExtra = 2): ?array
+    public function cheaperLonger(ServiceRoom $room, CarbonInterface $checkIn, int $nights, int $adults, int $children, float $currentTotal, int $maxExtra = 2, array $ages = []): ?array
     {
         $best = null;
         $gaps = $this->tierGaps;
         for ($n = $nights + 1; $n <= $nights + $maxExtra; $n++) {
-            $q = $this->quote($room, $checkIn, Carbon::parse($checkIn->toDateString())->addDays($n), $adults, $children);
+            $q = $this->quote($room, $checkIn, Carbon::parse($checkIn->toDateString())->addDays($n), $adults, $children, $ages);
             if ($q && $q['total'] < $currentTotal - 0.005 && ($best === null || $q['total'] < $best['total'])) {
                 $best = ['nights' => $n, 'total' => $q['total']];
             }

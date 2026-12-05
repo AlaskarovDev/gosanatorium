@@ -154,6 +154,7 @@
                             <input type="hidden" name="guests" value="{{ $guests }}">
                             <input type="hidden" name="adults" value="{{ $adults ?? $guests ?? 2 }}">
                             <input type="hidden" name="children" value="{{ $children ?? 0 }}">
+                            @if(!empty($ages))<input type="hidden" name="ages" value="{{ implode(',', $ages) }}">@endif
                             <input type="hidden" name="total_price" value="{{ $totalPrice }}">
                             @foreach(($optionalIds ?? []) as $optId)
                                 <input type="hidden" name="optional_extras[]" value="{{ (int) $optId }}">
