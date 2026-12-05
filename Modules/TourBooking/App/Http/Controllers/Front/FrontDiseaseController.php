@@ -220,7 +220,7 @@ final class FrontDiseaseController extends Controller
         // Filtered by disease: own title/description (the page shares its H1 with /bolezni/{slug},
         // so the title says «каталог» to keep the two pages from having the same <title>).
         $this->applySeo($disease ? 'sanatoriums.' . $disease->slug : 'sanatoriums', [
-            'title'       => $disease ? $disease->h1 . ': каталог, цены и фильтры' : \Modules\TourBooking\App\Services\SeoText::catalogTitle(),
+            'title'       => $disease ? $disease->h1 . ': каталог' : \Modules\TourBooking\App\Services\SeoText::catalogTitle(),
             'description' => $disease ? $disease->meta_description : 'Каталог санаториев Нафталана и Грузии: цены, лечение, отзывы.',
         ]);
 

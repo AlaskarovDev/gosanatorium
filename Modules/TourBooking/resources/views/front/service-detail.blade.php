@@ -3569,7 +3569,7 @@
                         <div class="card__icon"><i class="fa-regular fa-compass"></i></div>
                         <h2 class="card__title">О санатории</h2>
                         <div class="card__text">
-                            {!! \Modules\TourBooking\App\Services\FromPrice::fill($service?->translation?->short_description, $service) !!}
+                            {!! \App\Support\InternalLinks::normalize(\Modules\TourBooking\App\Services\FromPrice::fill($service?->translation?->short_description, $service)) !!}
                         </div>
                     </div>
 
@@ -3577,7 +3577,7 @@
                     @if($service?->translation?->description)
                         @php
                             // short intro + collapsible sections; texts without structure get «Читать полностью»
-                            $gsDescHtml = \Modules\TourBooking\App\Services\FromPrice::fill($service?->translation?->description, $service);
+                            $gsDescHtml = \App\Support\InternalLinks::normalize(\Modules\TourBooking\App\Services\FromPrice::fill($service?->translation?->description, $service));
                             $gsDesc = \Modules\TourBooking\App\Services\DescriptionSections::split($gsDescHtml);
                         @endphp
                         <div class="card" data-aos="fade-up" id="section-description">

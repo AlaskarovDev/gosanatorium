@@ -30,7 +30,7 @@ trait UsesSeoMeta
         $description = $filled($seo?->seo_description) ? $seo->seo_description : ($defaults['description'] ?? '');
         $keywords    = $filled($seo?->seo_keywords) ? $seo->seo_keywords : ($defaults['keywords'] ?? '');
         // Task 11: plain text only (no tags / HTML entities), description max 160 chars at a word boundary
-        $title       = \Modules\TourBooking\App\Services\SeoText::title($title);
+        $title       = \Modules\TourBooking\App\Services\SeoText::fit($title);
         $description = \Modules\TourBooking\App\Services\SeoText::description($description);
         $ogTitle     = $filled($seo?->og_title) ? $seo->og_title : $title;
         $ogDesc      = $filled($seo?->og_description) ? \Modules\TourBooking\App\Services\SeoText::description($seo->og_description, 200) : $description;

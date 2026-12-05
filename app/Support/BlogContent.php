@@ -14,7 +14,7 @@ class BlogContent
     /** @return array{toc: array<int, array{id: string, text: string}>, first: string, rest: string} */
     public static function prepare(?string $html, ?string $title = null): array
     {
-        $html = self::stripBodyH1((string) $html, $title);
+        $html = self::stripBodyH1(InternalLinks::normalize($html), $title);
         $toc = [];
         $used = [];
 

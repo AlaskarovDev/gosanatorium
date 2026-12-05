@@ -61,8 +61,8 @@
     @php
         $scLang = request()->attributes->get('display_lang') ?: app()->getLocale();
         $scImg = $disease && $disease->image ? $disease->image_url : asset('frontend/assets/img/hero/hero-sairme-1200.webp');
-        $scLead = $disease && $disease->description
-            ? \Illuminate\Support\Str::limit(strip_tags($disease->description), 260)
+        $scLead = $disease && $disease->public_description !== ''
+            ? \Illuminate\Support\Str::limit(strip_tags($disease->public_description), 260)
             : (company_fact('catalog_intro') !== '' ? company_fact('catalog_intro') : '');
         $scHero = $hero ?? null;
         $scResortUrl = function (?int $id) {

@@ -104,6 +104,8 @@ Route::group(['middleware' => ['HtmlSpecialchars', 'MaintenanceMode']], function
     // «Путеводитель туриста»: practical guides
     Route::get('/putevoditel', [\App\Http\Controllers\GuideController::class, 'index'])->name('guides.index');
     Route::get('/putevoditel/{slug}', [\App\Http\Controllers\GuideController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('guides.show');
+    // SetLocaleFromUrl strips /ru, so /ru/naftalan-produkty reaches the app as /naftalan-produkty
+    Route::get('/naftalan-produkty', [App\Http\Controllers\NaftalanProductsController::class, 'index'])->name('naftalan.products.page');
     Route::get('/{locale}/naftalan-produkty', [App\Http\Controllers\NaftalanProductsController::class, 'index'])->where('locale', 'ru|az|en')->name('naftalan.products');
     // Promotions: one URL scheme /{locale}/akcii and /{locale}/akcii/{slug} (locale prefix is handled by SetLocaleFromUrl).
     Route::get('/akcii', [App\Http\Controllers\AkciiController::class, 'index'])->name('akcii.frontend.index');
