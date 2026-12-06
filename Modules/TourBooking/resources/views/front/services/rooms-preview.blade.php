@@ -46,7 +46,7 @@
     .gs-room__btn:hover, .gs-room__btn:focus-visible { background: #0b4a41; color: #fff; }
     @media (max-width: 991px) {
         .gs-room { grid-template-columns: 180px minmax(0, 1fr); }
-         grid-column: 1 / -1; }
+        .gs-room__cta { grid-column: 1 / -1; }
         .gs-room__btn { width: 100%; justify-content: center; }
     }
     @media (max-width: 575px) {

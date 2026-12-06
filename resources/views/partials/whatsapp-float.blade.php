@@ -7,6 +7,14 @@
 .wa-float-btn.tg-float-btn{bottom:86px;background:#229ED9;box-shadow:0 4px 20px rgba(34,158,217,.45)}
 .wa-float-btn.tg-float-btn:hover{box-shadow:0 8px 28px rgba(34,158,217,.55)}
 @media (max-width:768px){.wa-float-btn.tg-float-btn{bottom:134px !important}}
+/* Sanatorium page (phones/tablets): the sticky booking bar already has WhatsApp, so Telegram floats right above that WhatsApp icon */
+@media (max-width:991px){
+  body.gs-has-stickybook .wa-float-btn.tg-float-btn{display:flex !important;bottom:calc(76px + env(safe-area-inset-bottom)) !important;right:12px !important;padding:11px !important;border-radius:50% !important}
+  body.gs-has-stickybook .wa-float-btn.tg-float-btn svg{width:24px;height:24px}
+  body.gs-has-stickybook .wa-float-btn.tg-float-btn .wa-float-label{display:none}
+  body.gs-has-stickybook:has(.gs-stickybook.is-hidden) .wa-float-btn.tg-float-btn,
+  body.gs-has-stickybook:has(.cookie_consent_modal:not(.d-none)) .wa-float-btn.tg-float-btn{display:none !important}
+}
 /* the scroll-to-top button moves above the Telegram button */
 .scroll__top.scroll-to-target{bottom:156px !important}
 @media (max-width:768px){.scroll__top.scroll-to-target{bottom:192px !important}}
