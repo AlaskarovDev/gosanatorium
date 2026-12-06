@@ -3307,6 +3307,7 @@
     @endphp
     <div class="gs-top">
     <div class="container gs-top__wrap">
+    <div class="gs-top__card">
     <section class="hero" id="section-hero">
         <div class="hero__media">
             @if(isset($thumbnails[0]))
@@ -3444,6 +3445,23 @@
             @endfor
         </div>
     </section>
+    </div>{{-- /.gs-top__card --}}
+
+    {{-- desktop: help card next to the sanatorium card --}}
+    <aside class="gs-help" aria-label="Помощь в выборе">
+        <span class="gs-help__badge"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Поддержка {{ company_fact('working_hours') }}</span>
+        <p class="gs-help__title">Поможем выбрать санаторий</p>
+        <p class="gs-help__text">Подскажем по лечению, ценам и свободным номерам, забронируем и организуем трансфер. Пишите или звоните, как вам удобно.</p>
+        <a class="gs-help__phone" href="tel:{{ company_fact('phone_main_tel') }}">{{ company_fact('phone_main') }}</a>
+        <p class="gs-help__note">Для звонка или сообщения</p>
+        <p class="gs-help__sub">Свяжитесь с нами напрямую</p>
+        <div class="gs-help__links">
+            <a href="{{ $gsTopWa }}" target="_blank" rel="noopener" class="gs-help__link"><span class="gs-help__ico gs-help__ico--wa"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></span>WhatsApp</a>
+            <a href="{{ company_fact('telegram_url') }}" target="_blank" rel="noopener" class="gs-help__link"><span class="gs-help__ico gs-help__ico--tg"><i class="fa-brands fa-telegram" aria-hidden="true"></i></span>Telegram</a>
+            <a href="tel:{{ company_fact('phone_main_tel') }}" class="gs-help__link"><span class="gs-help__ico gs-help__ico--call"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>Позвонить</a>
+        </div>
+        <a class="gs-help__faq" href="{{ localize_front_url('/faq') }}"><span class="gs-help__q">?</span>Частые вопросы<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </aside>
     </div>
     </div>
 
@@ -4545,11 +4563,18 @@
                 padding: 92px 0 8px;
                 background: linear-gradient(to bottom, #0b3b36 0, #0b3b36 64px, var(--bg-primary) 64px);
             }
-            .gs-top > .container.gs-top__wrap {
+            /* one white card: photos left, info right (like sanatoriy.com); help card on the right from 1200px */
+            .gs-top > .container.gs-top__wrap { display: block; }
+            .gs-top__card {
                 display: grid;
-                grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
                 gap: 28px;
                 align-items: stretch;
+                background: #fff;
+                border: 1px solid var(--border);
+                border-radius: 18px;
+                padding: 16px;
+                box-shadow: 0 6px 24px rgba(15, 23, 42, .05);
             }
             .gs-top .gallery { order: 1; padding: 0; background: none; display: flex; flex-direction: column; }
             .gs-top .gallery > .container {
@@ -4559,7 +4584,7 @@
             .gs-top .gallery__grid {
                 flex: 1;
                 grid-template-columns: repeat(4, minmax(0, 1fr));
-                grid-template-rows: minmax(360px, 1fr) 104px;
+                grid-template-rows: minmax(340px, 1fr) 86px;
                 gap: 10px;
             }
             .gs-top .gallery__item:first-child { grid-column: span 4; grid-row: span 1; }
@@ -4569,10 +4594,10 @@
                 order: 2;
                 height: auto; min-height: 0; max-height: none;
                 display: block; overflow: visible;
-                background: #fff;
-                border: 1px solid var(--border);
-                border-radius: var(--radius-lg);
-                padding: 24px 28px;
+                background: none;
+                border: 0;
+                border-radius: 0;
+                padding: 10px 10px 6px 0;
             }
             .gs-top .hero__media, .gs-top .hero__overlay { display: none; }
             .gs-top .hero__content { padding: 0; }
@@ -4585,7 +4610,7 @@
             .gs-top .hero__breadcrumb span[aria-current],
             .gs-top .hero__breadcrumb i:has(+ span[aria-current]) { display: none; }
             .gs-top .hero__title {
-                color: var(--text-primary);
+                color: #17407a;
                 font-size: clamp(1.6rem, 2.1vw, 2.2rem);
                 line-height: 1.2;
                 margin-bottom: 14px;
@@ -4620,23 +4645,73 @@
                 font-size: 14px; font-weight: 600; text-decoration: none;
                 border: 1px solid transparent; transition: background .2s, color .2s, border-color .2s;
             }
-            .hero__desk-btn--main { background: #0f766e; color: #fff; }
-            .hero__desk-btn--main:hover { background: #115e59; color: #fff; }
-            .hero__desk-btn--wa { border-color: #25d366; color: #128c4a; background: #fff; }
-            .hero__desk-btn--wa:hover { background: #f0fdf4; color: #128c4a; }
-            .hero__desk-btn--ghost { border-color: var(--border); color: var(--text-primary); background: #fff; }
-            .hero__desk-btn--ghost:hover { border-color: #0d9488; color: #0d9488; }
+            .hero__desk-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
+            .hero__desk-btn { border-radius: 10px; font-size: 13.5px; padding: 0 10px; }
+            .hero__desk-btn--main { background: #16a34a; color: #fff; }
+            .hero__desk-btn--main:hover { background: #15803d; color: #fff; }
+            .hero__desk-btn--wa { background: #111827; color: #fff; }
+            .hero__desk-btn--wa:hover { background: #000; color: #fff; }
+            .hero__desk-btn--ghost { background: #17407a; color: #fff; }
+            .hero__desk-btn--ghost:hover { background: #12325f; color: #fff; }
 
-            .gs-top .hero__actions { margin-top: 14px; }
+            .gs-top .hero__actions { margin-top: 10px; display: flex; gap: 10px; }
             .gs-top .btn-glass {
                 padding: 8px 16px; font-size: 13px;
                 background: #fff; color: var(--text-primary);
                 border-color: var(--border); backdrop-filter: none;
             }
             .gs-top .btn-glass:hover { background: #f8fafc; color: var(--text-primary); transform: none; }
+            .gs-top .btn-glass.gs-fav-btn {
+                flex: 1; min-height: 46px; justify-content: center;
+                background: #f0b429; border-color: #f0b429; color: #fff;
+                border-radius: 10px; font-size: 14px; font-weight: 600;
+            }
+            .gs-top .btn-glass.gs-fav-btn:hover { background: #e0a312; border-color: #e0a312; color: #fff; }
+            .gs-top .btn-glass.gs-fav-link { min-height: 46px; border-radius: 10px; }
+        }
+        /* help card (sanatoriy.com style): only where there is room for it */
+        .gs-help { display: none; }
+        @media (min-width: 1200px) {
+            .gs-top > .container.gs-top__wrap {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 300px;
+                gap: 20px;
+                align-items: stretch;
+            }
+            .gs-help {
+                display: flex; flex-direction: column;
+                background: #fff; border: 1px solid var(--border); border-radius: 18px;
+                padding: 22px 20px; box-shadow: 0 6px 24px rgba(15, 23, 42, .05);
+            }
+            .gs-help__badge {
+                align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+                padding: 5px 12px; border-radius: 100px;
+                background: #dcfce7; color: #15803d; font-size: 13px; font-weight: 600;
+            }
+            .gs-help__title { margin: 14px 0 8px; color: var(--text-primary); font-size: 19px; font-weight: 700; line-height: 1.25; }
+            .gs-help__text { margin: 0 0 16px; color: var(--text-secondary); font-size: 13.5px; line-height: 1.55; }
+            .gs-help__phone { color: #17407a; font-size: 22px; font-weight: 700; text-align: center; text-decoration: none; white-space: nowrap; }
+            .gs-help__phone:hover { color: #0f766e; }
+            .gs-help__note { margin: 2px 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: 13px; text-align: center; }
+            .gs-help__sub { margin: 0 0 12px; color: var(--text-primary); font-size: 14px; font-weight: 700; text-align: center; }
+            .gs-help__links { display: flex; justify-content: center; gap: 16px; margin-bottom: 16px; }
+            .gs-help__link { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12px; font-weight: 600; text-decoration: none; }
+            .gs-help__ico { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-size: 22px; transition: transform .2s; }
+            .gs-help__link:hover .gs-help__ico { transform: translateY(-2px); }
+            .gs-help__ico--wa { background: #25d366; }
+            .gs-help__ico--tg { background: #229ed9; }
+            .gs-help__ico--call { background: #111827; font-size: 19px; }
+            .gs-help__faq {
+                margin-top: auto; display: flex; align-items: center; gap: 10px;
+                padding: 10px 14px; border: 1px solid var(--border); border-radius: 100px;
+                color: var(--text-primary); font-size: 14px; font-weight: 600; text-decoration: none;
+            }
+            .gs-help__faq i { margin-left: auto; color: var(--text-secondary); }
+            .gs-help__faq:hover { border-color: #0d9488; color: #0d9488; }
+            .gs-help__q { width: 26px; height: 26px; border-radius: 50%; background: #f1f5f9; display: grid; place-items: center; font-size: 13px; }
         }
         @media (min-width: 992px) and (max-width: 1199px) {
-            .gs-top > .container.gs-top__wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+            .gs-top__card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
             .gs-top .gallery > .container { display: block; }
             .gs-top .gallery__grid { grid-template-rows: 300px 84px; }
         }
