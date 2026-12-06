@@ -490,8 +490,10 @@
         ═══════════════════════════════════════════════════════════════ */
         .hero {
             position: relative;
-            height: 75vh;
-            min-height: 600px;
+            /* shorter hero: photos, price and «Выбрать номер» come into the first screen */
+            height: 56vh;
+            min-height: 440px;
+            max-height: 600px;
             display: flex;
             align-items: flex-end;
             overflow: hidden;
@@ -3573,6 +3575,11 @@
                         </div>
                     </div>
 
+                    {{-- Rooms: photos and room facts on the page itself (prices on the room selection page) --}}
+                    @if($hasRooms)
+                        @include('tourbooking::front.services.rooms-preview')
+                    @endif
+
                     {{-- Description --}}
                     @if($service?->translation?->description)
                         @php
@@ -4486,8 +4493,10 @@
             .features-strip > .container,
             .gallery > .container,
             .popular-section > .container {
-                margin-left: 180px !important;
-                max-width: calc(1400px - 60px) !important;
+                /* 1401–1720px: 180 + 1340 was wider than the screen and the right column was cut off */
+                margin-left: max(180px, calc((100% - 1340px) / 2)) !important;
+                margin-right: 20px !important;
+                max-width: min(1340px, calc(100% - 200px)) !important;
             }
         }
         @media (min-width: 992px) and (max-width: 1400px) {
@@ -4530,6 +4539,9 @@
     <div id="stickyLeftNav">
         <ul>
             <li><a href="#section-about" class="active-link" data-target="section-about" data-tooltip="О санатории"><i class="fa-solid fa-compass"></i><span class="nav-label">О санатории</span></a></li>
+            @if($hasRooms)
+            <li><a href="#section-rooms" data-target="section-rooms" data-tooltip="Номера"><i class="fa-solid fa-bed"></i><span class="nav-label">Номера</span></a></li>
+            @endif
             @if($service?->translation?->description)
             <li><a href="#section-description" data-target="section-description" data-tooltip="Описание"><i class="fa-solid fa-file-lines"></i><span class="nav-label">Описание</span></a></li>
             @endif

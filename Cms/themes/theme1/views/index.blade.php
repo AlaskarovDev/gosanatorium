@@ -86,9 +86,9 @@
 @media(max-height:760px){.gssticky-nav{gap:2px!important}.gssticky-item{padding:4px 6px!important;gap:2px!important}}
 @media(max-width:768px){.gssticky-nav{display:none!important}}
 /* Aydın panel: ikon + həmişə görünən ad; hero (axtarış) görünəndə gizli ki, header-i örtməsin */
-.gssticky-nav{right:12px!important;padding:8px 6px!important;gap:4px!important;border:1px solid #d5e9e4!important;box-shadow:0 6px 24px rgba(15,61,54,.16)!important;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
+.gssticky-nav{right:8px!important;padding:8px 6px!important;gap:4px!important;border:1px solid #d5e9e4!important;box-shadow:0 6px 24px rgba(15,61,54,.16)!important;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
 .gssticky-nav.is-shown{opacity:1;visibility:visible}
-.gssticky-item{width:84px!important;padding:7px 4px!important;gap:5px!important}
+.gssticky-item{width:78px!important;padding:7px 3px!important;gap:5px!important}
 .gssticky-item:hover{background:#e6f4f1!important}
 .gssticky-icon{width:34px!important;height:34px!important;background:#0f5f54!important}
 .gssticky-icon svg{width:17px!important;height:17px!important}

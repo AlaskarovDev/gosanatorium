@@ -153,6 +153,8 @@
         .gscard-tab.active, .gscard-tab.active:hover { background: linear-gradient(135deg, #1a9e87, #2ec4a9) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 4px 12px rgba(26,158,135,0.3) !important; }
         .gscard-grid { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 20px !important; width: 100% !important; max-width: 100% !important; height: auto !important; position: static !important; }
         .gscard-section .container { max-width: 1400px !important; }
+        /* leave room for the fixed section menu on the right (it covered the 4th card column at 1280–1600px) */
+        @media (min-width: 769px) { .gscard-section .container { max-width: min(1400px, calc(100vw - 240px)) !important; } }
         .gscard-item { position: static !important; float: none !important; left: auto !important; top: auto !important; }
         .gscard-item { display: flex !important; min-width: 0 !important; width: 100% !important; }
         .gscard-item.gscard-hidden { display: none !important; }
