@@ -120,12 +120,26 @@ final class FrontDiseaseController extends Controller
             ->withAvg('activeReviews', 'rating')
             ->get();
 
+        // country: either the full stored value ("Боржоми | Грузия") or just the country part ("Грузия") — the home search sends the latter
+        $countryMatches = function (string $value) use ($f): bool {
+            if ($f['country'] === '') {
+                return true;
+            }
+            $value = trim(preg_replace('/\s+/u', ' ', $value) ?? $value);
+            if ($value === $f['country']) {
+                return true;
+            }
+            $parts = preg_split('/\s+[\x{2013}\x{2014}|-]\s+|\s*\|\s*/u', $value) ?: [];
+
+            return count($parts) > 1 && mb_strtolower(trim((string) end($parts))) === mb_strtolower($f['country']);
+        };
+
         // Filter options come from the real data
         $prices = $all->map(fn (Service $s) => \Modules\TourBooking\App\Services\FromPrice::for($s))->filter(fn ($p) => $p !== null && $p > 0);
         $options = [
             'countries'    => $all->map(fn ($s) => trim((string) ($s->destination?->country ?? '')))->filter()->unique()->sort()->values(),
             'destinations' => $all->map(fn ($s) => $s->destination)->filter()->unique('id')->sortBy('name')
-                ->filter(fn ($d) => $f['country'] === '' || trim((string) $d->country) === $f['country'])->values(),
+                ->filter(fn ($d) => $countryMatches((string) $d->country))->values(),
             'diseases'     => Disease::visible()->ordered()->get(),
             'price_min'    => $prices->isEmpty() ? 0 : (int) floor($prices->min()),
             'price_max'    => $prices->isEmpty() ? 0 : (int) ceil($prices->max()),
@@ -147,7 +161,7 @@ final class FrontDiseaseController extends Controller
             if ($f['disease'] !== '' && (! $disease || ! $s->diseases->contains('id', $disease->id))) {
                 return false;
             }
-            if ($f['country'] !== '' && trim((string) ($s->destination?->country ?? '')) !== $f['country']) {
+            if (! $countryMatches((string) ($s->destination?->country ?? ''))) {
                 return false;
             }
             if ($f['destination_id'] > 0 && (int) $s->destination_id !== $f['destination_id']) {

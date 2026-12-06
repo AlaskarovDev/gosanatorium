@@ -365,6 +365,45 @@
 @media (max-width: 400px) {
     .tg-hero-static .tg-booking-form-tabs .nav-links { padding: 8px 2px !important; font-size: 12.5px !important; }
 }
+/* ---- 06.12.2026: Axtarış kartı (sanatoriy.com nümunəsi): pill əvəzinə geniş ağ kart, 2 sıra sahə + enli düymə ---- */
+.tg-hero-static .tg-booking-form-item { background: transparent !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; max-width: 1100px; }
+.tg-hero-static .tg-booking-form-wrap { max-width: 1100px; margin: 0 auto; }
+.gsrch-card { background: #fff; border-radius: 22px; box-shadow: 0 18px 48px rgba(0, 0, 0, .22); padding: 28px 32px 32px; text-align: left; }
+.gsrch-grid { display: grid; gap: 16px 20px; margin-bottom: 18px; }
+.gsrch-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gsrch-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gsrch-field { display: block; margin: 0; min-width: 0; cursor: pointer; }
+.gsrch-label { display: block; font-size: 15px; font-weight: 700; color: #1f2937; margin: 0 0 8px; line-height: 20px; }
+.gsrch-control { position: relative; display: block; }
+.gsrch-ico { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #1a9e87; pointer-events: none; z-index: 1; }
+.gsrch-form .gsrch-select,
+.gsrch-form .gsrch-input { display: block; width: 100% !important; height: 60px !important; margin: 0 !important; padding: 0 44px 0 50px !important; border: 1.5px solid #e2e6ec !important; border-radius: 14px !important; background-color: #fff !important; box-shadow: none !important; color: #111827 !important; font-size: 17px !important; font-weight: 600; line-height: 1.2; outline: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; transition: border-color .2s ease, box-shadow .2s ease; }
+.gsrch-form .gsrch-select { -webkit-appearance: none; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 18px center !important; }
+.gsrch-form .gsrch-input { cursor: pointer; padding-right: 16px !important; }
+.gsrch-form .gsrch-input::placeholder { color: #9ca3af; font-weight: 500; opacity: 1; }
+.gsrch-form .gsrch-select:hover, .gsrch-form .gsrch-input:hover { border-color: #c5ccd6 !important; }
+.gsrch-form .gsrch-select:focus, .gsrch-form .gsrch-input:focus, .gsrch-form .gsrch-input.active { border-color: #1a9e87 !important; box-shadow: 0 0 0 3px rgba(26, 158, 135, .15) !important; }
+.gsrch-submit { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 64px; margin-top: 6px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #1a9e87, #2ec4a9); color: #fff; font-size: 18px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; cursor: pointer; box-shadow: 0 10px 24px rgba(26, 158, 135, .35); transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; }
+.gsrch-submit:hover { filter: brightness(1.05); box-shadow: 0 12px 28px rgba(26, 158, 135, .45); }
+.gsrch-submit:active { transform: translateY(1px); }
+@media (max-width: 991px) {
+    .gsrch-card { padding: 22px 20px 24px; }
+    .gsrch-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+    .tg-hero-static .tg-booking-form-wrap .gsrch-card { padding: 4px 0 0; box-shadow: none; border-radius: 0; }
+    .gsrch-grid { gap: 12px; margin-bottom: 12px; }
+    /* Mobil: Страна + Регион bir sırada, Санаторий enli; tarixlər və qonaqlar 2 sütun — forma qısa qalsın */
+    .gsrch-grid--3, .gsrch-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .gsrch-grid--3 > .gsrch-field:last-child { grid-column: 1 / -1; }
+    .gsrch-label { font-size: 12.5px; margin-bottom: 5px; line-height: 16px; }
+    .gsrch-ico { left: 12px; }
+    .gsrch-form .gsrch-select, .gsrch-form .gsrch-input { height: 50px !important; font-size: 16px !important; padding: 0 30px 0 40px !important; }
+    .gsrch-form .gsrch-select { background-position: right 12px center !important; }
+    .gsrch-form .gsrch-input { padding-right: 10px !important; }
+    .gsrch-submit { height: 56px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .gsrch-submit, .gsrch-form .gsrch-select, .gsrch-form .gsrch-input { transition: none; } }
 </style>
 @endpush
 

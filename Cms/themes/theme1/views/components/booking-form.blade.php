@@ -16,7 +16,8 @@
                 'location' => $service->destination?->name ?? $service->location ?? '',
                 'slug' => $service->slug,
                 'url' => route('front.tourbooking.services.show', ['slug' => $service->slug]),
-                'service_type_id' => $service->service_type_id
+                'service_type_id' => $service->service_type_id,
+                'destination_id' => $service->destination_id,
             ];
         });
     
@@ -244,144 +245,85 @@
                                             {{-- ==================== TRANSFER FORM END ==================== --}}
                                         @else
                                             {{-- ==================== SANATORIUM/HOTEL FORM ==================== --}}
-                                            <form x-data="bookingForm({{ $service_type->id }})" x-init="initForm()" @submit.prevent="submitForm">
-                                                <div class="tg-booking-form-input-group d-flex align-items-end justify-content-between flex-wrap">
-                                                    
-                                                    {{-- ========== 1. AUTOCOMPLETE SEARCH ========== --}}
-                                                    <div class="tg-booking-form-parent-inner tg-hero-quantity p-relative mr-15 mb-15 tg-autocomplete-parent"
-                                                         x-ref="autocompleteWrapper">
-                                                        <span class="tg-booking-form-title mb-5">Курорт, СПА Отель, Диагноз</span>
-                                                        <div class="tg-autocomplete-field">
-                                                            <input type="text" 
-                                                                   x-model="searchQuery"
-                                                                   @input="filterResults()"
-                                                                   @focus="openDropdown()"
-                                                                   @keydown.escape="showDropdown = false"
-                                                                   @keydown.arrow-down.prevent="navigateDown()"
-                                                                   @keydown.arrow-up.prevent="navigateUp()"
-                                                                   @keydown.enter.prevent="selectHighlighted()"
-                                                                   class="tg-autocomplete-input"
-                                                                   placeholder="Введите для поиска или выберите..."
-                                                                   autocomplete="off">
-                                                            <span class="tg-autocomplete-arrow" 
-                                                                  :class="{ 'open': showDropdown }"
-                                                                  @click.prevent.stop="showDropdown = !showDropdown; if(showDropdown) openDropdown()">
-                                                                <svg width="12" height="8" viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M1 1.5L6 6.5L11 1.5" stroke="#666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                                                </svg>
+                                            {{-- 06.12.2026: sanatoriy.com nümunəsi — Страна → Регион → Санаторий, ayrıca Дата заезда / Дата выезда,
+                                                 Взрослые / Дети və enli "Найти санаторий" düyməsi, hamısı tək ağ kartda --}}
+                                            @php $gs_ru = app()->getLocale() !== 'en'; @endphp
+                                            <form x-data="gsSearchForm({{ $service_type->id }})" x-init="initForm()" @submit.prevent="submitForm" class="gsrch-form" novalidate>
+                                                <div class="gsrch-card">
+                                                    <div class="gsrch-grid gsrch-grid--3">
+                                                        <label class="gsrch-field">
+                                                            <span class="gsrch-label">{{ $gs_ru ? 'Страна' : 'Country' }}</span>
+                                                            <span class="gsrch-control">
+                                                                <svg class="gsrch-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                                                                <select class="gsrch-select" x-model="country" @change="onCountry()">
+                                                                    <option value="">{{ $gs_ru ? 'Все' : 'All' }}</option>
+                                                                    <template x-for="c in countries" :key="c"><option :value="c" x-text="c"></option></template>
+                                                                </select>
                                                             </span>
-                                                        </div>
-                                                        
-                                                        {{-- Autocomplete Dropdown - HEÇ BİR @click.away YOX --}}
-                                                        <div class="tg-autocomplete-dropdown" 
-                                                             x-show="showDropdown"
-                                                             x-cloak
-                                                             x-transition:enter="transition ease-out duration-150"
-                                                             x-transition:enter-start="opacity-0 transform -translate-y-2"
-                                                             x-transition:enter-end="opacity-100 transform translate-y-0">
-                                                            
-                                                            <div class="tg-ac-results">
-                                                                {{-- Resorts Section --}}
-                                                                <template x-if="filteredDestinations.length > 0">
-                                                                    <div class="tg-ac-section">
-                                                                        <div class="tg-ac-section-header">
-                                                                            <span>Курорты</span>
-                                                                        </div>
-                                                                        <ul class="tg-ac-list">
-                                                                            <template x-for="(dest, index) in filteredDestinations" :key="'dest-' + dest.id">
-                                                                                <li @mousedown.prevent="selectDestination(dest.id, dest.name)" 
-                                                                                    class="tg-ac-item"
-                                                                                    :class="{ 'highlighted': highlightedIndex === index }">
-                                                                                    <span class="tg-ac-icon">
-                                                                                        <svg width="12" height="15" viewBox="0 0 12 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                                            <path d="M6 0C2.69 0 0 2.69 0 6C0 10.5 6 15 6 15C6 15 12 10.5 12 6C12 2.69 9.31 0 6 0ZM6 8C4.9 8 4 7.1 4 6C4 4.9 4.9 4 6 4C7.1 4 8 4.9 8 6C8 7.1 7.1 8 6 8Z" fill="#008080"/>
-                                                                                        </svg>
-                                                                                    </span>
-                                                                                    <div class="tg-ac-info">
-                                                                                        <span class="tg-ac-name" x-text="dest.name"></span>
-                                                                                        <span class="tg-ac-location" x-text="dest.country"></span>
-                                                                                    </div>
-                                                                                </li>
-                                                                            </template>
-                                                                        </ul>
-                                                                    </div>
-                                                                </template>
-                                                                
-                                                                {{-- Spa Hotels Section --}}
-                                                                <template x-if="filteredServices.length > 0">
-                                                                    <div class="tg-ac-section">
-                                                                        <div class="tg-ac-section-header">
-                                                                            <span>СПА Отели</span>
-                                                                        </div>
-                                                                        <ul class="tg-ac-list">
-                                                                            <template x-for="(service, index) in filteredServices" :key="'service-' + service.id">
-                                                                                <li @mousedown.prevent="selectService(service)" 
-                                                                                    class="tg-ac-item"
-                                                                                    :class="{ 'highlighted': highlightedIndex === (filteredDestinations.length + index) }">
-                                                                                    <span class="tg-ac-icon">
-                                                                                        <svg width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                                            <path d="M2 6V2C2 1.46957 2.21071 0.960859 2.58579 0.585786C2.96086 0.210714 3.46957 0 4 0H12C12.5304 0 13.0391 0.210714 13.4142 0.585786C13.7893 0.960859 14 1.46957 14 2V6" stroke="#008080" stroke-width="1.5"/>
-                                                                                            <path d="M1 6H15C15.2652 6 15.5196 6.10536 15.7071 6.29289C15.8946 6.48043 16 6.73478 16 7V10C16 10.2652 15.8946 10.5196 15.7071 10.7071C15.5196 10.8946 15.2652 11 15 11H1C0.734784 11 0.48043 10.8946 0.292893 10.7071C0.105357 10.5196 0 10.2652 0 10V7C0 6.73478 0.105357 6.48043 0.292893 6.29289C0.48043 6.10536 0.734784 6 1 6Z" fill="#008080"/>
-                                                                                        </svg>
-                                                                                    </span>
-                                                                                    <div class="tg-ac-info">
-                                                                                        <span class="tg-ac-name" x-text="service.title"></span>
-                                                                                        <span class="tg-ac-location" x-text="service.location"></span>
-                                                                                    </div>
-                                                                                </li>
-                                                                            </template>
-                                                                        </ul>
-                                                                    </div>
-                                                                </template>
-                                                                
-                                                                {{-- No Results --}}
-                                                                <template x-if="searchQuery.length > 0 && filteredDestinations.length === 0 && filteredServices.length === 0">
-                                                                    <div class="tg-ac-no-results">
-                                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                            <circle cx="11" cy="11" r="8" stroke="#ccc" stroke-width="2"/>
-                                                                            <path d="M21 21L16.65 16.65" stroke="#ccc" stroke-width="2" stroke-linecap="round"/>
-                                                                        </svg>
-                                                                        <span>Ничего не найдено для "<span x-text="searchQuery"></span>"</span>
-                                                                    </div>
-                                                                </template>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    {{-- ========== 2. DATE RANGE PICKER ========== --}}
-                                                    <div class="tg-booking-form-parent-inner mr-15 mb-15 tg-daterange-parent">
-                                                        <span class="tg-booking-form-title mb-5">Заезд, Выезд</span>
-                                                        <div class="tg-date-field p-relative">
-                                                            <input type="text" 
-                                                                   id="dateRangePicker-{{ $service_type->id }}"
-                                                                   class="input daterange-picker" 
-                                                                   placeholder="Выберите даты"
-                                                                   x-ref="dateRangePicker"
-                                                                   readonly>
-                                                            <span class="tg-date-icon">
-                                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <path d="M12.6667 2.66667H3.33333C2.59695 2.66667 2 3.26362 2 4V13.3333C2 14.0697 2.59695 14.6667 3.33333 14.6667H12.6667C13.403 14.6667 14 14.0697 14 13.3333V4C14 3.26362 13.403 2.66667 12.6667 2.66667Z" stroke="#666" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                                    <path d="M10.6667 1.33333V4" stroke="#666" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                                    <path d="M5.33333 1.33333V4" stroke="#666" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                                    <path d="M2 6.66667H14" stroke="#666" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-                                                                </svg>
+                                                        </label>
+                                                        <label class="gsrch-field">
+                                                            <span class="gsrch-label">{{ $gs_ru ? 'Регион' : 'Region' }}</span>
+                                                            <span class="gsrch-control">
+                                                                <svg class="gsrch-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg>
+                                                                <select class="gsrch-select" x-model="region" @change="onRegion()">
+                                                                    <option value="">{{ $gs_ru ? 'Все' : 'All' }}</option>
+                                                                    <template x-for="r in regions()" :key="r.id"><option :value="String(r.id)" x-text="r.region"></option></template>
+                                                                </select>
                                                             </span>
-                                                        </div>
-                                                    </div>
-
-                                                    {{-- ========== 3. SEARCH BUTTON ========== --}}
-                                                    <div class="tg-booking-form-search-btn mb-15">
-                                                        <button class="bk-search-button" type="submit">
-                                                            Поиск
-                                                            <span class="ml-5">
-                                                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                    <g clip-path="url(#clip0_53_103)">
-                                                                        <path d="M13.2218 13.2222L10.5188 10.5192M12.1959 6.48705C12.1959 9.6402 9.63977 12.1963 6.48662 12.1963C3.33348 12.1963 0.777344 9.6402 0.777344 6.48705C0.777344 3.3339 3.33348 0.777771 6.48662 0.777771C9.63977 0.777771 12.1959 3.3339 12.1959 6.48705Z" stroke="currentColor" stroke-width="1.575" stroke-linecap="round" stroke-linejoin="round"/>
-                                                                    </g>
-                                                                </svg>
+                                                        </label>
+                                                        <label class="gsrch-field">
+                                                            <span class="gsrch-label">{{ $gs_ru ? 'Санаторий' : 'Sanatorium' }}</span>
+                                                            <span class="gsrch-control">
+                                                                <svg class="gsrch-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10.5 21v-3h3v3"/></svg>
+                                                                <select class="gsrch-select" x-model="serviceId">
+                                                                    <option value="">{{ $gs_ru ? 'Все' : 'All' }}</option>
+                                                                    <template x-for="s in sanatoriums()" :key="s.id"><option :value="String(s.id)" x-text="s.title"></option></template>
+                                                                </select>
                                                             </span>
-                                                        </button>
+                                                        </label>
                                                     </div>
+                                                    <div class="gsrch-grid gsrch-grid--4">
+                                                        <label class="gsrch-field">
+                                                            <span class="gsrch-label">{{ $gs_ru ? 'Дата заезда' : 'Check-in' }}</span>
+                                                            <span class="gsrch-control">
+                                                                <svg class="gsrch-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h2M14 14h2M8 17h2"/></svg>
+                                                                <input type="text" class="gsrch-input gsrch-date-in" placeholder="{{ $gs_ru ? 'дд.мм.гггг' : 'dd.mm.yyyy' }}" readonly>
+                                                            </span>
+                                                        </label>
+                                                        <label class="gsrch-field">
+                                                            <span class="gsrch-label">{{ $gs_ru ? 'Дата выезда' : 'Check-out' }}</span>
+                                                            <span class="gsrch-control">
+                                                                <svg class="gsrch-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h2M14 14h2M8 17h2"/></svg>
+                                                                <input type="text" class="gsrch-input gsrch-date-out" placeholder="{{ $gs_ru ? 'дд.мм.гггг' : 'dd.mm.yyyy' }}" readonly>
+                                                            </span>
+                                                        </label>
+                                                        <label class="gsrch-field">
+                                                            <span class="gsrch-label">{{ $gs_ru ? 'Гости' : 'Guests' }}</span>
+                                                            <span class="gsrch-control">
+                                                                <svg class="gsrch-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+                                                                <select class="gsrch-select" x-model.number="adults" aria-label="{{ $gs_ru ? 'Взрослые' : 'Adults' }}">
+                                                                    @for ($i = 1; $i <= 10; $i++)
+                                                                        <option value="{{ $i }}">{{ $i }} {{ $gs_ru ? ($i === 1 ? 'Взрослый' : 'Взрослых') : ($i === 1 ? 'Adult' : 'Adults') }}</option>
+                                                                    @endfor
+                                                                </select>
+                                                            </span>
+                                                        </label>
+                                                        <label class="gsrch-field">
+                                                            <span class="gsrch-label gsrch-label--ghost" aria-hidden="true">&nbsp;</span>
+                                                            <span class="gsrch-control">
+                                                                <svg class="gsrch-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><path d="M8 21v-6l-2-4 6 1 6-1-2 4v6M10 21v-4h4v4"/></svg>
+                                                                <select class="gsrch-select" x-model.number="children" aria-label="{{ $gs_ru ? 'Дети' : 'Children' }}">
+                                                                    @for ($i = 0; $i <= 6; $i++)
+                                                                        <option value="{{ $i }}">{{ $i }} {{ $gs_ru ? ($i === 1 ? 'Ребёнок' : ($i >= 2 && $i <= 4 ? 'Ребёнка' : 'Детей')) : ($i === 1 ? 'Child' : 'Children') }}</option>
+                                                                    @endfor
+                                                                </select>
+                                                            </span>
+                                                        </label>
+                                                    </div>
+                                                    <button class="gsrch-submit" type="submit">
+                                                        <svg width="20" height="20" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M13.2218 13.2222L10.5188 10.5192M12.1959 6.48705C12.1959 9.6402 9.63977 12.1963 6.48662 12.1963C3.33348 12.1963 0.777344 9.6402 0.777344 6.48705C0.777344 3.33391 3.33348 0.777771 6.48662 0.777771C9.63977 0.777771 12.1959 3.33391 12.1959 6.48705Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                                        <span>{{ $gs_ru ? 'Найти санаторий' : 'Find a sanatorium' }}</span>
+                                                    </button>
                                                 </div>
                                             </form>
                                             {{-- ==================== SANATORIUM/HOTEL FORM END ==================== --}}
@@ -960,6 +902,77 @@
                 }
             }
             
+            // ==================== HOME SEARCH CARD (Страна → Регион → Санаторий) ====================
+            // Kurort adı "Нафталан - Азербайджан" / "Боржоми | Грузия" formatındadır: region + ölkə buradan çıxır.
+            function gsSplitDestination(name) {
+                const parts = (name || '').replace(/\s+/g, ' ').trim().split(/\s+[-–—|]\s+|\s*\|\s*/).filter(Boolean);
+                return { region: parts[0] || name, country: parts.length > 1 ? parts[parts.length - 1] : '' };
+            }
+            function gsSearchForm(serviceTypeId) {
+                return {
+                    serviceTypeId: serviceTypeId || null,
+                    country: '', region: '', serviceId: '',
+                    check_in: '', check_out: '',
+                    adults: 2, children: 0,
+                    dests: [], services: [], countries: [],
+                    initForm() {
+                        const d = (window.autocompleteData && window.autocompleteData.destinations) || [];
+                        this.dests = d.map(x => Object.assign({ id: x.id }, gsSplitDestination(x.name)));
+                        const s = (window.autocompleteData && window.autocompleteData.services) || [];
+                        this.services = s.filter(x => !this.serviceTypeId || x.service_type_id == this.serviceTypeId)
+                            .slice().sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ru'));
+                        // Yalnız bu tab-da sanatoriyası olan kurortlar/ölkələr göstərilsin
+                        const used = new Set(this.services.map(x => String(x.destination_id)));
+                        if (used.size) this.dests = this.dests.filter(x => used.has(String(x.id)));
+                        this.countries = [...new Set(this.dests.map(x => x.country).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
+                        const self = this;
+                        const inEl = this.$el.querySelector('.gsrch-date-in');
+                        const outEl = this.$el.querySelector('.gsrch-date-out');
+                        const boot = () => {
+                            if (typeof flatpickr === 'undefined' || !inEl || inEl._flatpickr) return;
+                            const base = { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd.m.Y', altInputClass: 'gsrch-input', minDate: 'today', disableMobile: true, locale: { firstDayOfWeek: 1 } };
+                            const out = flatpickr(outEl, Object.assign({}, base, {
+                                onChange(dates, str) { self.check_out = str; },
+                            }));
+                            flatpickr(inEl, Object.assign({}, base, {
+                                onChange(dates, str) {
+                                    self.check_in = str;
+                                    if (!dates[0]) return;
+                                    const next = new Date(dates[0].getTime()); next.setDate(next.getDate() + 1);
+                                    out.set('minDate', next);
+                                    if (!out.selectedDates[0] || out.selectedDates[0] <= dates[0]) {
+                                        out.clear(); self.check_out = '';
+                                        setTimeout(() => out.open(), 0);
+                                    }
+                                },
+                            }));
+                        };
+                        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+                        setTimeout(boot, 600);
+                    },
+                    regions() { return this.dests.filter(x => !this.country || x.country === this.country); },
+                    sanatoriums() {
+                        const ids = new Set(this.regions().map(x => String(x.id)));
+                        return this.services.filter(s => this.region ? String(s.destination_id) === this.region : (!this.country || ids.has(String(s.destination_id))));
+                    },
+                    onCountry() { this.region = ''; this.serviceId = ''; },
+                    onRegion() { this.serviceId = ''; },
+                    submitForm() {
+                        const p = new URLSearchParams();
+                        if (this.check_in) p.append('check_in', this.check_in);
+                        if (this.check_out) p.append('check_out', this.check_out);
+                        p.append('adults', this.adults);
+                        if (this.children) p.append('children', this.children);
+                        const svc = this.services.find(s => String(s.id) === this.serviceId);
+                        if (svc && svc.url) { window.location.href = svc.url + '?' + p.toString(); return; }
+                        if (this.region) p.append('destination_id', this.region);
+                        else if (this.country) p.append('country', this.country);
+                        const lm = window.location.pathname.match(/^\/(ru|az|en)(\/|$)/);
+                        window.location.href = window.location.origin + (lm ? '/' + lm[1] : '/ru') + '/sanatoriyi?' + p.toString();
+                    }
+                }
+            }
+
             // ==================== TRANSFER BOOKING FORM ====================
             // Airports: known aliases so "Гянджа", "GNJ", "Баку", "GYD" find the airport routes.
             const GSTRF_AIRPORT_ALIASES = [
