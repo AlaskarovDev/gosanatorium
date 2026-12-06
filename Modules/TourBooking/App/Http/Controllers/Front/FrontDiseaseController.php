@@ -157,7 +157,7 @@ final class FrontDiseaseController extends Controller
                 ->sortByDesc('count')->take(6)->values(),
         ];
 
-        $list = $all->filter(function (Service $s) use ($f, $disease) {
+        $list = $all->filter(function (Service $s) use ($f, $disease, $countryMatches) {
             if ($f['disease'] !== '' && (! $disease || ! $s->diseases->contains('id', $disease->id))) {
                 return false;
             }
