@@ -3,7 +3,20 @@
 .wa-float-btn{position:fixed;bottom:20px;right:24px;z-index:9999;display:flex;align-items:center;gap:10px;background:#25D366;color:#fff !important;text-decoration:none !important;font-size:15px;font-weight:700;padding:14px 20px 14px 16px;border-radius:50px;box-shadow:0 4px 20px rgba(37,211,102,.45);transition:transform .2s,box-shadow .2s}
 .wa-float-btn:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(37,211,102,.55)}
 @media (max-width:768px){.wa-float-label{display:none}.wa-float-btn{padding:14px;border-radius:50%;bottom:90px;right:16px}}
+/* Telegram sits right above WhatsApp; it shares .wa-float-btn so every "hide the floating button" rule hides both */
+.wa-float-btn.tg-float-btn{bottom:86px;background:#229ED9;box-shadow:0 4px 20px rgba(34,158,217,.45)}
+.wa-float-btn.tg-float-btn:hover{box-shadow:0 8px 28px rgba(34,158,217,.55)}
+@media (max-width:768px){.wa-float-btn.tg-float-btn{bottom:134px !important}}
+/* the scroll-to-top button moves above the Telegram button */
+.scroll__top.scroll-to-target{bottom:156px !important}
+@media (max-width:768px){.scroll__top.scroll-to-target{bottom:192px !important}}
 </style>
+<a href="{{ company_fact('telegram_url') }}" class="wa-float-btn tg-float-btn" target="_blank" rel="noopener" aria-label="Telegram">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M21.94 4.3a1.5 1.5 0 0 0-2.04-1.1L2.9 9.86c-1.16.46-1.15 2.1.02 2.53l4.17 1.55 1.6 5.15c.2.66 1.03.87 1.52.38l2.33-2.3 4.43 3.27c.62.46 1.5.12 1.66-.63L21.94 4.3zM9.6 14.1l-.47 3.06-1.04-3.36 9.6-6.06-8.09 6.36z"/>
+  </svg>
+  <span class="wa-float-label">Telegram</span>
+</a>
 <a href="https://wa.me/994519158894?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%81%D0%B0%D0%BD%D0%B0%D1%82%D0%BE%D1%80%D0%B8%D0%B9."
    class="wa-float-btn" target="_blank" rel="noopener" aria-label="WhatsApp">
   <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
