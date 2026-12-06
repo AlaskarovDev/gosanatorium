@@ -1,6 +1,6 @@
 <style>
 .gscons2-wrap{background:#f8f9fa!important;padding:60px 0!important}
-.gscons2-inner{max-width:900px!important;margin:0 auto!important;padding:0 32px!important}
+.gscons2-inner{max-width:1140px!important;margin:0 auto!important;padding:0 32px!important}
 .gscons2-heading{text-align:center!important;font-size:28px!important;font-weight:700!important;color:#1a1a2e!important;margin-bottom:8px!important}
 .gscons2-sub{text-align:center!important;font-size:16px!important;color:#666!important;margin-bottom:40px!important}
 .gscons2-card{background:#fff!important;border-radius:16px!important;box-shadow:0 4px 24px rgba(0,0,0,0.08)!important;padding:40px!important;display:flex!important;align-items:center!important;gap:40px!important}
@@ -23,6 +23,15 @@
 .gscons2-contact-row{justify-content:center!important}
 .gscons2-heading{font-size:22px!important}
 }
+.gscons2-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:24px!important;align-items:stretch!important}
+.gscons2-grid .gscons2-card{flex-direction:column!important;text-align:center!important;gap:20px!important;padding:32px 28px!important;height:100%!important}
+.gscons2-grid .gscons2-info{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important}
+.gscons2-grid .gscons2-role{margin-bottom:8px!important}
+.gscons2-grid .gscons2-btn{margin-top:auto!important}
+.gscons2-grid .gscons2-contacts{align-items:flex-start!important;text-align:left!important;margin-bottom:24px!important}
+.gscons2-edu{font-size:14px!important;color:#777!important;margin-bottom:12px!important}
+.gscons2-desc{font-size:15px!important;color:#555!important;line-height:1.6!important;margin:0 0 24px!important;max-width:420px!important}
+@media(max-width:860px){.gscons2-grid{grid-template-columns:1fr!important}}
 </style>
 
 @php
@@ -40,12 +49,19 @@
             'button_url' => 'https://wa.me/994519158894',
         ]);
     }
+    try {
+        $gsDoctorPage = \Modules\Page\App\Models\CustomPage::where('slug', 'consultant')->first();
+    } catch (\Throwable $e) {
+        $gsDoctorPage = null;
+    }
+    $gsDoctorImage = $gsDoctorPage?->doctor_image;
 @endphp
 @if($consultant)
 <section id="section-consultant" class="gscons2-wrap">
   <div class="gscons2-inner">
-    <h2 class="gscons2-heading">Бесплатная консультация эксперта</h2>
-    <p class="gscons2-sub">Помогу подобрать санаторий под ваш запрос и бюджет</p>
+    <h2 class="gscons2-heading">Бесплатная консультация эксперта и врача</h2>
+    <p class="gscons2-sub">Подберём санаторий под ваш запрос, диагноз и бюджет</p>
+    <div class="gscons2-grid">
     <div class="gscons2-card">
       @if($consultant->photo)
         <img src="/images/consultants/{{ $consultant->photo }}" alt="{{ $consultant->name }}" class="gscons2-photo" width="160" height="160" loading="lazy" decoding="async">
@@ -90,6 +106,22 @@
         </div>
         <a href="{{ gs_clean_link($consultant->button_url) }}" class="gscons2-btn" target="_blank" rel="noopener">{{ $consultant->button_text }}</a>
       </div>
+    </div>
+    <div class="gscons2-card">
+      @if($gsDoctorImage)
+        <img src="{{ asset($gsDoctorImage) }}" alt="Рена Кенгерли" class="gscons2-photo" width="160" height="160" loading="lazy" decoding="async">
+      @else
+        <div class="gscons2-photo-placeholder">Р</div>
+      @endif
+      <div class="gscons2-info">
+        <div class="gscons2-name">Рена Кенгерли</div>
+        <div class="gscons2-role">Главный врач · Дерматовенеролог</div>
+        <div class="gscons2-edu">Азербайджанский Медицинский Университет, 2006</div>
+        <hr class="gscons2-divider">
+        <p class="gscons2-desc">Посмотрит ваши диагнозы, выписки и анализы и посоветует санаторий и процедуры при псориазе, экземе и атопическом дерматите.</p>
+        <a href="{{ gs_page_url('consultant') }}" class="gscons2-btn">Задать вопрос врачу →</a>
+      </div>
+    </div>
     </div>
   </div>
 </section>
