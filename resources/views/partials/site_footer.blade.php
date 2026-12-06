@@ -107,6 +107,11 @@
         <span class="gsfooter-contact-icon">💬</span>
         <span><a href="{{ company_fact('whatsapp_url') }}" class="gsfooter-contact-link" target="_blank" rel="noopener">WhatsApp</a> / <a href="{{ company_fact('telegram_url') }}" class="gsfooter-contact-link" target="_blank" rel="noopener">Telegram</a></span>
       </div>
+      <div class="gsfooter-contact-item">
+        <span class="gsfooter-contact-icon">🛍️</span>
+        <a href="/{{ app()->getLocale() }}/naftalan-produkty" class="gsfooter-contact-link">Магазин нафталановых средств</a>
+      </div>
+      @include('partials.footer-currency')
     </div>
 
   </div>
