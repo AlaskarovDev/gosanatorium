@@ -23,7 +23,7 @@
     .gs-rooms__count { font-size: 14px; color: var(--text-secondary); }
     .gs-rooms__note { margin: 4px 0 20px; font-size: 14px; color: var(--text-secondary); }
     .gs-rooms__list { display: grid; gap: 16px; }
-    .gs-room { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: 20px; align-items: center;
+    .gs-room { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: 20px; align-items: start;
         padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: #fff;
         transition: border-color .2s ease, box-shadow .2s ease; }
     .gs-room:hover { border-color: #99d8cf; box-shadow: 0 6px 20px rgba(15, 95, 84, .08); }
@@ -40,12 +40,13 @@
     .gs-room__chips li { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; color: var(--text-secondary); background: var(--bg-secondary); }
     .gs-room__chips li i { font-size: 10px; color: #0f766e; }
     .gs-room__chips .gs-room__more { color: #0f766e; font-weight: 600; background: #e6f4f1; border-color: #cde9e3; }
+    .gs-room__cta { align-self: center; }
     .gs-room__btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: var(--radius-md);
         background: #0f5f54; color: #fff; font-weight: 600; font-size: 15px; white-space: nowrap; text-decoration: none; transition: background .2s ease; }
     .gs-room__btn:hover, .gs-room__btn:focus-visible { background: #0b4a41; color: #fff; }
     @media (max-width: 991px) {
         .gs-room { grid-template-columns: 180px minmax(0, 1fr); }
-        .gs-room__cta { grid-column: 1 / -1; }
+         grid-column: 1 / -1; }
         .gs-room__btn { width: 100%; justify-content: center; }
     }
     @media (max-width: 575px) {
@@ -72,6 +73,8 @@
                         fn ($f) => is_string($f) ? trim($f) : '',
                         is_array($rpRoom->features_list) ? $rpRoom->features_list : []
                     )));
+                    // area and guests are already in the facts line; long admin sentences are cut so the card stays short
+                    $rpFeatures = array_values(array_filter($rpFeatures, fn ($f) => ! preg_match('/^(площадь|area)\b|\bгост(ь|я|ей)\b/iu', $f)));
                     $rpGuests = (int) ($rpRoom->max_guests ?: 0);
                     $rpBed = $rpRoom->bed_type ? \Modules\TourBooking\App\Models\Room::bedTypeLabel($rpRoom->bed_type) : '';
                 @endphp
@@ -101,11 +104,11 @@
                         </ul>
                         @if(count($rpFeatures))
                             <ul class="gs-room__chips">
-                                @foreach(array_slice($rpFeatures, 0, 6) as $rpF)
-                                    <li><i class="fa-solid fa-check"></i>{{ $rpF }}</li>
+                                @foreach(array_slice($rpFeatures, 0, 4) as $rpF)
+                                    <li title="{{ $rpF }}"><i class="fa-solid fa-check"></i>{{ \Illuminate\Support\Str::limit($rpF, 34) }}</li>
                                 @endforeach
-                                @if(count($rpFeatures) > 6)
-                                    <li class="gs-room__more">ещё {{ count($rpFeatures) - 6 }}</li>
+                                @if(count($rpFeatures) > 4)
+                                    <li class="gs-room__more">ещё {{ count($rpFeatures) - 4 }}</li>
                                 @endif
                             </ul>
                         @endif
