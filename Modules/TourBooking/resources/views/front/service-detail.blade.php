@@ -3744,9 +3744,6 @@
                     {{-- Task 27: medical disclaimer after the treatment section --}}
                     @include('partials.medical_disclaimer', ['gsDiscClass' => 'gs-med-disclaimer--card'])
 
-                    {{-- Check-in conditions and documents for entry --}}
-                    @include('tourbooking::front.services.entry-info')
-
                     {{-- Itinerary --}}
                     @if($service?->itineraries && $service?->itineraries->count() > 0)
                         <div class="card" data-aos="fade-up" id="section-itinerary">
@@ -4399,6 +4396,9 @@
                                 </div>
                             </div>
                         @endif
+
+                        {{-- 3.6 Check-in conditions and documents (under the map) --}}
+                        @include('tourbooking::front.services.entry-info', ['gseSidebar' => true])
 
                         {{-- 4. CONTACT --}}
                         <div class="sidebar-contact" data-aos="fade-left" data-aos-delay="200">

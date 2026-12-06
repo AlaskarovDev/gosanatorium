@@ -12,9 +12,19 @@
         ['Оплата', 'без предоплаты, при заезде'],
     ]));
 @endphp
+@if (! empty($gseSidebar))
+<div class="sidebar-included gse-card gse-card--side" data-aos="fade-left" data-aos-delay="185" id="section-entry">
+    <div class="sidebar-included__header">
+        <div class="sidebar-included__icon" style="background: linear-gradient(135deg, #ecfdf5 0%, #ccfbf1 100%);">
+            <i class="fa-regular fa-passport" style="color: #0d9488;"></i>
+        </div>
+        <h2 class="gs-h5 sidebar-included__title">Условия заезда и документы</h2>
+    </div>
+@else
 <div class="card gse-card" data-aos="fade-up" id="section-entry">
     <div class="card__icon"><i class="fa-regular fa-passport"></i></div>
     <h2 class="card__title">Условия заезда и документы</h2>
+@endif
     <div class="gse-grid">
         <dl class="gse-facts">
             @foreach ($gseFacts as [$gseK, $gseV])
@@ -47,6 +57,10 @@
 .gse-docs__note{font-size:14px;line-height:1.6;color:#64748b;margin:0}
 .gse-docs__note a{color:#1a9e87;font-weight:600}
 @media (max-width:767px){.gse-grid{grid-template-columns:1fr}}
+.gse-card--side .gse-grid{grid-template-columns:1fr;gap:16px}
+.gse-card--side .sidebar-included__title{margin:0}
+.gse-card--side .gse-docs li{font-size:14px}
+.gse-card--side .gse-docs__note{font-size:13px}
 </style>
 @endpush
 @endonce
