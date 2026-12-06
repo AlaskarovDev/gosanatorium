@@ -3502,88 +3502,6 @@
         @endif
     </nav>
 
-    {{-- FEATURES STRIP --}}
-    <section class="features-strip">
-        <div class="container">
-            <div class="features-strip__inner" data-aos="fade-up">
-                @if($service?->duration)
-                    <div class="feature-card">
-                        <div class="feature-card__icon"><i class="fa-regular fa-clock"></i></div>
-                        <div class="feature-card__content">
-                            <div class="feature-card__label">Длительность</div>
-                            <div class="feature-card__value">{{ $service?->duration }}</div>
-                        </div>
-                    </div>
-                @endif
-
-                @if($service?->serviceType?->name)
-                    <div class="feature-card">
-                        <div class="feature-card__icon"><i class="fa-regular fa-cube"></i></div>
-                        <div class="feature-card__content">
-                            <div class="feature-card__label">Тип</div>
-                            <div class="feature-card__value">{{ $service?->serviceType?->name }}</div>
-                        </div>
-                    </div>
-                @endif
-
-                @if($service?->group_size)
-                    <div class="feature-card">
-                        <div class="feature-card__icon"><i class="fa-regular fa-users"></i></div>
-                        <div class="feature-card__content">
-                            <div class="feature-card__label">Размер группы</div>
-                            <div class="feature-card__value">{{ $service?->group_size }}</div>
-                        </div>
-                    </div>
-                @endif
-
-                @if($service?->languages && is_array($service?->languages) && count($service?->languages) > 0)
-                    <div class="feature-card">
-                        <div class="feature-card__icon"><i class="fa-regular fa-globe"></i></div>
-                        <div class="feature-card__content">
-                            @php
-                                // Language names are stored in English ("English, German, Russian").
-                                $staffLangRu = [
-                                    'russian' => 'русский', 'english' => 'английский', 'german' => 'немецкий',
-                                    'azerbaijani' => 'азербайджанский', 'azeri' => 'азербайджанский', 'turkish' => 'турецкий',
-                                    'georgian' => 'грузинский', 'french' => 'французский', 'spanish' => 'испанский',
-                                    'italian' => 'итальянский', 'arabic' => 'арабский', 'persian' => 'персидский',
-                                    'farsi' => 'персидский', 'hebrew' => 'иврит', 'uzbek' => 'узбекский',
-                                    'kazakh' => 'казахский', 'ukrainian' => 'украинский', 'chinese' => 'китайский',
-                                    'polish' => 'польский', 'armenian' => 'армянский',
-                                ];
-                                $staffLangs = collect($service?->languages)
-                                    ->map(fn ($l) => trim((string) $l))->filter()
-                                    ->map(fn ($l) => $staffLangRu[mb_strtolower($l)] ?? $l)
-                                    ->unique()
-                                    ->sortBy(fn ($l) => $l === 'русский' ? 0 : 1, SORT_REGULAR)
-                                    ->values();
-                            @endphp
-                            <div class="feature-card__label">Персонал говорит</div>
-                            <div class="feature-card__value">{{ $staffLangs->implode(', ') }}</div>
-                        </div>
-                    </div>
-                @endif
-
-                <div class="feature-card feature-card--price">
-                    <div class="feature-card__icon"><i class="fa-regular fa-tag"></i></div>
-                    <div class="feature-card__content">
-                        <div class="feature-card__label">От</div>
-                        <div class="feature-card__value">
-                            {!! currency_span(\Modules\TourBooking\App\Services\FromPrice::for($service)) !!}
-                        </div>
-                        <div class="feature-card__note">{{ \Modules\TourBooking\App\Services\FromPrice::label($service) }}</div>
-                        @php
-    // Payment currencies depend on the sanatorium's country: Georgia — GEL/USD/card, Azerbaijan — AZN/USD/card.
-    $gsPayDest = $service->destination;
-    $gsPayCountry = preg_match('/georgia|грузи|gürcüstan|borjomi|боржоми/iu', trim(($gsPayDest->country ?? '') . ' ' . ($gsPayDest->name ?? '') . ' ' . $service->title)) ? 'GE' : 'AZ';
-@endphp
-<div class="gs-rate-note" data-gs-rate-note data-pay-country="{{ $gsPayCountry }}" hidden></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     {{-- MAIN CONTENT --}}
     <section class="main-section">
         <div class="container">
@@ -4748,6 +4666,27 @@
                 max-width: calc(100% - 200px) !important;
             }
         }
+        /* top block: centred and wide (like sanatoriy.com). The left nav is hidden until the top block scrolls away, so no 180px offset is needed here */
+        @media (min-width: 992px) {
+            .gs-top > .container.gs-top__wrap {
+                margin-left: auto !important;
+                margin-right: auto !important;
+                max-width: min(1680px, calc(100% - 64px)) !important;
+                padding: 0 !important;
+            }
+        }
+        @media (min-width: 1200px) {
+            .gs-top > .container.gs-top__wrap { grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 400px); gap: 24px; }
+            .gs-top__card { padding: 20px; gap: 36px; }
+            .gs-help { padding: 26px 26px; }
+        }
+        @media (min-width: 1400px) {
+            .gs-top .hero__title { font-size: clamp(2rem, 2.2vw, 2.6rem); }
+            .hero__desk-text { font-size: 16px; line-height: 1.65; }
+            .gs-top .gallery__grid { grid-template-rows: minmax(420px, 1fr) 96px; }
+            .gs-help__title { font-size: 22px; }
+            .gs-help__text { font-size: 15px; }
+        }
         #stickyLeftNav ul li a:hover {
             color: #0f766e !important;
             background: linear-gradient(90deg, rgba(13, 148, 136, 0.08), transparent) !important;
@@ -4810,7 +4749,9 @@
         });
 
         function onScroll() {
-            if (window.pageYOffset > 250) {
+            var gsTop = document.querySelector('.gs-top');
+            var gsTopPast = !gsTop || gsTop.getBoundingClientRect().bottom < window.innerHeight * 0.25;
+            if (window.pageYOffset > 250 && gsTopPast) {
                 nav.classList.add('show-nav');
             } else {
                 nav.classList.remove('show-nav');
