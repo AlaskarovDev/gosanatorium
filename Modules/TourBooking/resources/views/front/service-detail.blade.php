@@ -3502,6 +3502,12 @@
         @endif
     </nav>
 
+    @php
+        // Payment currencies depend on the sanatorium's country: Georgia — GEL/USD/card, Azerbaijan — AZN/USD/card (used further down the page).
+        $gsPayDest = $service->destination;
+        $gsPayCountry = preg_match('/georgia|грузи|gürcüstan|borjomi|боржоми/iu', trim(($gsPayDest->country ?? '') . ' ' . ($gsPayDest->name ?? '') . ' ' . $service->title)) ? 'GE' : 'AZ';
+    @endphp
+
     {{-- MAIN CONTENT --}}
     <section class="main-section">
         <div class="container">
