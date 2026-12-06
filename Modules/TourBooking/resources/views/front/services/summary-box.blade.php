@@ -1,61 +1,15 @@
-{{-- Task 30: «Коротко» box under the gallery + mobile sticky booking bar. --}}
+{{-- Task 30: mobile sticky booking bar (the «Коротко» box itself was removed). --}}
 @php
     $gsSumPrice = \Modules\TourBooking\App\Services\FromPrice::for($service);
-    $gsSumBasis = \Modules\TourBooking\App\Services\FromPrice::label($service);
     $gsSumShort = \Modules\TourBooking\App\Services\FromPrice::shortLabel($service);
     $gsSumRoomsUrl = $hasRooms
         ? route('front.tourbooking.rooms.selection', $service->slug)
         : route('front.tourbooking.guest-booking-form', $service->slug);
     $gsSumName = (string) ($service->translation->title ?? $service->title ?? '');
     $gsSumWa = company_fact('whatsapp_url') . '?text=' . rawurlencode('Здравствуйте! Интересует санаторий «' . $gsSumName . '». Подскажите, пожалуйста, цены и свободные даты.');
-    $gsSumMeal = trim((string) ($service->meal_plan ?? '')) ?: '3-разовое питание';
-    $gsSumMinStay = (int) ($service->min_stay_nights ?? 0);
-    $gsSumTransfer = trim((string) ($service->transfer_info ?? ''));
-    $gsSumCount = \Modules\TourBooking\App\Models\Review::where('service_id', $service->id)->where('status', true)->count();
-    $gsSumAvg = $gsSumCount > 0 ? number_format((float) \Modules\TourBooking\App\Models\Review::where('service_id', $service->id)->where('status', true)->avg('rating'), 1) : null;
 @endphp
-<div class="gs-summary-wrap">
-        <div class="gs-summary" id="section-summary">
-            <div class="gs-summary__head">
-                <h2 class="gs-summary__title">Коротко</h2>
-                @if ($gsSumAvg !== null)
-                    <a href="#section-reviews" class="gs-summary__rating">
-                        <span class="gs-summary__score">★ {{ $gsSumAvg }}</span>
-                        <span>{{ \Modules\TourBooking\App\Models\Review::countLabel($gsSumCount) }}</span>
-                    </a>
-                @endif
-            </div>
-            <div class="gs-summary__grid">
-                @if ($gsSumPrice !== null)
-                    <div class="gs-summary__price">
-                        <span class="gs-summary__from">от</span>
-                        <span class="gs-summary__amount">{!! currency_span($gsSumPrice) !!}</span>
-                        <span class="gs-summary__basis">{{ $gsSumBasis }}</span>
-                    </div>
-                @endif
-                <ul class="gs-summary__inc" aria-label="Что входит">
-                    <li><i class="fa-regular fa-bed" aria-hidden="true"></i>Проживание</li>
-                    <li><i class="fa-regular fa-utensils" aria-hidden="true"></i>{{ $gsSumMeal }}</li>
-                    <li><i class="fa-regular fa-spa" aria-hidden="true"></i>Лечение</li>
-                    <li><i class="fa-regular fa-user-doctor" aria-hidden="true"></i>Врач</li>
-                </ul>
-                <dl class="gs-summary__facts">
-                    @if ($gsSumMinStay > 0)
-                        <div><dt><i class="fa-regular fa-moon" aria-hidden="true"></i>Минимальный срок</dt><dd>от {{ $gsSumMinStay }} {{ trans_choice('ночи|ночей|ночей', $gsSumMinStay, [], 'ru') }}</dd></div>
-                    @endif
-                    @if ($gsSumTransfer !== '')
-                        <div><dt><i class="fa-regular fa-van-shuttle" aria-hidden="true"></i>Трансфер</dt><dd>{{ $gsSumTransfer }}</dd></div>
-                    @endif
-                    <div><dt><i class="fa-regular fa-wallet" aria-hidden="true"></i>Оплата</dt><dd>{{ company_fact('prepayment_policy') }}</dd></div>
-                </dl>
-                <div class="gs-summary__cta">
-                    <a href="{{ $gsSumRoomsUrl }}" class="gs-summary__btn gs-summary__btn--main">Выбрать номер</a>
-                    <a href="{{ $gsSumWa }}" class="gs-summary__btn gs-summary__btn--wa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
-                </div>
-                @include('referral._sanatorium_line')
-            </div>
-        </div>
-</div>
+{{-- «Коротко» box removed by request; this empty anchor keeps the «Цены» tab and the sticky menu trigger. --}}
+<div id="section-summary" class="gs-summary-anchor" aria-hidden="true"></div>
 
 {{-- Mobile sticky bottom bar (≤991px). Replaces the floating WhatsApp button on this page. --}}
 <div class="gs-stickybook" id="gsStickyBook" aria-label="Бронирование">

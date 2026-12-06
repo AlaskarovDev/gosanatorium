@@ -3461,6 +3461,7 @@
             <a href="tel:{{ company_fact('phone_main_tel') }}" class="gs-help__link"><span class="gs-help__ico gs-help__ico--call"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>Позвонить</a>
         </div>
         <a class="gs-help__faq" href="{{ localize_front_url('/faq') }}"><span class="gs-help__q">?</span>Частые вопросы<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <div class="gs-help__ref">@include('referral._sanatorium_line')</div>
     </aside>
     </div>
     </div>
@@ -3809,6 +3810,9 @@
                     @endif
 
 
+
+                    {{-- «Приведи друга»: below 1200px (the help card with the same link is desktop-only) --}}
+                    <div class="gs-ref-below">@include('referral._sanatorium_line')</div>
 
                     {{-- Reviews --}}
                     <div class="card" data-aos="fade-up" id="section-reviews" x-data="reviewForm()">
@@ -4671,6 +4675,10 @@
         }
         /* help card (sanatoriy.com style): only where there is room for it */
         .gs-help { display: none; }
+        .gs-summary-anchor { display: block; height: 0; scroll-margin-top: 140px; }
+        .gs-ref-below .gs-refline { margin: 0 0 20px; }
+        .gs-help__ref .gs-refline { margin-top: 12px; font-size: 13px; }
+        @media (min-width: 1200px) { .gs-ref-below { display: none; } }
         @media (min-width: 1200px) {
             .gs-top > .container.gs-top__wrap {
                 display: grid;
