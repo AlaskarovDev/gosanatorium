@@ -53,7 +53,14 @@
         .gs-room { grid-template-columns: 1fr; gap: 12px; }
         .gs-room__media { aspect-ratio: 16 / 9; }
     }
-    @media (prefers-reduced-motion: reduce) { .gs-room, .gs-room__btn { transition: none; } }
+    .gs-rooms__list:not(.is-open) .gs-room--extra { display: none; }
+    .gs-rooms__toggle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 16px;
+        padding: 10px 18px; border: 1px solid #cde9e3; border-radius: var(--radius-md); background: #e6f4f1; color: #0f5f54;
+        font-weight: 600; font-size: 15px; cursor: pointer; transition: background .2s ease; }
+    .gs-rooms__toggle:hover, .gs-rooms__toggle:focus-visible { background: #d4ede8; }
+    .gs-rooms__toggle i { transition: transform .2s ease; }
+    .gs-rooms__toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+    @media (prefers-reduced-motion: reduce) { .gs-room, .gs-room__btn, .gs-rooms__toggle, .gs-rooms__toggle i { transition: none; } }
 </style>
 @endonce
     <div class="card gs-rooms" data-aos="fade-up" id="section-rooms">
@@ -63,7 +70,7 @@
             <span class="gs-rooms__count">{{ $rpRooms->count() }} {{ $rpPlural($rpRooms->count(), 'категория', 'категории', 'категорий') }}</span>
         </div>
         <p class="gs-rooms__note">Цена зависит от дат и числа гостей: выберите номер, укажите даты, и мы сразу покажем стоимость.</p>
-        <div class="gs-rooms__list">
+        <div class="gs-rooms__list" id="gs-rooms-list">
             @foreach($rpRooms as $rpRoom)
                 @php
                     $rpImgs = $rpRoom->media->where('media_type', 'image');
@@ -78,7 +85,7 @@
                     $rpGuests = (int) ($rpRoom->max_guests ?: 0);
                     $rpBed = $rpRoom->bed_type ? \Modules\TourBooking\App\Models\Room::bedTypeLabel($rpRoom->bed_type) : '';
                 @endphp
-                <article class="gs-room">
+                <article class="gs-room{{ $loop->index >= 2 ? ' gs-room--extra' : '' }}">
                     <a href="{{ $rpUrl }}" class="gs-room__media" tabindex="-1" aria-hidden="true">
                         @if($rpPath)
                             <img {!! img_attrs($rpPath, $rpRoom->name, ['sizes' => '(max-width: 767px) 100vw, 240px']) !!}>
@@ -119,5 +126,12 @@
                 </article>
             @endforeach
         </div>
+        @if($rpRooms->count() > 2)
+            <button type="button" class="gs-rooms__toggle" aria-controls="gs-rooms-list" aria-expanded="false"
+                    data-more="Показать все номера ({{ $rpRooms->count() }})" data-less="Свернуть"
+                    onclick="var l=document.getElementById('gs-rooms-list'),o=l.classList.toggle('is-open');this.setAttribute('aria-expanded',o);this.querySelector('span').textContent=o?this.dataset.less:this.dataset.more;if(!o)l.closest('.gs-rooms').scrollIntoView({block:'start'});">
+                <span>Показать все номера ({{ $rpRooms->count() }})</span> <i class="fa-solid fa-chevron-down"></i>
+            </button>
+        @endif
     </div>
 @endif
