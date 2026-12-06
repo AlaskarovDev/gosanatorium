@@ -2818,19 +2818,6 @@
         .sidebar-included__html ul li:empty { display: none !important; }
         .sidebar-included__html ul ul { margin: 0; padding: 0; }
 
-        /* «Что включено»: compact list, collapsed to ~8 rows with «Показать всё» */
-        .sidebar-included__list { gap: 2px; }
-        .sidebar-included__item { padding: 4px 0; }
-        .sidebar-included__grid.is-collapsible { position: relative; overflow: hidden; transition: max-height .35s ease; }
-        .sidebar-included__grid.is-collapsed { max-height: 340px; }
-        .sidebar-included__grid.is-collapsed::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: linear-gradient(to bottom, rgba(255,255,255,0), var(--bg-primary, #fff)); pointer-events: none; }
-        .sidebar-included__toggle { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 14px; border: 1px solid #a7f3d0; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s ease; }
-        .sidebar-included__toggle:hover { background: #d1fae5; }
-        .sidebar-included__toggle i { font-size: 12px; transition: transform .25s ease; }
-        .sidebar-included__toggle[aria-expanded="true"] i { transform: rotate(180deg); }
-        @media (max-width: 991px) { .sidebar-included__grid.is-collapsed { max-height: 280px; } }
-        @media (prefers-reduced-motion: reduce) { .sidebar-included__grid.is-collapsible, .sidebar-included__toggle i { transition: none; } }
-
         .sidebar-included__check--yes { background: #dcfce7; color: #16a34a; }
         .sidebar-included__check--no { background: #fef2f2; color: #dc2626; }
 
@@ -4859,37 +4846,6 @@
 @endsection
 
 @push('js_section')
-    <script>
-    (function () {
-        function initIncludedCollapse() {
-            document.querySelectorAll('.sidebar-included__grid').forEach(function (grid) {
-                if (grid.dataset.collapseInit) return;
-                grid.dataset.collapseInit = '1';
-                var limit = window.matchMedia('(max-width: 991px)').matches ? 280 : 340;
-                if (grid.scrollHeight <= limit + 120) return;
-                var total = grid.querySelectorAll('li').length;
-                grid.classList.add('is-collapsible', 'is-collapsed');
-                if (!grid.id) grid.id = 'sidebar-included-grid';
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'sidebar-included__toggle';
-                btn.setAttribute('aria-controls', grid.id);
-                btn.setAttribute('aria-expanded', 'false');
-                var more = 'Показать всё' + (total ? ' (' + total + ')' : '');
-                btn.innerHTML = '<span>' + more + '</span><i class="fa-solid fa-chevron-down"></i>';
-                btn.addEventListener('click', function () {
-                    var open = grid.classList.toggle('is-collapsed') === false;
-                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                    btn.querySelector('span').textContent = open ? 'Свернуть' : more;
-                    if (!open) grid.closest('.sidebar-included').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                });
-                grid.parentNode.insertBefore(btn, grid.nextSibling);
-            });
-        }
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initIncludedCollapse);
-        else initIncludedCollapse();
-    })();
-    </script>
     <script src="{{ asset('global/vendor/aos/aos.js') }}"></script>
     <script src="{{ asset('global/vendor/glightbox/glightbox.min.js') }}"></script>
     <script src="{{ asset('global/vendor/flatpickr/flatpickr.min.js') }}"></script>
