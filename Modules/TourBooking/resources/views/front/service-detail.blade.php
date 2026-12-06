@@ -3291,7 +3291,22 @@
         </div>
     </div>
 
-    {{-- HERO --}}
+    {{-- TOP: desktop — gallery left, name / price / buttons right (side by side); mobile — photo hero + gallery strip as before --}}
+    @php
+        $gsTopPrice = \Modules\TourBooking\App\Services\FromPrice::for($service);
+        $gsTopBasis = \Modules\TourBooking\App\Services\FromPrice::label($service);
+        $gsTopRoomsUrl = $hasRooms
+            ? route('front.tourbooking.rooms.selection', $service->slug)
+            : route('front.tourbooking.guest-booking-form', $service->slug);
+        $gsTopName = (string) ($service->translation->title ?? $service->title ?? '');
+        $gsTopWa = company_fact('whatsapp_url') . '?text=' . rawurlencode('Здравствуйте! Интересует санаторий «' . $gsTopName . '». Подскажите, пожалуйста, цены и свободные даты.');
+        $gsTopText = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) \Modules\TourBooking\App\Services\FromPrice::fill($service?->translation?->short_description, $service)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $gsTopText = \Illuminate\Support\Str::limit($gsTopText, 260);
+        $gsTopTreat = isset($service->treatmentItems) && $service->treatmentItems->where('status', true)->count() > 0;
+        $gsTopMore = max(0, $allMedia->count() - 5);
+    @endphp
+    <div class="gs-top">
+    <div class="container gs-top__wrap">
     <section class="hero" id="section-hero">
         <div class="hero__media">
             @if(isset($thumbnails[0]))
@@ -3346,6 +3361,27 @@
                     @endif
                 </div>
 
+                {{-- desktop only: short text, price and main buttons next to the gallery --}}
+                <div class="hero__desk">
+                    @if($gsTopText !== '')
+                        <p class="hero__desk-text">{{ $gsTopText }} <a href="#section-about">Подробнее</a></p>
+                    @endif
+                    @if($gsTopPrice !== null)
+                        <div class="hero__desk-price">
+                            <span class="hero__desk-from">от</span>
+                            <span class="hero__desk-amount">{!! currency_span($gsTopPrice) !!}</span>
+                            <span class="hero__desk-basis">{{ $gsTopBasis }}</span>
+                        </div>
+                    @endif
+                    <div class="hero__desk-btns">
+                        <a href="{{ $gsTopRoomsUrl }}" class="hero__desk-btn hero__desk-btn--main"><i class="fa-regular fa-bed" aria-hidden="true"></i>Цены и номера</a>
+                        <a href="{{ $gsTopWa }}" class="hero__desk-btn hero__desk-btn--wa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+                        @if($gsTopTreat)
+                            <a href="#section-treatment" class="hero__desk-btn hero__desk-btn--ghost"><i class="fa-regular fa-heart-pulse" aria-hidden="true"></i>Лечение</a>
+                        @endif
+                    </div>
+                </div>
+
                 <div class="hero__actions" data-aos="fade-up" data-aos-delay="400">
                     <button type="button" class="btn-glass gs-fav-btn" aria-pressed="false"
                         data-slug="{{ $service->slug }}" data-title="{{ gs_display_title($service?->translation?->title) }}">
@@ -3389,6 +3425,9 @@
                 @for($i = 1; $i <= 3; $i++)
                     @if(isset($nonThumbnails[$i]))
                         <a href="{{ asset($nonThumbnails[$i]->file_path) }}" class="gallery__item js-gallery-open" data-gallery-open>
+                            @if($i === 3 && $gsTopMore > 0)
+                                <span class="gallery__more">+{{ $gsTopMore }} фото</span>
+                            @endif
                             <img {!! img_attrs($nonThumbnails[$i]->file_path, \App\Helpers\ResponsiveImage::serviceAlt($service, $nonThumbnails[$i]->caption), ['sizes' => '(max-width: 767px) 50vw, 25vw']) !!}>
                             <div class="gallery__overlay">
                                 <div class="gallery__icon"><i class="fa-solid fa-expand"></i></div>
@@ -3405,6 +3444,8 @@
             @endfor
         </div>
     </section>
+    </div>
+    </div>
 
 
     {{-- GALLERY MODAL (categorized) --}}
@@ -4487,10 +4528,124 @@
             font-size: 13px !important;
             letter-spacing: 0.01em !important;
         }
+        /* ── TOP BLOCK: desktop = gallery left, info card right (like a catalogue card) ── */
+        .hero__desk { display: none; }
+        .gallery__more {
+            position: absolute; right: 10px; bottom: 10px; z-index: 3;
+            padding: 5px 10px; border-radius: 100px;
+            background: rgba(15, 23, 42, .72); color: #fff;
+            font-size: 12px; font-weight: 600; pointer-events: none;
+        }
+        @media (max-width: 991px) {
+            .gs-top > .container.gs-top__wrap { padding: 0; max-width: none; margin: 0; }
+        }
+        @media (min-width: 992px) {
+            /* the site header is transparent with white links at the top of the page: give it a dark band */
+            .gs-top {
+                padding: 92px 0 8px;
+                background: linear-gradient(to bottom, #0b3b36 0, #0b3b36 64px, var(--bg-primary) 64px);
+            }
+            .gs-top > .container.gs-top__wrap {
+                display: grid;
+                grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+                gap: 28px;
+                align-items: stretch;
+            }
+            .gs-top .gallery { order: 1; padding: 0; background: none; display: flex; flex-direction: column; }
+            .gs-top .gallery > .container {
+                margin: 0 !important; max-width: none !important; padding: 0 !important;
+                flex: 1; display: flex;
+            }
+            .gs-top .gallery__grid {
+                flex: 1;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-rows: minmax(360px, 1fr) 104px;
+                gap: 10px;
+            }
+            .gs-top .gallery__item:first-child { grid-column: span 4; grid-row: span 1; }
+            .gs-top .gallery__item { border-radius: var(--radius-md); }
+
+            .gs-top .hero {
+                order: 2;
+                height: auto; min-height: 0; max-height: none;
+                display: block; overflow: visible;
+                background: #fff;
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                padding: 24px 28px;
+            }
+            .gs-top .hero__media, .gs-top .hero__overlay { display: none; }
+            .gs-top .hero__content { padding: 0; }
+            .gs-top .hero__content > .container { padding: 0; max-width: none; margin: 0; }
+            .gs-top .hero__breadcrumb { flex-wrap: wrap; gap: 6px 10px; margin-bottom: 14px; font-size: 13px; }
+            .gs-top .hero__breadcrumb a { color: var(--text-secondary); }
+            .gs-top .hero__breadcrumb a:hover { color: #0d9488; }
+            .gs-top .hero__breadcrumb span { color: var(--text-muted); }
+            /* current page = the H1 right below, don't repeat it */
+            .gs-top .hero__breadcrumb span[aria-current],
+            .gs-top .hero__breadcrumb i:has(+ span[aria-current]) { display: none; }
+            .gs-top .hero__title {
+                color: var(--text-primary);
+                font-size: clamp(1.6rem, 2.1vw, 2.2rem);
+                line-height: 1.2;
+                margin-bottom: 14px;
+            }
+            .gs-top .gs-sbadges { margin-bottom: 14px; }
+            .gs-top .hero__meta { gap: 10px 20px; }
+            .gs-top .hero__location { color: var(--text-secondary); font-size: 14px; }
+            .gs-top .hero__stars i { color: #cbd5e1; }
+            .gs-top .hero__stars i.active { color: var(--gold); }
+            .gs-top .hero__reviews { color: var(--text-secondary); }
+
+            .gs-top .hero__desk { display: block; margin-top: 16px; }
+            .hero__desk-text {
+                margin: 0 0 16px; color: var(--text-secondary);
+                font-size: 14.5px; line-height: 1.6;
+            }
+            .hero__desk-text a { color: #0d9488; font-weight: 600; white-space: nowrap; }
+            .hero__desk-price {
+                display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
+                padding: 12px 16px; margin-bottom: 14px;
+                border-radius: var(--radius-md); background: #f0fdfa;
+            }
+            .hero__desk-from { color: var(--text-secondary); font-size: 14px; }
+            .hero__desk-amount { color: #0f766e; font-size: 26px; font-weight: 700; line-height: 1.1; }
+            .hero__desk-basis { color: var(--text-secondary); font-size: 13px; }
+            .hero__desk-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+            .hero__desk-btns > * { flex: 1 1 auto; white-space: nowrap; }
+            .hero__desk-btn--main { flex-grow: 1.4; }
+            .hero__desk-btn {
+                display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+                min-height: 46px; padding: 0 14px; border-radius: var(--radius-md);
+                font-size: 14px; font-weight: 600; text-decoration: none;
+                border: 1px solid transparent; transition: background .2s, color .2s, border-color .2s;
+            }
+            .hero__desk-btn--main { background: #0f766e; color: #fff; }
+            .hero__desk-btn--main:hover { background: #115e59; color: #fff; }
+            .hero__desk-btn--wa { border-color: #25d366; color: #128c4a; background: #fff; }
+            .hero__desk-btn--wa:hover { background: #f0fdf4; color: #128c4a; }
+            .hero__desk-btn--ghost { border-color: var(--border); color: var(--text-primary); background: #fff; }
+            .hero__desk-btn--ghost:hover { border-color: #0d9488; color: #0d9488; }
+
+            .gs-top .hero__actions { margin-top: 14px; }
+            .gs-top .btn-glass {
+                padding: 8px 16px; font-size: 13px;
+                background: #fff; color: var(--text-primary);
+                border-color: var(--border); backdrop-filter: none;
+            }
+            .gs-top .btn-glass:hover { background: #f8fafc; color: var(--text-primary); transform: none; }
+        }
+        @media (min-width: 992px) and (max-width: 1199px) {
+            .gs-top > .container.gs-top__wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+            .gs-top .gallery > .container { display: block; }
+            .gs-top .gallery__grid { grid-template-rows: 300px 84px; }
+        }
+
         /* Push main content to the right so sidebar doesn't overlap */
         @media (min-width: 992px) {
             .main-section > .container,
             .features-strip > .container,
+            .gs-top > .container,
             .gallery > .container,
             .popular-section > .container {
                 /* 1401–1720px: 180 + 1340 was wider than the screen and the right column was cut off */
@@ -4502,6 +4657,7 @@
         @media (min-width: 992px) and (max-width: 1400px) {
             .main-section > .container,
             .features-strip > .container,
+            .gs-top > .container,
             .gallery > .container,
             .popular-section > .container {
                 margin-left: 180px !important;
