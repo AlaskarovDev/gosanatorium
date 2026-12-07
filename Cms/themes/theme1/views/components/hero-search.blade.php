@@ -19,6 +19,15 @@
 
         @php $hero_ru = app()->getLocale() === 'ru'; @endphp
         <div class="hero-headline hero-text-block p-relative z-index-1">
+            {{-- Rəqib nümunəsi (07.12.2026): bron addımları başlığın üstündə, oxunaqlı --}}
+            <ol class="hero-steps" aria-label="{{ $hero_ru ? 'Этапы бронирования' : 'Booking steps' }}">
+                @foreach (($hero_ru ? ['Поиск', 'Выбор санатория', 'Выбор номера', 'Бронирование'] : ['Search', 'Choose a sanatorium', 'Choose a room', 'Booking']) as $stepLabel)
+                    <li class="hero-steps__item{{ $loop->first ? ' is-active' : '' }}"@if ($loop->first) aria-current="step"@endif>
+                        <span class="hero-steps__num">{{ $loop->iteration }}</span>
+                        <span class="hero-steps__label">{{ $stepLabel }}</span>
+                    </li>
+                @endforeach
+            </ol>
             <h1 class="hero-title">{{ $hero_ru ? 'Забронируйте санаторий — оплата при заселении' : 'Book a sanatorium — pay at check-in' }}</h1>
             <p class="hero-subtitle">{{ $hero_ru ? 'Нафталан · Боржоми · Цхалтубо · Саирме' : 'Naftalan · Borjomi · Tskaltubo · Sairme' }}<span class="hero-subtitle__more"> — {{ $hero_ru ? 'бронирование и подбор санатория бесплатно' : 'free booking and free help choosing a sanatorium' }}</span></p>
             {{-- Mobil (≤767px): şərtlər qısa çiplər kimi başlığın altında, ilk ekranda görünsün;
@@ -74,7 +83,7 @@
         overflow: visible;
     }
     .tg-hero-static-form { width: 100%; }
-    .tg-hero-static .hero-headline { text-align: center; color: #fff; margin: 0 auto; max-width: 720px; padding: 48px 16px 28px 16px; }
+    .tg-hero-static .hero-headline { text-align: center; color: #fff; margin: 0 auto; max-width: 1140px; width: 100%; padding: 48px 16px 28px 16px; }
     .hero-badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #fff; font-size: 13px; padding: 6px 16px; border-radius: 20px; margin-bottom: 16px; letter-spacing: 0.5px; }
     .tg-hero-static .hero-title { display: block; font-size: 36px !important; font-weight: 800; line-height: 1.25; margin-bottom: 14px; color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.18); }
     .tg-hero-static .hero-subtitle { display: block; font-size: 17px; font-weight: 700; line-height: 1.6; color: #ffffff; margin-bottom: 0; text-shadow: 0 1px 6px rgba(0,0,0,0.15); }
@@ -295,6 +304,25 @@
         .tg-hero-static .hero-trust--mobile { display: flex; gap: 4px 14px; margin: 10px auto 0; padding: 0; max-width: 360px; }
         .tg-hero-static .hero-trust--mobile li { font-size: 13px; line-height: 1.35; }
         .tg-hero-static .hero-headline { padding-top: 20px; padding-bottom: 16px; }
+    }
+    /* Bron addımları (başlığın üstündə) */
+    .tg-hero-static .hero-steps { list-style: none; display: flex; align-items: center; justify-content: center; gap: 0; margin: 0 auto 26px; padding: 0; max-width: 980px; }
+    .tg-hero-static .hero-steps__item { display: flex; align-items: center; gap: 10px; flex: 1 1 0; min-width: 0; color: rgba(255,255,255,.82); font-size: 16px; font-weight: 600; line-height: 1.2; text-shadow: 0 1px 4px rgba(0,0,0,.3); white-space: nowrap; }
+    .tg-hero-static .hero-steps__item:last-child { flex: 0 0 auto; }
+    .tg-hero-static .hero-steps__item:not(:last-child)::after { content: ""; flex: 1 1 auto; min-width: 24px; height: 2px; margin: 0 14px 0 4px; background: rgba(255,255,255,.45); border-radius: 2px; }
+    .tg-hero-static .hero-steps__num { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.7); color: #fff; font-size: 15px; font-weight: 700; text-shadow: none; }
+    .tg-hero-static .hero-steps__item.is-active { color: #fff; }
+    .tg-hero-static .hero-steps__item.is-active .hero-steps__num { background: #fff; border-color: #fff; color: #11806e; }
+    @media (max-width: 991px) {
+        .tg-hero-static .hero-steps__item { font-size: 14px; gap: 8px; }
+        .tg-hero-static .hero-steps__item:not(:last-child)::after { margin: 0 10px 0 2px; min-width: 14px; }
+    }
+    @media (max-width: 767px) {
+        .tg-hero-static .hero-steps { margin-bottom: 14px; align-items: flex-start; }
+        .tg-hero-static .hero-steps__item { flex-direction: column; gap: 5px; font-size: 11.5px; white-space: normal; text-align: center; position: relative; flex: 1 1 0; }
+        .tg-hero-static .hero-steps__item:last-child { flex: 1 1 0; }
+        .tg-hero-static .hero-steps__item:not(:last-child)::after { position: absolute; top: 13px; left: calc(50% + 18px); right: calc(-50% + 18px); min-width: 0; margin: 0; height: 1.5px; }
+        .tg-hero-static .hero-steps__num { width: 28px; height: 28px; font-size: 13px; }
     }
     /* Dar ekranda tab-lar bir sırada qalsın (2 sıra forma ilə şərtləri aşağı itələyirdi) */
     @media (max-width: 400px) {
