@@ -122,14 +122,6 @@
     <span class="gssticky-label">Направления</span>
   </a>
 
-  <a href="#section-howtobook" class="gssticky-item" onclick="gsScrollTo('section-howtobook');return false;">
-    <div class="gssticky-icon">
-      <svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
-    </div>
-    <span class="gssticky-label">Как забронировать</span>
-  </a>
-
-
   <a href="#section-map" class="gssticky-item" onclick="gsScrollTo('section-map');return false;">
     <div class="gssticky-icon">
       <svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
@@ -160,7 +152,7 @@ function gsScrollTo(id){
 }
 (function(){
   var items=document.querySelectorAll('.gssticky-item');
-  var sections=['section-consultant', 'section-diseases', 'section-doctor', 'section-directions', 'section-howtobook', 'section-faq', 'section-akcii'];
+  var sections=['section-consultant', 'section-diseases', 'section-doctor', 'section-directions', 'section-faq', 'section-akcii'];
   var nav=document.getElementById('gssticky-nav'),hero=document.querySelector('.tg-hero-static');
   function shown(){var lim=hero?hero.getBoundingClientRect().bottom:400;nav&&nav.classList.toggle('is-shown',lim<80);}
   shown();
