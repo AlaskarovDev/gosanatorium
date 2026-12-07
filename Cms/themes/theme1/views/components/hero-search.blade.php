@@ -78,12 +78,12 @@
         background-position: center;
         background-repeat: no-repeat;
         background: linear-gradient(135deg, #1a9e87 0%, #2ec4a9 50%, #17b09a 100%) !important;
-        padding-top: 165px;    /* header + formanı bir az aşağı sal */
-        padding-bottom: 60px;
+        padding-top: 120px;    /* mətnlər yuxarı (header-ə yaxın) */
+        padding-bottom: 137px;  /* hero hündürlüyü əvvəlki kimi qalsın */
         overflow: visible;
     }
     .tg-hero-static-form { width: 100%; }
-    .tg-hero-static .hero-headline { text-align: center; color: #fff; margin: 0 auto; max-width: 1140px; width: 100%; padding: 48px 16px 28px 16px; }
+    .tg-hero-static .hero-headline { text-align: center; color: #fff; margin: 0 auto; max-width: 1140px; width: 100%; padding: 16px 16px 28px 16px; }
     .hero-badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #fff; font-size: 13px; padding: 6px 16px; border-radius: 20px; margin-bottom: 16px; letter-spacing: 0.5px; }
     .tg-hero-static .hero-title { display: block; font-size: 36px !important; font-weight: 800; line-height: 1.25; margin-bottom: 14px; color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.18); }
     .tg-hero-static .hero-subtitle { display: block; font-size: 17px; font-weight: 700; line-height: 1.6; color: #ffffff; margin-bottom: 0; text-shadow: 0 1px 6px rgba(0,0,0,0.15); }
