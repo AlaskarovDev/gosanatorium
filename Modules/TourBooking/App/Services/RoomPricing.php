@@ -541,7 +541,8 @@ final class RoomPricing
 
     /**
      * Stay with a «ночи в подарок» offer: every night at the offer's price season (own season when none),
-     * then free_nights of them are free. Not combined with date or stay discounts. Null when a price is missing.
+     * then free_nights of them are free. Not combined with stay discounts; date discounts only when the offer
+     * has with_date_discount (e.g. Naftalan Central: 6+1 plus 5% in December). Null when a price is missing.
      */
     private function offerQuote(ServiceRoom $room, CarbonInterface $checkIn, int $nights, int $adults, int $children, ServiceFreeNightOffer $offer, array $ages = []): ?array
     {
@@ -552,6 +553,8 @@ final class RoomPricing
         $children = max(0, $children);
         $childPriced = $children > 0;
         $subtotal = 0.0;
+        $listTotal = 0.0;
+        $hasDateDiscount = false;
         $detail = [];
         for ($i = 0; $i < $nights; $i++) {
             $night = $checkIn->copy()->addDays($i);
@@ -576,18 +579,24 @@ final class RoomPricing
                     $childList = $one * $children;
                 }
             }
-            $pay = round(($list + $childList) * $ratio, 2);
+            $datePct = $offer->with_date_discount ? $this->dateDiscountFor((int) $room->service_id, $night) : 0.0;
+            if ($datePct > 0) {
+                $hasDateDiscount = true;
+            }
+            $pay = round(($list + $childList) * $ratio * (1 - $datePct / 100), 2);
             $subtotal += $pay;
+            $listTotal += $list + $childList;
             $detail[] = [
                 'date'   => $night->toDateString(),
                 'season' => $season?->name,
                 'list'   => $list + $childList,
                 'children_list' => $childList,
-                'date_discount' => 0.0,
+                'date_discount' => $datePct,
                 'price'  => $pay,
             ];
         }
         $subtotal = round($subtotal, 2);
+        $listTotal = $hasDateDiscount ? round($listTotal, 2) : $subtotal;
 
         $lines = [];
         foreach ($detail as $d) {
@@ -619,11 +628,11 @@ final class RoomPricing
             'children'         => $children,
             'child_priced'     => $childPriced,
             'total'            => $total,
-            'list_total'       => $subtotal,
+            'list_total'       => $listTotal,
             'per_night'        => round($total / $nights, 2),
             'has_discount'     => $free > 0,
-            'discount_percent' => (int) round($percent),
-            'date_discount'    => false,
+            'discount_percent' => $hasDateDiscount && $listTotal > 0 ? (int) round((1 - $total / $listTotal) * 100) : (int) round($percent),
+            'date_discount'    => $hasDateDiscount,
             'stay_discount'    => $free > 0,
             'nights_detail'    => $detail,
         ];
