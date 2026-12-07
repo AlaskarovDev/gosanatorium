@@ -25,7 +25,7 @@ final class ServiceFreeNightOffer extends Model
 {
     protected $table = 'service_free_night_offers';
 
-    protected $fillable = ['service_id', 'start_date', 'end_date', 'pay_nights', 'free_nights', 'price_season_id', 'note', 'status'];
+    protected $fillable = ['service_id', 'start_date', 'end_date', 'pay_nights', 'free_nights', 'price_season_id', 'with_date_discount', 'note', 'status'];
 
     protected $casts = [
         'service_id'      => 'integer',
@@ -35,6 +35,7 @@ final class ServiceFreeNightOffer extends Model
         'free_nights'     => 'integer',
         'price_season_id' => 'integer',
         'status'          => 'boolean',
+        'with_date_discount' => 'boolean',
     ];
 
     public function service(): BelongsTo

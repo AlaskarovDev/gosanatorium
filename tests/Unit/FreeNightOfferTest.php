@@ -92,4 +92,30 @@ class FreeNightOfferTest extends TestCase
         $this->assertSame(1484.0, $q['total']);
         $this->assertArrayNotHasKey('free_nights_offer', $q);
     }
+
+    /** Naftalan Central: 6+1 with with_date_discount also gets the 5% date discount; without the flag it does not. */
+    public function test_offer_with_date_discount_combines_both(): void
+    {
+        RoomPricing::setReady(true, true, true);
+        $prop = new \ReflectionProperty(RoomPricing::class, 'dateDiscounts');
+        $prop->setValue($this->pricing, [9 => collect([new \Modules\TourBooking\App\Models\ServiceDateDiscount([
+            'service_id' => 9, 'start_date' => '2027-01-01', 'end_date' => '2027-01-31', 'percentage' => 5, 'status' => true,
+        ])])]);
+        $offer = fn (bool $with) => collect([new ServiceFreeNightOffer([
+            'service_id' => 9, 'start_date' => '2027-01-05', 'end_date' => '2027-02-28', 'pay_nights' => 6, 'free_nights' => 1,
+            'price_season_id' => 32, 'with_date_discount' => $with, 'status' => true,
+        ])]);
+
+        $this->pricing->setFreeNightOffers(9, $offer(true));
+        $q = $this->total('2027-01-10', 7);
+        $this->assertSame(1430.7, $q['total']);        // 6 paid nights × 251 × 0.95
+        $this->assertSame(1757.0, $q['list_total']);
+        $this->assertTrue($q['date_discount']);
+        $this->assertSame('Акция 6+1: 1 ночь в подарок', $q['free_nights_offer']['label']);
+
+        $this->pricing->setFreeNightOffers(9, $offer(false));
+        $q = $this->total('2027-01-10', 7);              // offer 1506 without the 5% is dearer than the
+        $this->assertSame(1463.0, $q['total']);          // normal stay 7 × 220 × 0.95, so the normal price wins
+        $this->assertArrayNotHasKey('free_nights_offer', $q);
+    }
 }
