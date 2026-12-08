@@ -7,7 +7,9 @@ namespace Modules\TourBooking\App\Services;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Collection;
 use Modules\TourBooking\App\Models\Service;
+use Modules\TourBooking\App\Models\ServiceDateDiscount;
 use Modules\TourBooking\App\Models\ServiceRoom;
 
 /**
@@ -15,8 +17,11 @@ use Modules\TourBooking\App\Models\ServiceRoom;
  *
  * From price = the price typed in admin «Pricing Details» (price per person, or discount / full price),
  * shown exactly as typed. Only when Pricing Details is empty: the cheapest active room price of the
- * current or an upcoming season, after the room discount. Date discounts («Скидки по датам») are not counted: they are temporary
- * and the room search shows them.
+ * current or an upcoming season, after the room discount.
+ *
+ * Promotions (08.12.2026, site owner): active and upcoming date discounts («Скидки по датам» — the promotions
+ * applied to room prices) are counted, so «от» is the cheapest price with the promotion: room prices of the
+ * promotion dates minus its percent; the admin price minus the biggest percent still to come.
  *
  * Price basis (admin, per sanatorium, services.price_basis):
  *  - person: «за ночь с человека» (room fallback: 1-adult price, never divided);
@@ -139,7 +144,7 @@ final class FromPrice
 
         $compute = fn () => self::compute(Service::query()->where('status', true)->pluck('id')->all());
         try {
-            $key = 'gs_from_price:v4:' . (int) Cache::get(self::VERSION_KEY, 0) . ':' . self::today()->toDateString();
+            $key = 'gs_from_price:v5:' . (int) Cache::get(self::VERSION_KEY, 0) . ':' . self::today()->toDateString();
 
             return self::$map = Cache::remember($key, now()->addHours(6), $compute);
         } catch (\Throwable) {
@@ -167,6 +172,8 @@ final class FromPrice
 
         $pricing = new RoomPricing();
         $keysFor = [];
+        $discounts = self::upcomingDiscounts($serviceIds);
+        [$today, $horizon] = [self::today(), self::today()->addYear()];
 
         $out = [];
         foreach ($serviceIds as $id) {
@@ -185,13 +192,14 @@ final class FromPrice
                         $min = $price;
                     }
                 }
-                $min ??= self::adminPrice($service);
+                $min = self::minOf($min, self::promoMin($pricing, $rooms->get($id, collect()), (int) $id, $today, $horizon, self::BASIS_PERSON, $discounts->get($id, collect())));
+                $min ??= self::promoAdminPrice($service, $discounts->get($id, collect()));
                 $out[$id] = $min !== null ? round($min, 2) : null;
 
                 continue;
             }
             // The price typed in admin «Pricing Details» is shown as is (no division, no recalculation).
-            $min = self::adminPrice($service);
+            $min = self::promoAdminPrice($service, $discounts->get($id, collect()));
             if ($min === null) {
                 // Pricing Details empty: cheapest room price as typed (1 adult, or 2 adults for «за номер»).
                 $basis = self::basis($service);
@@ -202,6 +210,7 @@ final class FromPrice
                         $min = $price;
                     }
                 }
+                $min = self::minOf($min, self::promoMin($pricing, $rooms->get($id, collect()), (int) $id, $today, $horizon, $basis, $discounts->get($id, collect())));
             }
             $out[$id] = $min !== null ? round($min, 2) : null;
         }
@@ -230,8 +239,91 @@ final class FromPrice
                 $min = $price;
             }
         }
+        $min = self::minOf($min, self::promoMin($pricing, $rooms, (int) $service->id, self::today(), self::today()->addYear(), $basis,
+            self::upcomingDiscounts([(int) $service->id])->get((int) $service->id, collect())));
 
         return $min !== null ? round($min, 2) : null;
+    }
+
+    /**
+     * Active and upcoming date discounts (promotions) of the given sanatoriums, grouped by service id.
+     *
+     * @param  array<int, int>  $serviceIds
+     * @return Collection<int, Collection<int, ServiceDateDiscount>>
+     */
+    public static function upcomingDiscounts(array $serviceIds): Collection
+    {
+        if ($serviceIds === [] || ! RoomPricing::discountsReady()) {
+            return collect();
+        }
+        try {
+            return ServiceDateDiscount::query()
+                ->whereIn('service_id', $serviceIds)
+                ->where('status', true)
+                ->where('percentage', '>', 0)
+                ->whereDate('end_date', '>=', self::today()->toDateString())
+                ->orderBy('start_date')
+                ->get()
+                ->groupBy('service_id');
+        } catch (\Throwable) {
+            return collect();
+        }
+    }
+
+    /** Admin «Pricing Details» price minus the biggest active or upcoming promotion percent. */
+    public static function promoAdminPrice(Service $service, Collection $discounts): ?float
+    {
+        $price = self::adminPrice($service);
+        if ($price === null) {
+            return null;
+        }
+        $pct = (float) $discounts->max(fn ($d) => (float) $d->percentage);
+        $pct = max(0.0, min(100.0, $pct));
+
+        return $pct > 0 ? $price * (1 - $pct / 100) : $price;
+    }
+
+    /**
+     * Cheapest room price during the promotions (date discounts) that overlap [$from, $to]:
+     * room prices of the promotion nights minus the promotion percent. Null when there is none.
+     *
+     * @param  iterable<int, ServiceRoom>  $rooms
+     * @param  Collection<int, ServiceDateDiscount>  $discounts
+     */
+    private static function promoMin(RoomPricing $pricing, iterable $rooms, int $serviceId, Carbon $from, Carbon $to, string $basis, Collection $discounts): ?float
+    {
+        $min = null;
+        foreach ($discounts as $discount) {
+            $pct = max(0.0, min(100.0, (float) $discount->percentage));
+            if ($pct <= 0 || ! $discount->start_date || ! $discount->end_date) {
+                continue;
+            }
+            $start = Carbon::parse($discount->start_date->toDateString(), 'Asia/Baku')->startOfDay();
+            $end = Carbon::parse($discount->end_date->toDateString(), 'Asia/Baku')->startOfDay();
+            $start = $start->lt($from) ? $from->copy() : $start;
+            $end = $end->gt($to) ? $to->copy() : $end;
+            if ($start->gt($end)) {
+                continue;
+            }
+            $keys = self::periodKeys($pricing, $serviceId, $start, $end);
+            foreach ($rooms as $room) {
+                $price = self::roomFrom($pricing, $room, $keys, $basis);
+                if ($price !== null) {
+                    $min = self::minOf($min, $price * (1 - $pct / 100));
+                }
+            }
+        }
+
+        return $min;
+    }
+
+    private static function minOf(?float $a, ?float $b): ?float
+    {
+        if ($a === null) {
+            return $b;
+        }
+
+        return $b === null ? $a : min($a, $b);
     }
 
     /** Slug parts of the sanatoriums whose prices were loaded from the 2026–2027 price lists. */
@@ -373,6 +465,7 @@ final class FromPrice
             ->where('status', true)
             ->with(RoomPricing::eagerLoads())
             ->get();
+        $discounts = self::upcomingDiscounts($serviceIds);
         $min = null;
         foreach ($rooms as $room) {
             $sid = (int) $room->service_id;
@@ -381,6 +474,9 @@ final class FromPrice
             if ($price !== null && ($min === null || $price < $min)) {
                 $min = $price;
             }
+        }
+        foreach ($rooms->groupBy('service_id') as $sid => $group) {
+            $min = self::minOf($min, self::promoMin($pricing, $group, (int) $sid, $from, $to, self::BASIS_PERSON, $discounts->get($sid, collect())));
         }
 
         return $min !== null ? round($min, 2) : null;
@@ -420,7 +516,7 @@ final class FromPrice
         };
 
         try {
-            $key = 'gs_season_block:v3:' . md5($destinationSlugPrefix . json_encode($windows)) . ':'
+            $key = 'gs_season_block:v4:' . md5($destinationSlugPrefix . json_encode($windows)) . ':'
                 . (int) Cache::get(self::VERSION_KEY, 0) . ':' . self::today()->toDateString();
 
             return Cache::remember($key, now()->addHours(6), $compute);
@@ -447,6 +543,7 @@ final class FromPrice
                 ->with(RoomPricing::eagerLoads())
                 ->get()
                 ->groupBy('service_id');
+            $discounts = self::upcomingDiscounts($serviceIds);
             $list = [];
             $prices = [];
             for ($i = 0; $i < $months; $i++) {
@@ -463,6 +560,7 @@ final class FromPrice
                             $min = $p;
                         }
                     }
+                    $min = self::minOf($min, self::promoMin($pricing, $rooms->get($id, collect()), (int) $id, $from, $to, $basis, $discounts->get($id, collect())));
                     $prices[$id][$i] = $min !== null ? round($min, 2) : null;
                 }
             }
@@ -471,7 +569,7 @@ final class FromPrice
         };
 
         try {
-            $key = 'gs_monthly_mins:v2:' . md5(json_encode([$serviceIds, $months, $basis])) . ':'
+            $key = 'gs_monthly_mins:v3:' . md5(json_encode([$serviceIds, $months, $basis])) . ':'
                 . (int) Cache::get(self::VERSION_KEY, 0) . ':' . self::today()->toDateString();
 
             return Cache::remember($key, now()->addHours(6), $compute);
