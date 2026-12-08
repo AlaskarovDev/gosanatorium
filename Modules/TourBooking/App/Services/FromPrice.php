@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Collection;
 use Modules\TourBooking\App\Models\Service;
 use Modules\TourBooking\App\Models\ServiceDateDiscount;
+use Modules\TourBooking\App\Models\ServiceFreeNightOffer;
 use Modules\TourBooking\App\Models\ServiceRoom;
 
 /**
@@ -317,6 +318,64 @@ final class FromPrice
         return $min;
     }
 
+    /**
+     * Active «ночи в подарок» offers (6+1, 10+2 …) that have not ended yet, per sanatorium.
+     *
+     * @param  array<int, int>  $serviceIds
+     * @return Collection<int, Collection<int, ServiceFreeNightOffer>>
+     */
+    public static function upcomingOffers(array $serviceIds): Collection
+    {
+        if ($serviceIds === [] || ! RoomPricing::offersReady()) {
+            return collect();
+        }
+        try {
+            return ServiceFreeNightOffer::query()
+                ->whereIn('service_id', $serviceIds)
+                ->where('status', true)
+                ->where('free_nights', '>', 0)
+                ->whereDate('end_date', '>=', self::today()->toDateString())
+                ->get()
+                ->groupBy('service_id');
+        } catch (\Throwable) {
+            return collect();
+        }
+    }
+
+    /**
+     * Cheapest price per night of a $nights-night stay with a «ночи в подарок» offer, arriving between $from
+     * and $to: the real booking price (RoomPricing::quote(), free nights spread over the stay). Only offers that
+     * fit into $nights nights (7 nights: 6+1), the stay the month buttons open. Null when no offer applies.
+     *
+     * @param  iterable<int, ServiceRoom>  $rooms
+     * @param  Collection<int, ServiceFreeNightOffer>  $offers
+     */
+    private static function offerMin(RoomPricing $pricing, iterable $rooms, Carbon $from, Carbon $to, string $basis, int $nights, Collection $offers): ?float
+    {
+        $min = null;
+        foreach ($offers as $offer) {
+            if ($offer->pay_nights + $offer->free_nights > $nights || ! $offer->start_date || ! $offer->end_date) {
+                continue;
+            }
+            $in = Carbon::parse($offer->start_date->toDateString(), 'Asia/Baku')->startOfDay();
+            $in = $in->lt($from) ? $from->copy() : $in;
+            $out = $in->copy()->addDays($nights);
+            if ($in->gt($to) || $out->copy()->subDay()->toDateString() > $offer->end_date->toDateString()) {
+                continue;
+            }
+            foreach ($rooms as $room) {
+                $q = $basis === self::BASIS_ROOM
+                    ? ($pricing->quote($room, $in, $out, 2) ?? $pricing->quote($room, $in, $out, 1))
+                    : $pricing->quote($room, $in, $out, 1);
+                if ($q !== null && ! empty($q['free_nights_offer']) && $q['per_night'] > 0) {
+                    $min = self::minOf($min, (float) $q['per_night']);
+                }
+            }
+        }
+
+        return $min;
+    }
+
     private static function minOf(?float $a, ?float $b): ?float
     {
         if ($a === null) {
@@ -532,9 +591,9 @@ final class FromPrice
      * @param  array<int, int>  $serviceIds
      * @return array{months: array<int, array{y:int, m:int}>, prices: array<int, array<int, float|null>>}
      */
-    public static function monthlyMins(array $serviceIds, int $months = 12, string $basis = self::BASIS_PERSON): array
+    public static function monthlyMins(array $serviceIds, int $months = 12, string $basis = self::BASIS_PERSON, int $nights = 7): array
     {
-        $compute = function () use ($serviceIds, $months, $basis) {
+        $compute = function () use ($serviceIds, $months, $basis, $nights) {
             $today = self::today();
             $pricing = new RoomPricing();
             $rooms = $serviceIds === [] ? collect() : ServiceRoom::query()
@@ -544,6 +603,7 @@ final class FromPrice
                 ->get()
                 ->groupBy('service_id');
             $discounts = self::upcomingDiscounts($serviceIds);
+            $offers = self::upcomingOffers($serviceIds);
             $list = [];
             $prices = [];
             for ($i = 0; $i < $months; $i++) {
@@ -561,6 +621,7 @@ final class FromPrice
                         }
                     }
                     $min = self::minOf($min, self::promoMin($pricing, $rooms->get($id, collect()), (int) $id, $from, $to, $basis, $discounts->get($id, collect())));
+                    $min = self::minOf($min, self::offerMin($pricing, $rooms->get($id, collect()), $from, $to, $basis, $nights, $offers->get($id, collect())));
                     $prices[$id][$i] = $min !== null ? round($min, 2) : null;
                 }
             }
@@ -569,7 +630,7 @@ final class FromPrice
         };
 
         try {
-            $key = 'gs_monthly_mins:v3:' . md5(json_encode([$serviceIds, $months, $basis])) . ':'
+            $key = 'gs_monthly_mins:v4:' . md5(json_encode([$serviceIds, $months, $basis, $nights])) . ':'
                 . (int) Cache::get(self::VERSION_KEY, 0) . ':' . self::today()->toDateString();
 
             return Cache::remember($key, now()->addHours(6), $compute);

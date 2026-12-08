@@ -3516,18 +3516,19 @@
             @php
                 // same basis as the «от» price; when the rooms have no price for it, the other basis
                 $pcBasis = \Modules\TourBooking\App\Services\FromPrice::basis($service);
-                $pcData = \Modules\TourBooking\App\Services\FromPrice::monthlyMins([(int) $service->id], 12, $pcBasis);
+                $pcNights = max(7, (int) ($service->min_stay_nights ?? 0));
+                // «ночи в подарок» that fit into the $pcNights-night stay the months open are counted too
+                $pcData = \Modules\TourBooking\App\Services\FromPrice::monthlyMins([(int) $service->id], 12, $pcBasis, $pcNights);
                 // When some months have no price in this basis (e.g. only a 2-guest price in December), use the
                 // other basis if it covers more months: every month then shows the sanatorium's own price.
                 $pcCount = fn ($d) => count(array_filter($d['prices'][(int) $service->id] ?? [], fn ($p) => $p !== null && $p > 0));
                 if ($pcCount($pcData) < count($pcData['months'])) {
                     $pcAlt = $pcBasis === 'room' ? 'person' : 'room';
-                    $pcAltData = \Modules\TourBooking\App\Services\FromPrice::monthlyMins([(int) $service->id], 12, $pcAlt);
+                    $pcAltData = \Modules\TourBooking\App\Services\FromPrice::monthlyMins([(int) $service->id], 12, $pcAlt, $pcNights);
                     if ($pcCount($pcAltData) > $pcCount($pcData)) {
                         [$pcBasis, $pcData] = [$pcAlt, $pcAltData];
                     }
                 }
-                $pcNights = max(7, (int) ($service->min_stay_nights ?? 0));
                 $pcUrl = function (int $y, int $m) use ($service, $hasRooms, $pcNights) {
                     if (! $hasRooms) {
                         return null;
