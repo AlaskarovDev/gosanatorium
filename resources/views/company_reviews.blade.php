@@ -101,7 +101,7 @@
                             </article>
                         @endforeach
                         @if (method_exists($reviews, 'hasPages') && $reviews->hasPages())
-                            <div class="text-center mt-4">{{ $reviews->links() }}</div>
+                            <div class="tg-pagenation-wrap text-center pt-30 mb-30"><nav>{{ $reviews->links('custom_pagination') }}</nav></div>
                         @endif
                     @endif
 
@@ -159,7 +159,7 @@
                             </article>
                         @endforeach
                         @if (method_exists($sanReviews, 'hasPages') && $sanReviews->hasPages())
-                            <div class="text-center mt-4">{{ $sanReviews->links() }}</div>
+                            <div class="tg-pagenation-wrap text-center pt-30 mb-30"><nav>{{ $sanReviews->links('custom_pagination') }}</nav></div>
                         @endif
                     @endif
 
