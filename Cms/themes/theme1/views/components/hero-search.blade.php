@@ -33,6 +33,7 @@
             {{-- Mobil (≤767px): şərtlər qısa çiplər kimi başlığın altında, ilk ekranda görünsün;
                  formanın altında olanda üzən WhatsApp və alt menyu ilə üst-üstə düşürdü (QA #2059) --}}
             <ul class="hero-trust hero-trust--mobile" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
+                <li>✓ {{ $hero_ru ? 'Самые низкие цены' : 'Lowest prices' }}</li>
                 <li>✓ <a href="{{ url('/bez-predoplaty') }}">{{ $hero_ru ? 'Без предоплаты*' : 'No prepayment*' }}</a></li>
                 <li>✓ {{ $hero_ru ? 'Ответ за 15 минут' : 'Reply in 15 min' }}</li>
                 <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('cancellation_short')) : 'Free cancellation 7–14 days before arrival' }}</li>
@@ -46,6 +47,7 @@
 
         {{-- Rəqib analizi (29.11.2026): şərtlər axtarışın yanında açıq görünsün --}}
         <ul class="hero-trust hero-trust--desktop p-relative z-index-1" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
+            <li>✓ {{ $hero_ru ? 'Самые низкие цены — без наценок' : 'Lowest prices, no mark-ups' }}</li>
             <li>✓ <a href="{{ url('/bez-predoplaty') }}">{{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('prepayment_policy')) : 'No prepayment, no card needed' }}*</a></li>
             <li>✓ {{ $hero_ru ? \Illuminate\Support\Str::ucfirst(company_fact('cancellation_short')) : 'Free cancellation 7–14 days before arrival' }}</li>
             <li>✓ {{ $hero_ru ? 'Ответ консультанта за 15 минут' : 'Consultant replies within 15 minutes' }}</li>
