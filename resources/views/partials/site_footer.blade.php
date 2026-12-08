@@ -14,6 +14,7 @@
 .gsfooter-contact-item{display:flex!important;align-items:flex-start!important;gap:10px!important;margin-bottom:14px!important;color:rgba(255,255,255,0.75)!important;font-size:15px!important}
 .gsfooter-contact-link{color:rgba(255,255,255,0.75)!important;text-decoration:none!important}
 .gsfooter-contact-link:hover{color:#2ec4a9!important}
+.gsfooter-cb{font-size:inherit;color:#2ec4a9}
 .gsfooter-contact-icon{font-size:16px!important;margin-top:2px!important;flex-shrink:0!important}
 .gsfooter-bottom{margin-top:48px!important;border-top:1px solid rgba(255,255,255,0.08)!important;padding:20px 32px!important;max-width:1200px!important;margin-left:auto!important;margin-right:auto!important;display:flex!important;justify-content:space-between!important;align-items:center!important;flex-wrap:wrap!important;gap:12px!important}
 .gsfooter-copy{font-size:13px!important;color:rgba(255,255,255,0.35)!important}
@@ -88,6 +89,10 @@
       <div class="gsfooter-contact-item">
         <span class="gsfooter-contact-icon">📞</span>
         <a href="tel:{{ company_fact('phone_main_tel') }}" class="gsfooter-contact-link">{{ company_fact('phone_main') }}</a>
+      </div>
+      <div class="gsfooter-contact-item">
+        <span class="gsfooter-contact-icon">☎️</span>
+        <button type="button" class="gs-cb-link gsfooter-cb" data-gs-callback>Заказать обратный звонок</button>
       </div>
       @if (company_fact('phone_second') !== '')
       <div class="gsfooter-contact-item">
