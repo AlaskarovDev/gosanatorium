@@ -28,6 +28,14 @@
     .gscr-verified { display: inline-block; background: #dcfce7; color: #166534; border-radius: 10px; font-size: 12px; font-weight: 700; padding: 2px 8px; margin-left: 6px; }
     .gscr-reply { margin-top: 12px; background: #f0fdfa; border-left: 3px solid #1a9e87; padding: 10px 12px; border-radius: 6px; font-size: 14px; color: #334155; }
     .gscr-reply b { color: #0f766e; }
+    .gscr-h2 { font-size: 24px; font-weight: 800; color: #1a2540; margin: 0 0 14px; }
+    .gscr-h2--gap { margin-top: 34px; }
+    .gscr-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
+    .gscr-filter label { font-weight: 600; font-size: 14px; color: #1a2540; margin: 0; }
+    .gscr-filter select { border: 1px solid #d5dee8; border-radius: 10px; padding: 8px 12px; font-size: 15px; background: #fff; max-width: 100%; }
+    .gscr-san { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #0f766e; background: #f0fdfa; border-radius: 8px; padding: 3px 10px; margin-bottom: 8px; text-decoration: none; }
+    .gscr-san:hover { color: #115e59; text-decoration: underline; }
+    .gscr-orig { background: none; border: 0; padding: 0; margin-top: 6px; color: #0f766e; font-size: 13px; font-weight: 600; cursor: pointer; }
     .gscr-empty { background: #fff; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 30px; text-align: center; color: #475569; }
     .gscr-form { background: #fff; border: 1px solid #e8eef4; border-radius: 16px; padding: 22px; position: sticky; top: 100px; }
     .gscr-form h2 { font-size: 22px; font-weight: 800; margin: 0 0 14px; color: #1a2540; }
@@ -55,7 +63,7 @@
     <section class="gscr-hero">
         <div class="container">
             <h1>Отзывы о GoSanatorium</h1>
-            <p>Что клиенты говорят о нашей работе: подбор санатория, бронирование, связь с менеджером. Отзывы о самих санаториях — на их страницах.</p>
+            <p>Что клиенты говорят о нашей работе: подбор санатория, бронирование, связь с менеджером. Ниже — отзывы гостей о санаториях, где они отдыхали.</p>
         </div>
     </section>
 
@@ -95,7 +103,67 @@
                         @if (method_exists($reviews, 'hasPages') && $reviews->hasPages())
                             <div class="text-center mt-4">{{ $reviews->links() }}</div>
                         @endif
-                    @else
+                    @endif
+
+                    @if ($sanCount > 0)
+                        <h2 id="san-reviews" @class(['gscr-h2', 'gscr-h2--gap' => $count > 0])>Отзывы гостей о санаториях</h2>
+                        <div class="gscr-summary">
+                            <span class="gscr-summary__score">{{ number_format($sanAvg, 1) }}</span>
+                            <div>
+                                <div class="gscr-stars" aria-hidden="true">@for ($i = 1; $i <= 5; $i++)<span @class(['is-off' => $i > round($sanAvg)])>★</span>@endfor</div>
+                                <div>{{ $sanCount }} {{ trans_choice('отзыв|отзыва|отзывов', $sanCount, [], 'ru') }} о {{ $sanOptions->count() }} {{ trans_choice('санатории|санаториях|санаториях', $sanOptions->count(), [], 'ru') }}</div>
+                            </div>
+                        </div>
+                        @if ($sanOptions->count() > 1)
+                            <form class="gscr-filter" method="GET" action="{{ localize_front_url('/otzyvy') }}#san-reviews">
+                                <label for="crSan">Санаторий:</label>
+                                <select id="crSan" name="san" onchange="this.form.submit()">
+                                    <option value="0">Все санатории</option>
+                                    @foreach ($sanOptions as $opt)
+                                        <option value="{{ $opt['id'] }}" @selected($sanFilter === $opt['id'])>{{ $opt['title'] }}</option>
+                                    @endforeach
+                                </select>
+                                <noscript><button type="submit">Показать</button></noscript>
+                            </form>
+                        @endif
+                        @foreach ($sanReviews as $sr)
+                            @php
+                                $srSvc = $sr->service;
+                                $srTitle = $srSvc?->translation?->title ?: $srSvc?->slug;
+                                $srPlace = $sr->displayPlace();
+                                $srStay = $sr->stayMonthLabel();
+                            @endphp
+                            <article class="gscr-item">
+                                @if ($srSvc && $srSvc->slug)
+                                    <a class="gscr-san" href="{{ route('front.tourbooking.services.show', ['slug' => $srSvc->slug]) }}">🏥 {{ $srTitle }}</a>
+                                @endif
+                                <div class="gscr-item__head">
+                                    <div>
+                                        <span class="gscr-item__name">{{ $sr->displayName() }}</span>@if ($srPlace)<span class="gscr-item__meta">, {{ $srPlace }}</span>@endif
+                                        @if ($sr->is_verified)<span class="gscr-verified">✓ Подтверждённый гость</span>@endif
+                                    </div>
+                                    <div>
+                                        <span class="gscr-stars" aria-label="Оценка {{ (float) $sr->rating }} из 5">@for ($i = 1; $i <= 5; $i++)<span @class(['is-off' => $i > round((float) $sr->rating)])>★</span>@endfor</span>
+                                        <span class="gscr-item__meta">{{ $sr->created_at?->format('d.m.Y') }}@if ($srStay) · Отдых: {{ $srStay }}@endif</span>
+                                    </div>
+                                </div>
+                                @if ($sr->hasTranslation())
+                                    <div class="gscr-tr">
+                                        <div class="gscr-item__text">{{ $sr->review_ru }}</div>
+                                        <div class="gscr-item__text" hidden>{{ $sr->review }}</div>
+                                        <button type="button" class="gscr-orig" onclick="var t=this.parentNode.querySelectorAll('.gscr-item__text');t[0].hidden=!t[0].hidden;t[1].hidden=!t[1].hidden;this.textContent=t[0].hidden?'Показать перевод':'Показать оригинал';">Показать оригинал</button>
+                                    </div>
+                                @else
+                                    <div class="gscr-item__text">{{ $sr->review }}</div>
+                                @endif
+                            </article>
+                        @endforeach
+                        @if (method_exists($sanReviews, 'hasPages') && $sanReviews->hasPages())
+                            <div class="text-center mt-4">{{ $sanReviews->links() }}</div>
+                        @endif
+                    @endif
+
+                    @if ($count === 0 && $sanCount === 0)
                         <div class="gscr-empty">Здесь будут отзывы о нашей работе. Станьте первым — расскажите, как прошло бронирование.</div>
                     @endif
                 </div>
