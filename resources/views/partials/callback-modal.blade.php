@@ -63,7 +63,8 @@
 .gs-cb__wa{display:inline-block;background:#25d366;color:#fff!important;border-radius:10px;padding:10px 18px;font-weight:700}
 .gs-cb-link{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:#1a9e87;text-decoration:underline;text-underline-offset:2px;cursor:pointer;line-height:1.2}
 .gs-cb-link:hover{color:#158573}
-.tg-header-contact-number .gs-cb-link{display:block;margin-top:2px}
+.tg-header-contact-number .gs-cb-link{display:block;margin-top:2px;color:inherit;opacity:.9;font-size:12px}
+.tg-header-contact-number .gs-cb-link:hover{opacity:1;color:inherit}
 html.gs-cb-open{overflow:hidden}
 </style>
 <script>
