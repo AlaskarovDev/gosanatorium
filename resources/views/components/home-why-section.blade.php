@@ -22,6 +22,7 @@
     <div class="gswhy-label">GOSANATORIUM</div>
     <h2 class="gswhy-title">Почему выбирают нас</h2>
     <div class="gswhy-grid">
+      <div class="gswhy-card"><div class="gswhy-head"><div class="gswhy-icon">💰</div><h3 class="gswhy-card-title">Самые низкие цены</h3></div><p class="gswhy-card-text">Цены напрямую от санаториев, без наценок и скрытых комиссий. Нашли то же предложение дешевле? Пришлите ссылку — проверим и пересмотрим цену.</p></div>
       <div class="gswhy-card"><div class="gswhy-head"><div class="gswhy-icon">📍</div><h3 class="gswhy-card-title">Команда в Нафталане</h3></div><p class="gswhy-card-text">Общайтесь со специалистами, которые работают на курорте и помогают гостям с выбором санатория.</p></div>
       <div class="gswhy-card"><div class="gswhy-head"><div class="gswhy-icon">⚖️</div><h3 class="gswhy-card-title">Удобное сравнение</h3></div><p class="gswhy-card-text">Смотрите разные санатории, категории номеров и предложения в одном месте.</p></div>
       <div class="gswhy-card"><div class="gswhy-head"><div class="gswhy-icon">📋</div><h3 class="gswhy-card-title">Понятные условия</h3></div><p class="gswhy-card-text">До подтверждения уточним стоимость, состав пакета, правила оплаты и отмены выбранного предложения.</p></div>
