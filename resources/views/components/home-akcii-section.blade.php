@@ -1,5 +1,5 @@
 @php
-    $homeAkcii = collect($latestAkcii ?? [])->filter(fn ($i) => !empty($i->image ?: ($i->service?->thumbnail?->file_path)))->take(3);
+    $homeAkcii = collect($latestAkcii ?? [])->filter(fn ($i) => !empty($i->image ?: ($i->service?->thumbnail?->file_path)))->take(6);
 @endphp
 @if ($homeAkcii->count() > 0)
 
@@ -10,6 +10,7 @@
 .hakcii-label{display:block !important;color:#1a9e87 !important;font-size:13px !important;font-weight:700 !important;letter-spacing:1px !important;text-transform:uppercase !important;margin-bottom:10px !important}
 .hakcii-title{font-size:32px !important;font-weight:800 !important;color:#1f2937 !important;margin:0 !important}
 .hakcii-more{text-align:right !important;margin-top:32px !important}
+@media(max-width:639px){.gsp-track--home>*:nth-child(n+4){display:none !important}}
 .hakcii-more a{color:#1a9e87 !important;font-size:16px !important;font-weight:600 !important;text-decoration:none !important}
 </style>
 <section id="section-akcii" class="hakcii-section">
