@@ -35,6 +35,7 @@ class TourBookingServiceProvider extends ServiceProvider
             \Modules\TourBooking\App\Models\RoomOccupancyPrice::class,
             \Modules\TourBooking\App\Models\Season::class,
             \Modules\TourBooking\App\Models\SeasonPrice::class,
+            \Modules\TourBooking\App\Models\ServiceDateDiscount::class,
         ] as $model) {
             $model::saved($flush);
             $model::deleted($flush);
