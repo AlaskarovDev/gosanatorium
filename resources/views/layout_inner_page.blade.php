@@ -444,6 +444,7 @@
                                 <div class="tg-header-contact-number d-none d-xl-block">
                                     <span>{{ __('translate.Call Us') }}:</span>
                                     <a href="tel:{{ $footer->phone }}">{{ $footer->phone }}</a>
+                                    <button type="button" class="gs-cb-link" data-gs-callback>Заказать звонок</button>
                                 </div>
                             </div>
 
