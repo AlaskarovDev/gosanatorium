@@ -14,7 +14,11 @@
     .gsspecials-count { display: inline-block !important; margin-top: 18px !important; padding: 6px 14px !important; border-radius: 20px !important; background: rgba(255,255,255,.18) !important; font-size: 14px !important; font-weight: 600 !important; }
     .fakcii-section { background: #ffffff !important; padding: 48px 0 64px !important; }
     .fakcii-empty { text-align: center !important; color: #6b7280 !important; }
-    .fakcii-pagination { margin-top: 40px !important; display: flex !important; justify-content: center !important; }
+    .fakcii-pagination { margin-top: 40px !important; display: flex !important; justify-content: center !important; align-items: center !important; gap: 8px !important; flex-wrap: wrap !important; }
+    .fakcii-pg { display: inline-flex !important; align-items: center !important; justify-content: center !important; min-width: 44px !important; height: 44px !important; padding: 0 12px !important; border: 1px solid #d1e7e4 !important; border-radius: 10px !important; background: #fff !important; color: #0f5c52 !important; font-size: 16px !important; font-weight: 600 !important; line-height: 1 !important; text-decoration: none !important; transition: background .15s, color .15s, border-color .15s !important; }
+    a.fakcii-pg:hover { background: #f4faf9 !important; border-color: #0f766e !important; }
+    .fakcii-pg--active { background: #0f766e !important; border-color: #0f766e !important; color: #fff !important; }
+    .fakcii-pg--off { color: #c4cfcd !important; cursor: default !important; }
     .fakcii-help { margin-top: 56px !important; background: #f4faf9 !important; border-radius: 16px !important; padding: 32px !important; }
     .fakcii-help h2 { font-size: 22px !important; font-weight: 700 !important; color: #1f2937 !important; margin: 0 0 20px !important; }
     .fakcii-steps { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 20px !important; margin: 0 0 24px !important; padding: 0 !important; list-style: none !important; counter-reset: fstep; }
@@ -48,9 +52,27 @@
                         @include('partials.akcii-card', ['item' => $item])
                     @endforeach
                 </div>
-                <div class="fakcii-pagination">
-                    {{ $akcii->links() }}
-                </div>
+                @if (!$placeholders && $akcii->hasPages())
+                    <nav class="fakcii-pagination" aria-label="Страницы акций">
+                        @if ($akcii->onFirstPage())
+                            <span class="fakcii-pg fakcii-pg--off" aria-hidden="true">&lsaquo;</span>
+                        @else
+                            <a class="fakcii-pg" href="{{ $akcii->previousPageUrl() }}" rel="prev" aria-label="Назад">&lsaquo;</a>
+                        @endif
+                        @foreach (range(1, $akcii->lastPage()) as $pg)
+                            @if ($pg == $akcii->currentPage())
+                                <span class="fakcii-pg fakcii-pg--active" aria-current="page">{{ $pg }}</span>
+                            @else
+                                <a class="fakcii-pg" href="{{ $akcii->url($pg) }}">{{ $pg }}</a>
+                            @endif
+                        @endforeach
+                        @if ($akcii->hasMorePages())
+                            <a class="fakcii-pg" href="{{ $akcii->nextPageUrl() }}" rel="next" aria-label="Вперёд">&rsaquo;</a>
+                        @else
+                            <span class="fakcii-pg fakcii-pg--off" aria-hidden="true">&rsaquo;</span>
+                        @endif
+                    </nav>
+                @endif
             @else
                 <p class="fakcii-empty">Пока нет активных акций.</p>
             @endif
