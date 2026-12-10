@@ -31,11 +31,16 @@
     .akcia-cta { display: inline-block; background: #1a9e87; color: #fff; padding: 14px 28px; border-radius: 8px; font-weight: 700; text-decoration: none; }
     .akcia-cta:hover { background: #158572; color: #fff; }
     .akcia-back { display: inline-block; margin-left: 16px; color: #1a9e87; font-weight: 600; }
+    /* green strip under the transparent fixed header (white header text was invisible on the white page) */
+    .akcia-top { height: 92px; background: linear-gradient(135deg, #1a9e87 0%, #2ec4a9 50%, #17b09a 100%); }
+    @media (min-width: 1200px) { .akcia-top { height: 84px; } }
+    .akcia-page { padding-top: 28px; }
 </style>
 @endpush
 
 @section('front-content')
 
+    <div class="akcia-top" aria-hidden="true"></div>
     <section class="akcia-page">
         <div class="container">
             @include('partials.page_crumbs', ['crumbs' => \App\Support\Breadcrumbs::promo($akcia->title), 'gsCrumbsInline' => true])
