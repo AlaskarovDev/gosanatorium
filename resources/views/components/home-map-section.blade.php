@@ -2,11 +2,11 @@
 @php $gsMapPoints = \App\Services\SanatoriumMap::points(); @endphp
 <section id="section-map" class="gsmapblock-section">
 <style>
-.gsmapblock-section{display:block!important;background:#f7f9fb!important;font-family:'Inter',system-ui,sans-serif!important;font-size:14px!important;color:#1a2a2a!important;margin:0!important;padding:0!important}
+.gsmapblock-section{display:block!important;background:#f7f9fb!important;font-family:'Poppins',sans-serif!important;font-size:14px!important;color:#1a2a2a!important;margin:0!important;padding:0!important}
 .gsmapblock-header{display:block!important;background:linear-gradient(135deg, #1a9e87 0%, #2ec4a9 50%, #17b09a 100%)!important;padding:48px 20px 36px!important;text-align:center!important}
-.gsmapblock-title{font-family:'Manrope',system-ui,sans-serif!important;font-weight:800!important;font-size:34px!important;color:#fff!important;margin:0!important;line-height:1.2!important}
+.gsmapblock-title{font-family:'Poppins',sans-serif!important;font-weight:800!important;font-size:34px!important;color:#fff!important;margin:0!important;line-height:1.2!important}
 .gsmapblock-tabs{display:flex!important;justify-content:center!important;gap:8px!important;background:#fff!important;border-bottom:1px solid #e2e8f0!important;padding:0 12px!important}
-.gsmapblock-tab{display:flex!important;align-items:center!important;gap:8px!important;background:transparent!important;border:0!important;border-bottom:3px solid transparent!important;padding:14px 20px!important;cursor:pointer!important;font-family:'Manrope',system-ui,sans-serif!important;font-weight:700!important;font-size:15px!important;color:#64748b!important;margin:0 0 -1px!important;border-radius:0!important}
+.gsmapblock-tab{display:flex!important;align-items:center!important;gap:8px!important;background:transparent!important;border:0!important;border-bottom:3px solid transparent!important;padding:14px 20px!important;cursor:pointer!important;font-family:'Poppins',sans-serif!important;font-weight:700!important;font-size:15px!important;color:#64748b!important;margin:0 0 -1px!important;border-radius:0!important}
 .gsmapblock-pill{display:inline-block!important;font-size:11px!important;font-weight:800!important;padding:2px 9px!important;border-radius:999px!important;background:#eef2f6!important;color:#64748b!important}
 .gsmapblock-tab-az.gsmapblock-active{color:#1a9e87!important;border-bottom-color:#1a9e87!important}
 .gsmapblock-tab-az.gsmapblock-active .gsmapblock-pill{background:#1a9e87!important;color:#fff!important}
@@ -18,13 +18,13 @@
 .gsmapblock-card{display:flex!important;gap:12px!important;align-items:flex-start!important;background:#fff!important;border:1.5px solid #e2e8f0!important;border-radius:14px!important;padding:14px 16px!important;cursor:pointer!important;transition:border-color .15s,box-shadow .15s!important}
 .gsmapblock-card-az:hover,.gsmapblock-card-az.gsmapblock-selected{border-color:#1a9e87!important;box-shadow:0 0 0 3px rgba(26,158,135,.12)!important}
 .gsmapblock-card-ge:hover,.gsmapblock-card-ge.gsmapblock-selected{border-color:#d4580a!important;box-shadow:0 0 0 3px rgba(212,88,10,.12)!important}
-.gsmapblock-num{flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:8px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-family:'Manrope',system-ui,sans-serif!important;font-weight:800!important;font-size:12px!important}
+.gsmapblock-num{flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:8px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-family:'Poppins',sans-serif!important;font-weight:800!important;font-size:12px!important}
 .gsmapblock-card-az .gsmapblock-num,.gsmapblock-card-az .gsmapblock-type{background:rgba(26,158,135,.12)!important;color:#1a9e87!important}
 .gsmapblock-card-ge .gsmapblock-num,.gsmapblock-card-ge .gsmapblock-type{background:rgba(212,88,10,.12)!important;color:#d4580a!important}
 .gsmapblock-info{min-width:0!important}
-.gsmapblock-name{font-family:'Manrope',system-ui,sans-serif!important;font-weight:700!important;font-size:13.5px!important;color:#1a2a2a!important;margin:0 0 4px!important;line-height:1.3!important}
+.gsmapblock-name{font-family:'Poppins',sans-serif!important;font-weight:700!important;font-size:13.5px!important;color:#1a2a2a!important;margin:0 0 4px!important;line-height:1.3!important}
 .gsmapblock-addr{font-size:12px!important;font-weight:400!important;color:#64748b!important;margin:0 0 7px!important;line-height:1.35!important}
-.gsmapblock-type{display:inline-block!important;font-family:'Manrope',system-ui,sans-serif!important;font-weight:700!important;font-size:10.5px!important;padding:2px 9px!important;border-radius:999px!important}
+.gsmapblock-type{display:inline-block!important;font-family:'Poppins',sans-serif!important;font-weight:700!important;font-size:10.5px!important;padding:2px 9px!important;border-radius:999px!important}
 .gsmapblock-canvaswrap{width:100%!important;height:500px!important;border-radius:14px!important;overflow:hidden!important;border:1.5px solid #e2e8f0!important;background:#f0f4f8!important}
 @media (max-width:768px){
 .gsmapblock-title{font-size:26px!important}
@@ -80,7 +80,7 @@ function buildList(country) {
 }
 
 function popupHtml(s) {
-  return '<div style="font-family:Manrope,sans-serif;min-width:160px"><b style="font-size:13px">' + esc(s.name) + '</b><br><span style="font-size:11px;color:#666">' + esc(s.addr) + '</span>' +
+  return '<div style="font-family:Poppins,sans-serif;min-width:160px"><b style="font-size:13px">' + esc(s.name) + '</b><br><span style="font-size:11px;color:#666">' + esc(s.addr) + '</span>' +
     (s.url ? '<br><a href="' + esc(s.url) + '" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#1a9e87">Подробнее →</a>' : '') + '</div>';
 }
 
@@ -88,7 +88,7 @@ function createMarker(country, sanatorium) {
   var color = COUNTRIES[country].color;
   var pinSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">' +
     '<circle cx="18" cy="18" r="16" fill="' + color + '" stroke="white" stroke-width="2.5"/>' +
-    '<text x="18" y="23" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="13" font-weight="bold" fill="white">' + sanatorium.id + '</text>' +
+    '<text x="18" y="23" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="13" font-weight="bold" fill="white">' + sanatorium.id + '</text>' +
     '</svg>';
   var icon = L.divIcon({ html: pinSvg, className: '', iconSize: [36, 36], iconAnchor: [18, 18], popupAnchor: [0, -20] });
   var marker = L.marker([sanatorium.lat, sanatorium.lng], { icon: icon, title: sanatorium.name })

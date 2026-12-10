@@ -82,7 +82,7 @@
                             <a href="{{ $gsUrl }}">
                                 <img class="gscard-img" {!! img_attrs($service?->thumbnail?->file_path, \App\Helpers\ResponsiveImage::serviceAlt($service, $service?->thumbnail?->caption), ['sizes' => '(max-width: 575px) 100vw, (max-width: 991px) 50vw, 400px']) !!}>
                             </a>
-                            @include('tourbooking::front.services.badges', ['service' => $service, 'class' => 'gs-sbadges--overlay', 'limit' => 3, 'prepend' => !empty($service->is_home_pinned) ? (app()->getLocale() === 'ru' ? 'Рекомендуем' : 'Recommended') : null])
+                            @include('tourbooking::front.services.badges', ['service' => $service, 'class' => 'gs-sbadges--overlay', 'limit' => 2, 'prepend' => !empty($service->is_home_pinned) ? (app()->getLocale() === 'ru' ? 'Рекомендуем' : 'Recommended') : null])
                             <div class="tg-listing-item-wishlist gscard-fav gs-fav-btn" role="button" tabindex="0" aria-pressed="false" aria-label="В избранное" title="В избранное" data-slug="{{ $service->slug }}" data-title="{{ gs_display_title($service?->translation?->title) }}">
                                 <a href="javascript:void(0)" tabindex="-1">
                                     <svg width="20" height="18" viewBox="0 0 20 18" fill="none"

@@ -3,7 +3,7 @@
 .hfaq-wrap{background:#ffffff;padding:60px 0 100px!important;width:100%;display:block!important}
 .hfaq-container{max-width:860px;margin:0 auto;padding:0 32px!important;box-sizing:border-box;display:block!important}
 .hfaq-head{text-align:center;margin-bottom:40px}
-.hfaq-subtitle{font-size:14px;color:#6a4fc8;font-style:italic;margin:0 0 8px;font-weight:500;display:block}
+.hfaq-subtitle{font-size:13px;color:#1a9e87;text-transform:uppercase;letter-spacing:3px;margin:0 0 10px;font-weight:700;display:block}
 .hfaq-title{font-size:30px;font-weight:800;color:#1a1a2e;margin:0 0 0 0;display:block}
 .hfaq-list{display:flex!important;flex-direction:column;gap:12px;padding:0;margin:0;list-style:none}
 .hfaq-item{background:#ffffff;border:1px solid #e5e7eb!important;border-radius:10px!important;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)!important;display:block!important}
@@ -27,7 +27,7 @@
 <div id="section-faq" class="hfaq-wrap">
   <div class="hfaq-container">
     <div class="hfaq-head">
-      <p class="hfaq-subtitle">У Вас Есть Вопросы? Мы Собрали Ответы</p>
+      <p class="hfaq-subtitle">Вопросы и ответы</p>
       <h2 class="hfaq-title">Часто задаваемые вопросы</h2>
     </div>
     @php
