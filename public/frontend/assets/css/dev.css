@@ -1767,3 +1767,88 @@ html body .gsfaq-hero { padding-top: 112px !important; }
 .gswhy-section .gswhy-label, .gswhy-section .gswhy-title { text-align: center !important; }
 .gswhy-section .gswhy-title:after { margin: 16px auto 40px !important; }
 .gswhy-section .gswhy-icon i { color: #fff; font-size: 20px; }
+
+/* Inner pages design pass (11.12.2026): «О нас», «Контакты», «Блог», «Акции» */
+/* One hero for all four pages: same height, title size and subtitle. */
+html body .ab-hero, html body .ct-hero, html body .bl-hero, html body .gsspecials-hero { padding: 112px 24px 56px !important; }
+html body .ab-hero__title, html body .ct-hero__title, html body .bl-hero__title, html body .gsspecials-hero h1 { font-size: 44px !important; font-weight: 800 !important; letter-spacing: -.5px !important; line-height: 1.15 !important; margin: 0 0 12px !important; }
+html body .ab-hero__sub, html body .ct-hero__sub, html body .bl-hero__sub, html body .gsspecials-hero p { font-size: 18px !important; line-height: 1.55 !important; }
+html body .gsspecials-count { background: rgba(255,255,255,.14) !important; border: 1px solid rgba(255,255,255,.35); font-size: 13px !important; padding: 6px 14px 6px 12px !important; }
+html body .gsspecials-count::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b8ffe9; margin-right: 8px; vertical-align: 1px; }
+
+/* «О нас»: intro + numbers on top, six benefit cards in an even 3 × 2 grid. */
+html body .ab-mid { padding: 64px 24px 80px; }
+html body .ab-intro { max-width: 1140px; margin: 0 auto 48px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px; align-items: center; }
+html body .ab-intro .ab-center__title { font-size: 32px; line-height: 1.25; margin-bottom: 18px; }
+html body .ab-intro .ab-center__text { font-size: 16px; line-height: 1.75; margin-bottom: 14px; }
+html body .ab-intro .ab-center__text:last-child { margin-bottom: 0; }
+html body .ab-intro .ab-stats { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 0; }
+html body .ab-intro .ab-stat { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 12px; text-align: left; padding: 20px 24px; border-radius: 16px; }
+html body .ab-intro .ab-stat__n { font-size: 34px; margin: 0; white-space: nowrap; }
+html body .ab-intro .ab-stat__l { font-size: 15px; color: #4b5563; }
+html body .ab-grid { max-width: 1140px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+html body .ab-grid .ab-box { padding: 26px 24px; border-radius: 16px; }
+html body .ab-box__icon { width: 48px; height: 48px; border-radius: 12px; background: #e0f5ef; color: #1a9e87; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 0; }
+html body .ab-grid .ab-box__title { font-size: 17px; margin-bottom: 8px; }
+html body .ab-grid .ab-box__text { font-size: 14.5px; line-height: 1.6; }
+@media (max-width: 991px) {
+  html body .ab-intro { grid-template-columns: 1fr; gap: 28px; }
+  html body .ab-intro .ab-stats { grid-template-columns: repeat(3, 1fr); }
+  html body .ab-intro .ab-stat { grid-template-columns: 1fr; gap: 4px; padding: 16px; text-align: center; }
+  html body .ab-intro .ab-stat__n { font-size: 28px; }
+  html body .ab-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  html body .ab-mid { padding: 40px 16px 56px; }
+  html body .ab-intro .ab-center__title { font-size: 24px; }
+  html body .ab-intro .ab-stat__n { font-size: 22px; }
+  html body .ab-intro .ab-stat__l { font-size: 12px; }
+  html body .ab-grid { grid-template-columns: 1fr; gap: 14px; }
+}
+
+/* «Контакты»: real icons instead of emoji, calmer sections. */
+html body .ct-card { padding: 28px 22px 24px; gap: 8px; }
+html body .ct-card__icon { width: 56px; height: 56px; border-radius: 16px; background: #e0f5ef; color: #1a9e87; display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 6px; }
+html body .ct-card__icon--wa { background: #e6f9ee; color: #25d366; font-size: 28px; }
+html body .ct-card__icon--tg { background: #e6f4fb; color: #229ed9; }
+html body .ct-card__title { font-size: 16px; }
+html body .ct-card__text { font-size: 14px; min-height: 21px; }
+html body .ct-card__btn { margin-top: auto; padding: 11px 26px; font-size: 14px; }
+html body .ct-consultant { background: #f4faf9; border: 0; padding: 0 24px 56px; }
+html body .ct-channels { padding-bottom: 40px; }
+html body .ct-consultant__wrap { max-width: 1060px; background: #fff; border: 1px solid #d8ede8; border-radius: 20px; padding: 24px 28px; box-shadow: 0 2px 12px rgba(26,158,135,.07); }
+html body .ct-consultant__avatar { width: 56px; height: 56px; border-radius: 50%; background: #e0f5ef; color: #1a9e87; display: flex; align-items: center; justify-content: center; font-size: 0; }
+html body .ct-office__flag { width: 44px; height: 44px; border-radius: 12px; background: #e0f5ef; color: #1a9e87; display: flex; align-items: center; justify-content: center; font-size: 0; }
+html body .ct-office__city { font-size: 16px; }
+html body .ct-office__detail { font-size: 14px; display: flex; align-items: center; gap: 8px; }
+html body .ct-office__detail svg { color: #1a9e87; flex-shrink: 0; }
+html body .ct-offices__map { height: 400px; background: #eef5f3; }
+html body .ct-form-section__list li { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #1f2937; font-weight: 600; }
+html body .ct-form-section__list li svg { flex-shrink: 0; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: #1a9e87; color: #fff; stroke-width: 2.6; }
+@media (max-width: 960px) { .ct-consultant__wrap { padding: 24px 20px; } }
+
+/* «Блог»: brand teal instead of the template purple, compact pagination, neat sidebar. */
+html body .bl-card__more { color: #1a9e87; }
+html body .bl-card__more:hover { color: #158572; }
+html body .bl-page .tg-pagenation-wrap nav ul { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0; margin: 0; }
+html body .bl-page .tg-pagenation-wrap nav ul li { margin: 0 !important; }
+html body .bl-page .tg-pagenation-wrap nav ul li a, html body .bl-page .tg-pagenation-wrap nav ul li a.p-btn { min-width: 44px; height: 44px; width: auto; padding: 0 14px; margin: 0 !important; line-height: 42px; border-radius: 10px; border: 1px solid #d1e7e4; background: #fff; color: #0f5c52; font-weight: 600; font-size: 15px; }
+html body .bl-page .tg-pagenation-wrap nav ul li a:hover { background: #f4faf9; color: #0f5c52; border-color: #1a9e87; }
+html body .bl-page .tg-pagenation-wrap nav ul li a.active { background: #1a9e87; border-color: #1a9e87; color: #fff; }
+html body .bl-page .tg-blog-sidebar-form button { color: #1a9e87; }
+html body .bl-page .tg-blog-sidebar-form input:focus { border-color: #1a9e87; }
+html body .bl-page .tg-blog-post-date { color: #6b7280; display: inline-flex; align-items: center; gap: 6px; }
+html body .bl-page .tg-blog-post-date svg { color: #1a9e87; }
+html body .bl-page .tg-blog-post-title { font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html body .bl-page .tg-blog-post-title a:hover, html body .bl-page .tg-blog-categories-list ul li a:hover { color: #1a9e87; }
+html body .bl-page .tg-blog-post-thumb img { width: 72px; height: 60px; object-fit: cover; border-radius: 10px; }
+html body .bl-page .tg-blog-post-item { margin-bottom: 18px !important; }
+
+@media (max-width: 991px) {
+  html body .ab-hero__title, html body .ct-hero__title, html body .bl-hero__title, html body .gsspecials-hero h1 { font-size: 34px !important; }
+}
+@media (max-width: 600px) {
+  html body .ab-hero, html body .ct-hero, html body .bl-hero, html body .gsspecials-hero { padding: 96px 16px 40px !important; }
+  html body .ab-hero__title, html body .ct-hero__title, html body .bl-hero__title, html body .gsspecials-hero h1 { font-size: 28px !important; }
+  html body .ab-hero__sub, html body .ct-hero__sub, html body .bl-hero__sub, html body .gsspecials-hero p { font-size: 15px !important; }
+}

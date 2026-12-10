@@ -95,7 +95,7 @@
                         <div class="tg-pagenation-wrap text-center pt-30 mb-30">
                             <nav>
                                 @if ($blogs->hasPages())
-                                    {{ $blogs->links('custom_pagination') }}
+                                    {{ $blogs->onEachSide(1)->links('custom_pagination') }}
                                 @endif
                             </nav>
                         </div>
