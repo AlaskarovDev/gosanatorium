@@ -1753,3 +1753,17 @@ html body .bl-hero,
 html body .gsspecials-hero,
 html body .gsprod-hero,
 html body .gsfaq-hero { padding-top: 112px !important; }
+
+/* Home design polish (10.12.2026) */
+/* Sanatorium cards: two badges at most, full text visible (heart button sits top-right, 40px). */
+.gscard-section .gs-sbadges--overlay { max-width: calc(100% - 68px); gap: 6px; }
+/* Promo cards: brand teal button instead of the off-brand dark green. */
+.promo-card .promo-card__btn { background: #1a9e87; transition: background .2s; }
+.promo-card .promo-card__btn:hover { background: #158572; }
+/* «Наверх» button: brand teal instead of the template purple. */
+.scroll__top { background: #1a9e87 !important; box-shadow: 0 6px 18px rgba(26,158,135,.35) !important; }
+.scroll__top:hover { background: #158572 !important; }
+/* «Почему выбирают нас»: centered heading like every other home section; icons in white. */
+.gswhy-section .gswhy-label, .gswhy-section .gswhy-title { text-align: center !important; }
+.gswhy-section .gswhy-title:after { margin: 16px auto 40px !important; }
+.gswhy-section .gswhy-icon i { color: #fff; font-size: 20px; }
