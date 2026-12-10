@@ -434,6 +434,16 @@
     .gsrch-submit { height: 56px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .gsrch-submit, .gsrch-form .gsrch-select, .gsrch-form .gsrch-input { transition: none; } }
+    /* Laptop screens (short browser window at 100% zoom): keep the search button on the first screen */
+    @media (min-width: 1200px) and (max-height: 820px) {
+        .tg-hero-static { padding-top: 96px; }
+        .tg-hero-static .hero-headline { padding-top: 8px; padding-bottom: 18px; }
+        .tg-hero-static .hero-steps { margin-bottom: 16px; }
+        .tg-hero-static .hero-title { font-size: 32px !important; margin-bottom: 8px; }
+    }
+    @media (min-width: 1200px) and (max-height: 700px) {
+        .tg-hero-static .hero-steps { display: none; }
+    }
 </style>
 @endpush
 

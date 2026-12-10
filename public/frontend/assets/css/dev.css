@@ -1741,3 +1741,15 @@ h3.gs-h4 { font-size: 18px; }
 .gs-legal li{margin-bottom:6px;list-style:disc}
 .gs-legal a{color:#1a9e87;text-decoration:underline}
 .gs-legal__meta{margin-top:28px;font-size:14px;color:#6b7280}
+
+/* Desktop responsiveness (1280–1920px at 100% zoom) */
+/* ≥1700px: theme gave menu links 35px top/bottom padding, so the fixed header grew from 64px to 96px
+   and covered page titles. Keep the header the same height as on 1200–1699px screens. */
+@media (min-width: 1700px) {
+  .tg-header__area .tgmenu__navbar-wrap > ul > li > a { padding-top: 20px; padding-bottom: 20px; }
+}
+/* Inner-page heroes start right under the fixed header: leave room for it (and the New Year garland). */
+html body .bl-hero,
+html body .gsspecials-hero,
+html body .gsprod-hero,
+html body .gsfaq-hero { padding-top: 112px !important; }
