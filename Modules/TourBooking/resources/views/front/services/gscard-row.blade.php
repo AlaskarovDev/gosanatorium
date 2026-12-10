@@ -100,6 +100,7 @@
     .gsrow { display: grid; grid-template-columns: 280px minmax(0, 1fr) 210px; background: #fff; border: 1px solid #e6edf3; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(16, 42, 67, .06); transition: box-shadow .2s ease, border-color .2s ease; }
     .gsrow:hover { box-shadow: 0 10px 30px rgba(16, 42, 67, .12); border-color: #d3e3ec; }
     .gsrow__media { position: relative; min-height: 230px; background: #eef3f6; }
+    .gsrow__media .gs-sbadges--overlay { max-width: calc(100% - 64px); }
     .gsrow__media > a { position: absolute; inset: 0; display: block; }
     .gsrow__img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
     .gsrow:hover .gsrow__img { transform: scale(1.03); }
