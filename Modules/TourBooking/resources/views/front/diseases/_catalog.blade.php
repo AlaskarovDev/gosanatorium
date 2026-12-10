@@ -183,7 +183,7 @@
         @endif
 
         @if ($services->count() > 0)
-            @include('tourbooking::front.services.gscard-row', ['allServices' => $services, 'gsBadgeLimit' => 1])
+            @include('tourbooking::front.services.gscard-row', ['allServices' => $services])
             @if ($services->hasPages())
                 <nav class="gs-cat__pager" aria-label="Страницы">
                     @if ($services->hasMorePages())
