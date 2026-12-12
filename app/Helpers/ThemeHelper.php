@@ -179,6 +179,13 @@ if (!function_exists('wp_nav_menu')) {
         // Primary menu order: Санатории | Направления лечения | Акции | Блоги | FAQ | О нас | Контакты
         if ($args['theme_location'] === 'primary_menu') {
             $items_output .= render_sanatorium_nav_items($args);
+            // "Экскурсии" (/ekskursii): added automatically unless the menu already has it
+            if (!$menu_items->contains(fn ($i) => stripos((string) $i->url, 'ekskursii') !== false)) {
+                $items_output .= render_menu_item(new MenuItem([
+                    'title' => (request()->attributes->get('display_lang') ?: app()->getLocale()) === 'ru' ? 'Экскурсии' : 'Excursions',
+                    'url' => '/ekskursii',
+                ]), $args);
+            }
             if ($add_akcii) {
                 $items_output .= render_akcii_menu_item($args);
             }

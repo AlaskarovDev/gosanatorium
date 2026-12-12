@@ -4338,6 +4338,8 @@
         </div>
     </section>
 
+    @include('partials.sanatorium-excursions-block', ['service' => $service])
+
     {{-- POPULAR SERVICES --}}
     <section class="popular-section">
         <div class="container">

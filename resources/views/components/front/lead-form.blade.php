@@ -1,7 +1,8 @@
 {{--
     Task 32: one lead form for the contact page and all «Бесплатная консультация» blocks.
-    Params (all optional): $lfType (contact|consult), $lfId, $lfTitle, $lfSub, $lfButton,
-    $lfServiceId (preselected sanatorium), $lfDark (bool, light text on dark background).
+    Params (all optional): $lfType (contact|consult|excursion), $lfId, $lfTitle, $lfSub, $lfButton,
+    $lfServiceId (preselected sanatorium), $lfDark (bool, light text on dark background),
+    $lfExcursions (slug => title: shows excursion + people selects, sanatorium becomes «Где вы отдыхаете»), $lfExcursion (preselected slug).
 --}}
 @php
     $lfType = $lfType ?? 'contact';
@@ -47,7 +48,28 @@
             @endforeach
         </fieldset>
 
+        @if (! empty($lfExcursions))
         <div class="gs-lf__row">
+            <div class="gs-lf__field">
+                <label for="{{ $lfId }}-exc">Экскурсия</label>
+                <select id="{{ $lfId }}-exc" name="payload[Экскурсия]" data-gs-exc>
+                    <option value="">Помогите выбрать</option>
+                    @foreach ($lfExcursions as $eSlug => $eTitle)
+                        <option value="{{ $eTitle }}" data-slug="{{ $eSlug }}" @selected(($lfExcursion ?? '') === $eSlug)>{{ $eTitle }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="gs-lf__field">
+                <label for="{{ $lfId }}-ppl">Сколько человек</label>
+                <select id="{{ $lfId }}-ppl" name="payload[Гостей]">
+                    @foreach (['1', '2', '3', '4', '5', '6', '7+'] as $p)<option value="{{ $p }}" @selected($p === '2')>{{ $p }}</option>@endforeach
+                </select>
+            </div>
+        </div>
+        @endif
+
+        <div class="gs-lf__row">
+            @if (empty($lfExcursions))
             <div class="gs-lf__field">
                 <label for="{{ $lfId }}-svc">Санаторий <small>(необязательно)</small></label>
                 <select id="{{ $lfId }}-svc" name="service_id">
@@ -57,15 +79,26 @@
                     @endforeach
                 </select>
             </div>
+            @else
             <div class="gs-lf__field">
-                <label for="{{ $lfId }}-dates">Даты <small>(необязательно)</small></label>
-                <input id="{{ $lfId }}-dates" type="text" name="dates" maxlength="120" placeholder="напр. 10–24 марта">
+                <label for="{{ $lfId }}-svc">Где вы отдыхаете <small>(необязательно)</small></label>
+                <select id="{{ $lfId }}-svc" name="service_id">
+                    <option value="">Ещё не выбрали санаторий</option>
+                    @foreach ($lfServices as $s)
+                        <option value="{{ $s['id'] }}">{{ $s['title'] }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @endif
+            <div class="gs-lf__field">
+                <label for="{{ $lfId }}-dates">{{ empty($lfExcursions) ? 'Даты' : 'Желаемая дата' }} <small>(необязательно)</small></label>
+                <input id="{{ $lfId }}-dates" type="text" name="dates" maxlength="120" placeholder="{{ empty($lfExcursions) ? 'напр. 10–24 марта' : 'напр. 15 марта' }}">
             </div>
         </div>
 
         <div class="gs-lf__field">
             <label for="{{ $lfId }}-msg">Сообщение</label>
-            <textarea id="{{ $lfId }}-msg" name="message" rows="3" maxlength="3000" placeholder="Диагноз, пожелания, бюджет…"></textarea>
+            <textarea id="{{ $lfId }}-msg" name="message" rows="3" maxlength="3000" placeholder="{{ empty($lfExcursions) ? 'Диагноз, пожелания, бюджет…' : 'Где вы остановились, пожелания по программе…' }}"></textarea>
         </div>
 
         <div class="gs-lf__hp" aria-hidden="true"><label>Сайт<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -77,7 +110,7 @@
         <span class="gs-lf__err" data-err="consent"></span>
 
         <button type="submit" class="gs-lf__submit">{{ $lfButton ?? 'Отправить заявку' }}</button>
-        <p class="gs-lf__note">{{ company_fact('working_hours_text') }} · Без предоплаты · Бесплатно</p>
+        <p class="gs-lf__note">{{ company_fact('working_hours_text') }}{{ empty($lfExcursions) ? ' · Без предоплаты · Бесплатно' : '' }}</p>
     </form>
     <div class="gs-lf__done" hidden role="status" tabindex="-1">
         <div class="gs-lf__done-icon" aria-hidden="true">✓</div>

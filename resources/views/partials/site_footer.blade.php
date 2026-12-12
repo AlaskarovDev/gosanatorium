@@ -56,6 +56,7 @@
         <li><a href="{{ route('home') }}">Главная</a></li>
         <li><a href="{{ route('about-us') }}">О компании</a></li>
         <li><a href="{{ route('akcii.frontend.index') }}">Акции</a></li>
+        <li><a href="{{ localize_front_url('/ekskursii') }}">Экскурсии</a></li>
         <li><a href="{{ route('blogs') }}">Блоги</a></li>
         <li><a href="{{ route('faq') }}">FAQ</a></li>
         <li><a href="{{ route('contraindications') }}">Противопоказания</a></li>
