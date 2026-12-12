@@ -42,6 +42,13 @@ $features = [
         'color' => '#023e8a',
     ],
     [
+        'icon' => 'fa-map-marked-alt',
+        'title' => 'Экскурсии',
+        'description' => 'Однодневные туры по Азербайджану и Грузии',
+        'link' => localize_front_url('/ekskursii'),
+        'color' => '#0077b6',
+    ],
+    [
         'icon' => 'fa-play-circle',
         'title' => 'Видео',
         'description' => 'Видео для каждого курорта',
@@ -71,7 +78,8 @@ $features = [
 /* === FEATURES STRIP (gsfeat- prefix) === */
 .tg-booking-form-area { padding-bottom: 30px !important; }
 .gsfeat-section { padding: 60px 0 !important; background: #ffffff !important; border-top: 1px solid #f0f0f0 !important; border-bottom: 1px solid #f0f0f0 !important; }
-.gsfeat-grid { display: grid !important; grid-template-columns: repeat(5, 1fr) !important; gap: 16px !important; }
+.gsfeat-grid { display: grid !important; grid-template-columns: repeat(6, 1fr) !important; gap: 16px !important; }
+@media(max-width:1200px){ .gsfeat-grid{ grid-template-columns: repeat(3,1fr) !important; } }
 @media(max-width:992px){ .gsfeat-grid{ grid-template-columns: repeat(3,1fr) !important; } }
 @media(max-width:576px){ .gsfeat-grid{ grid-template-columns: repeat(2,1fr) !important; } }
 .gsfeat-card { display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important; padding: 32px 16px !important; border-radius: 16px !important; background: #f8fafb !important; border: 1px solid #eef1f4 !important; transition: all 0.3s ease !important; text-decoration: none !important; }

@@ -15,6 +15,9 @@
     {{-- package section --}}
     @include('theme::components.package')
 
+    {{-- excursions section --}}
+    @include('components.home-excursions-section')
+
     {{-- consultant card --}}
     @include('components.home-consultant-card')
 
