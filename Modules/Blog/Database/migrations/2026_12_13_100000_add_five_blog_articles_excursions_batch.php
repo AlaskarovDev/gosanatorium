@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
  * resized to 1280×800 webp in public/frontend/assets/img/blog/.
  * SEO title / SEO description / keywords are intentionally left empty — the post page falls back to the title
  * and the short description.
+ * Run /migrate after deploy (PR #460).
  * Idempotent: an article whose slug already exists is skipped, so posts edited in admin are never overwritten.
  */
 return new class extends Migration
