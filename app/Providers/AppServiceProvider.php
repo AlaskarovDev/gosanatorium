@@ -55,7 +55,16 @@ class AppServiceProvider extends ServiceProvider
             config(['app.timezone' => $timezone_setting->timezone ?? 'UTC']);
             date_default_timezone_set($timezone_setting->timezone ?? 'UTC');
 
-            View::composer('*', function ($view) {
+            // Shared layout data is computed once per request. The '*' composer
+            // fires for every view and partial; querying here each time ran
+            // the same queries hundreds of times per page.
+            $sharedViewData = null;
+
+            View::composer('*', function ($view) use (&$sharedViewData) {
+                if ($sharedViewData !== null) {
+                    $view->with($sharedViewData);
+                    return;
+                }
 
                 $general_setting = Cache::get('setting');
 
@@ -88,15 +97,25 @@ class AppServiceProvider extends ServiceProvider
                     $cartCount = Cart::with('product')->where('session_id', session()->getId())->count();
                 }
 
-                $view->with('general_setting', $general_setting);
-                $view->with('language_list', $language_list);
-                $view->with('currency_list', $currency_list);
-                $view->with('footer', $footer);
-                $view->with('custom_pages', $custom_pages);
-                $view->with('menu_categories', $menu_categories);
-                $view->with('footer_blog_categories', $footer_blog_categories);
-                $view->with('wishlist_array', $wishlist_array);
-                $view->with('cartCount', $cartCount ?? 0);
+                $sharedViewData = [
+                    'general_setting' => $general_setting,
+                    'language_list' => $language_list,
+                    'currency_list' => $currency_list,
+                    'footer' => $footer,
+                    'custom_pages' => $custom_pages,
+                    'menu_categories' => $menu_categories,
+                    'footer_blog_categories' => $footer_blog_categories,
+                    'wishlist_array' => $wishlist_array,
+                    'cartCount' => $cartCount ?? 0,
+                ];
+
+                $view->with($sharedViewData);
+
+                // Long-running console processes (queue workers) must not keep
+                // one user's cart/wishlist for later jobs.
+                if (app()->runningInConsole()) {
+                    $sharedViewData = null;
+                }
             });
 
             // Share theme data with all views
