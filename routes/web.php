@@ -104,6 +104,9 @@ Route::group(['middleware' => ['HtmlSpecialchars', 'MaintenanceMode']], function
     // «Путеводитель туриста»: practical guides
     Route::get('/putevoditel', [\App\Http\Controllers\GuideController::class, 'index'])->name('guides.index');
     Route::get('/putevoditel/{slug}', [\App\Http\Controllers\GuideController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('guides.show');
+
+    Route::get('/ekskursii', [\App\Http\Controllers\ExcursionController::class, 'index'])->name('excursions.index');
+    Route::get('/ekskursii/{slug}', [\App\Http\Controllers\ExcursionController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('excursions.show');
     // SetLocaleFromUrl strips /ru, so /ru/naftalan-produkty reaches the app as /naftalan-produkty
     Route::get('/naftalan-produkty', [App\Http\Controllers\NaftalanProductsController::class, 'index'])->name('naftalan.products.page');
     Route::get('/{locale}/naftalan-produkty', [App\Http\Controllers\NaftalanProductsController::class, 'index'])->where('locale', 'ru|az|en')->name('naftalan.products');

@@ -14,6 +14,7 @@ class Lead extends Model
         'consult' => 'Консультация',
         'transfer' => 'Трансфер',
         'tour' => 'Тур с перелётом',
+        'excursion' => 'Экскурсия',
         'quiz' => 'Подбор (квиз)',
         'calc' => 'Калькулятор',
     ];
