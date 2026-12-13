@@ -4338,8 +4338,6 @@
         </div>
     </section>
 
-    @include('partials.sanatorium-excursions-block', ['service' => $service])
-
     {{-- POPULAR SERVICES --}}
     <section class="popular-section">
         <div class="container">
@@ -4361,6 +4359,8 @@
             @include('tourbooking::front.services.popular-services', ['gsHideHeader' => true])
         </div>
     </section>
+
+    @include('partials.sanatorium-excursions-block', ['service' => $service])
 
     @if($hasRooms)
         @include('tourbooking::front.services._room_selection_modal')
