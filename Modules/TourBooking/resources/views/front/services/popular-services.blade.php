@@ -59,31 +59,8 @@
                                             href="{{ route('front.tourbooking.services.show', ['slug' => $service?->slug]) }}">
                                             <img class="tg-card-border w-100" {!! img_attrs($service?->thumbnail?->file_path, \App\Helpers\ResponsiveImage::serviceAlt($service, $service?->thumbnail?->caption), ['sizes' => '(max-width: 575px) 100vw, (max-width: 991px) 50vw, 400px']) !!}>
 
-                                            @if ($service?->is_new == 1)
-                                                <span class="tg-listing-item-price-discount shape"
-                                                    style="background-image: url('{{ asset('frontend/assets/img/shape/price-shape-2.png') }}')">{{ __('translate.New') }}</span>
-                                            @endif
-
-                                            @if ($service?->is_featured == 1)
-                                                <span class="tg-listing-item-price-discount shape-3"
-                                                    style="background-image: url('{{ asset('frontend/assets/img/shape/featured.png') }}')">
-                                                    <svg width="12" height="14" viewBox="0 0 12 14"
-                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <path
-                                                            d="M6.60156 1L0.601562 8.2H6.00156L5.40156 13L11.4016 5.8H6.00156L6.60156 1Z"
-                                                            stroke="white" stroke-width="0.857143"
-                                                            stroke-linecap="round" stroke-linejoin="round"></path>
-                                                    </svg>
-                                                    Популярное
-                                                </span>
-                                            @endif
-
-                                            @if ($service?->discount_price)
-                                                <span class="tg-listing-item-price-discount offer-btm shape-2"
-                                                    style="background-image: url('{{ asset('frontend/assets/img/shape/offter.png') }}')">{{ __('translate.Sale Offer') }}</span>
-                                            @endif
-
                                         </a>
+                                        @include('tourbooking::front.services.badges', ['service' => $service, 'class' => 'gs-sbadges--overlay', 'limit' => 2])
                                         <div class="tg-listing-2-price">
                                             {!! $service->price_display !!}
                                         </div>
