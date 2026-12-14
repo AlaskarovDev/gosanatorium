@@ -97,6 +97,13 @@
 
 <nav class="gssticky-nav" id="gssticky-nav">
 
+  <a href="#ekskursii" class="gssticky-item" onclick="gsScrollTo('ekskursii');return false;">
+    <div class="gssticky-icon">
+      <svg viewBox="0 0 24 24"><path d="M5 8h3l1.5-2h5L16 8h3c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-8c0-1.1.9-2 2-2zm7 10c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0-2c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+    </div>
+    <span class="gssticky-label">Экскурсии</span>
+  </a>
+
   <a href="#section-consultant" class="gssticky-item" onclick="gsScrollTo('section-consultant');return false;">
     <div class="gssticky-icon">
       <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
@@ -125,6 +132,13 @@
     <span class="gssticky-label">Направления</span>
   </a>
 
+  <a href="#section-reviews" class="gssticky-item" onclick="gsScrollTo('section-reviews');return false;">
+    <div class="gssticky-icon">
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-4.6 12.2L12 12.4l-3.4 1.8.65-3.8-2.75-2.7 3.8-.55L12 3.7l1.7 3.45 3.8.55-2.75 2.7.65 3.8z"/></svg>
+    </div>
+    <span class="gssticky-label">Отзывы</span>
+  </a>
+
   <a href="#section-map" class="gssticky-item" onclick="gsScrollTo('section-map');return false;">
     <div class="gssticky-icon">
       <svg viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
@@ -137,6 +151,13 @@
       <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
     </div>
     <span class="gssticky-label">FAQ</span>
+  </a>
+
+  <a href="#section-why" class="gssticky-item" onclick="gsScrollTo('section-why');return false;">
+    <div class="gssticky-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+    </div>
+    <span class="gssticky-label">Почему мы</span>
   </a>
 
   <a href="#section-akcii" class="gssticky-item" onclick="gsScrollTo('section-akcii');return false;">
@@ -155,7 +176,7 @@ function gsScrollTo(id){
 }
 (function(){
   var items=document.querySelectorAll('.gssticky-item');
-  var sections=['section-consultant', 'section-diseases', 'section-doctor', 'section-directions', 'section-faq', 'section-akcii'];
+  var sections=['ekskursii', 'section-consultant', 'section-diseases', 'section-doctor', 'section-directions', 'section-reviews', 'section-faq', 'section-akcii', 'section-map', 'section-why'];
   var nav=document.getElementById('gssticky-nav'),hero=document.querySelector('.tg-hero-static');
   function shown(){var lim=hero?hero.getBoundingClientRect().bottom:400;nav&&nav.classList.toggle('is-shown',lim<80);}
   shown();
