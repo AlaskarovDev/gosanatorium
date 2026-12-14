@@ -1,4 +1,4 @@
-<section class="gswhy-section">
+<section class="gswhy-section" id="section-why">
 <style>
 .gswhy-section{display:block!important;background:#ffffff!important;color:#1a2540!important;padding:80px 0!important;width:100%!important;font-family:'Poppins',sans-serif!important}
 .gswhy-container{display:block!important;max-width:1000px!important;margin:0 auto!important;padding:0 20px!important}
