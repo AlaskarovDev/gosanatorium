@@ -65,7 +65,7 @@
 
     {{-- Sticky side navigation --}}
 <style>
-.gssticky-nav{position:fixed!important;right:16px!important;top:calc(50% - 40px)!important;transform:translateY(-50%)!important;z-index:99999!important;display:flex!important;flex-direction:column!important;gap:6px!important;background:#fff!important;border-radius:12px!important;box-shadow:0 4px 24px rgba(0,0,0,0.12)!important;padding:10px 8px!important;max-height:calc(100vh - 280px)!important;overflow-y:auto!important;scrollbar-width:none!important}
+.gssticky-nav{position:fixed!important;right:16px!important;top:calc(50% - 40px)!important;transform:translateY(-50%)!important;z-index:99999!important;display:flex!important;flex-direction:column!important;gap:6px!important;background:#fff!important;border-radius:12px!important;box-shadow:0 4px 24px rgba(0,0,0,0.12)!important;padding:10px 8px!important;max-height:calc(100vh - 200px)!important;overflow-y:auto!important;scrollbar-width:none!important}
 .gssticky-nav::-webkit-scrollbar{display:none}
 .gssticky-item{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;cursor:pointer!important;padding:8px 6px!important;border-radius:8px!important;text-decoration:none!important;transition:background 0.2s!important;width:72px!important}
 .gssticky-item:hover{background:#f0faf8!important}
@@ -91,7 +91,8 @@
 .gssticky-item.active .gssticky-icon{background:rgba(255,255,255,.2)!important}
 .gssticky-item.active .gssticky-label{color:#fff!important}
 .gssticky-item:focus-visible{outline:2px solid #0f5f54!important;outline-offset:1px}
-@media(max-height:820px){.gssticky-nav{gap:1px!important;padding:6px!important}.gssticky-item{padding:4px!important;gap:3px!important}.gssticky-icon{width:28px!important;height:28px!important}.gssticky-label{font-size:11px!important}}
+@media(max-height:1000px){.gssticky-nav{gap:1px!important;padding:6px!important}.gssticky-item{padding:4px 3px!important;gap:3px!important}.gssticky-icon{width:28px!important;height:28px!important}.gssticky-icon svg{width:15px!important;height:15px!important}.gssticky-label{font-size:11px!important}}
+@media(max-height:820px){.gssticky-item{padding:3px!important;gap:2px!important}.gssticky-icon{width:24px!important;height:24px!important}.gssticky-icon svg{width:13px!important;height:13px!important}.gssticky-label{font-size:10.5px!important;line-height:1.15!important}}
 @media (prefers-reduced-motion:reduce){.gssticky-nav,.gssticky-label{transition:none}}
 </style>
 
