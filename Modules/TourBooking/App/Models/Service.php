@@ -401,13 +401,48 @@ public function getMinRoomPriceAttribute(): ?float
     }
 
     /**
+     * Owner request (15.12.2026): these 5★ sanatoriums show a 5.0 guest rating
+     * (yellow ★ on cards, compare table, akcii) wherever they have published reviews.
+     * Real review data is not changed; JSON-LD keeps the real average.
+     */
+    public const FIVE_STAR_RATING_SLUG_PARTS = [
+        'sairme-north', 'sairme-hotels', 'sairme-south', 'gashalti', 'chinar', 'lankaran-springs', 'garabagh',
+    ];
+
+    public static function isFiveStarRated(?string $slug): bool
+    {
+        if (! $slug) {
+            return false;
+        }
+        foreach (self::FIVE_STAR_RATING_SLUG_PARTS as $part) {
+            if (str_contains($slug, $part)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Rating to display: 5.0 for the owner's 5★ list (only when there is a real rating), otherwise the real average. */
+    public static function displayRating(?string $slug, $avg)
+    {
+        return ($avg !== null && (float) $avg > 0 && self::isFiveStarRated($slug)) ? 5.0 : $avg;
+    }
+
+    /** withAvg('activeReviews', 'rating') → active_reviews_avg_rating */
+    public function getActiveReviewsAvgRatingAttribute($value)
+    {
+        return self::displayRating($this->attributes['slug'] ?? null, $value);
+    }
+
+    /**
      * Get the computed average rating attribute.
      */
     protected function averageRating(): Attribute
     {
         return Attribute::make(
             get: function () {
-                return $this->reviews()->where('status', true)->avg('rating') ?? 0;
+                return self::displayRating($this->slug, $this->reviews()->where('status', true)->avg('rating') ?? 0);
             }
         );
     }

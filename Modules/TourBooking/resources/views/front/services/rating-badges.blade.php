@@ -7,6 +7,7 @@
         $realCount = \Modules\TourBooking\App\Models\Review::where('service_id', $service->id ?? 0)->where('status', true)->count();
         $realAvg = $realCount > 0 ? \Modules\TourBooking\App\Models\Review::where('service_id', $service->id)->where('status', true)->avg('rating') : null;
     }
+    $realAvg = \Modules\TourBooking\App\Models\Service::displayRating($service->slug ?? null, $realAvg);
     $useReal = (int) $realCount > 0 && $realAvg !== null;
     $rGeneral = $useReal ? number_format((float) $realAvg, 1) : null;
     $rCount = (int) $realCount;
