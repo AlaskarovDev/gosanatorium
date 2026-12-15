@@ -10,6 +10,7 @@
     $badge = !empty($item->badge_text) ? preg_replace('/^-(?=\d)/u', '−', trim($item->badge_text)) : null;
     // Rating only from published reviews (5-point scale)
     $rvAvg = $svc ? \Modules\TourBooking\App\Models\Review::where('service_id', $svc->id)->where('status', true)->avg('rating') : null;
+    $rvAvg = $svc ? \Modules\TourBooking\App\Models\Service::displayRating($svc->slug, $rvAvg) : $rvAvg;
     $rating = $rvAvg ? number_format((float) $rvAvg, 1) : null;
     $pct = $item->discount_label;
     $countdown = $ph ? null : $item->countdown_label;
