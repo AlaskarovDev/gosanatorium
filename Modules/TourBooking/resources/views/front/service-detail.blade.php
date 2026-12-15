@@ -3349,10 +3349,10 @@
 
                     @if($reviews->count() > 0)
                     <div class="hero__rating">
-                        <span class="hero__score">{{ number_format((float) $avgRating, 1) }}</span>
+                        <span class="hero__score">{{ number_format((float) \Modules\TourBooking\App\Models\Service::displayRating($service->slug, $avgRating), 1) }}</span>
                         <div class="hero__stars">
                             @foreach(range(1, 5) as $star)
-                                <i class="fa-solid fa-star @if($avgRating >= $star) active @endif"></i>
+                                <i class="fa-solid fa-star @if(\Modules\TourBooking\App\Models\Service::displayRating($service->slug, $avgRating) >= $star) active @endif"></i>
                             @endforeach
                         </div>
                         <span class="hero__reviews">
@@ -3750,10 +3750,10 @@
                         @if($reviews->count() > 0)
                             <div class="reviews-header">
                                 <div class="reviews-score">
-                                    <div class="reviews-score__number">{{ number_format($avgRating, 1) }}</div>
+                                    <div class="reviews-score__number">{{ number_format(\Modules\TourBooking\App\Models\Service::displayRating($service->slug, $avgRating), 1) }}</div>
                                     <div class="reviews-score__stars">
                                         @foreach(range(1, 5) as $star)
-                                            <i class="fa-solid fa-star" @if(round((float) $avgRating) < $star) style="opacity:.3" @endif></i>
+                                            <i class="fa-solid fa-star" @if(round((float) \Modules\TourBooking\App\Models\Service::displayRating($service->slug, $avgRating)) < $star) style="opacity:.3" @endif></i>
                                         @endforeach
                                     </div>
                                     <div class="reviews-score__count">{{ \Modules\TourBooking\App\Models\Review::countLabel($reviews->count()) }}</div>
