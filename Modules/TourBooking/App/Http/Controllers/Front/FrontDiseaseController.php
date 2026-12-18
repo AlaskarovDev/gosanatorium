@@ -211,7 +211,7 @@ final class FrontDiseaseController extends Controller
             'price_desc' => $list->sortBy(fn ($s) => [$priceOf($s) === null ? 1 : 0, -($priceOf($s) ?? 0)]),
             'rating'     => $list->sortBy(fn ($s) => [-(float) ($s->active_reviews_avg_rating ?? 0), -(int) $s->active_reviews_count]),
             'new'        => $list->sortByDesc(fn ($s) => (string) $s->created_at),
-            default      => $list->sortBy(fn ($s) => [-(int) ($s->sort_weight ?? 0), -(int) $s->active_reviews_count, (string) ($s->translation?->title ?? $s->title)]),
+            default      => $list->sortBy(fn ($s) => [sanatoriumPriorityRank($s), -(int) ($s->sort_weight ?? 0), -(int) $s->active_reviews_count, (string) ($s->translation?->title ?? $s->title)]),
         };
         $list = $list->values();
 

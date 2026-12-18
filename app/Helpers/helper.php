@@ -443,12 +443,34 @@ function destinations()
  */
 function homePinnedServiceSlugs(): array
 {
-    return [
-        'sairme-hotels-and-resorts-2026',   // Sairme South (Sairme Hotels & Resorts)
-        'borjomi-palace-sanatoriy-2026',
+    return array_values(array_unique(array_merge(prioritySanatoriumSlugs(), [
         'gold-naftalan-hotel-spa-2026',
         'gashalti-health-hotel-naftalan-2026',
+    ])));
+}
+
+/**
+ * Georgian sanatoriums the site owner promotes first (sales focus, Dec 2026), in this order.
+ * Shown first on the homepage, in the catalog and resort lists (default sort) with a «Рекомендуем» badge.
+ */
+function prioritySanatoriumSlugs(): array
+{
+    return [
+        'ensana-sairme-north-5-sanatoriy-sairme-gruziya-2026', // Sairme North
+        'sairme-hotels-and-resorts-2026',                      // Sairme South
+        'legends-tskaltubo-spa-resort',
+        'prometheus-tskaltubo-sanatoriy-2026',
+        'borjomi-palace-sanatoriy-2026',
+        'borjomi-likani-health-spa-centre',
     ];
+}
+
+/** Position in prioritySanatoriumSlugs() (0..5) or PHP_INT_MAX for the rest; used as the first sort key. */
+function sanatoriumPriorityRank($service): int
+{
+    $i = array_search((string) ($service?->slug ?? ''), prioritySanatoriumSlugs(), true);
+
+    return $i === false ? PHP_INT_MAX : (int) $i;
 }
 
 function popularServices($count = 16, $isPagination = false)
@@ -605,6 +627,9 @@ if (!function_exists('gscardBadges')) {
         }
         if (empty($list) && $service?->is_featured == 1) {
             $list[] = 'Популярное';
+        }
+        if (sanatoriumPriorityRank($service) !== PHP_INT_MAX) {
+            $list = array_values(array_unique(array_merge(['Рекомендуем'], $list)));
         }
         return $list;
     }
