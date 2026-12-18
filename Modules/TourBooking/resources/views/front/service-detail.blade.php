@@ -3311,7 +3311,7 @@
     <section class="hero" id="section-hero">
         <div class="hero__media">
             @if(isset($thumbnails[0]))
-                <img {!! img_attrs($thumbnails[0]->file_path, \App\Helpers\ResponsiveImage::serviceAlt($service), ['sizes' => '100vw', 'priority' => true]) !!}>
+                <img {!! img_attrs($thumbnails[0]->file_path, \App\Helpers\ResponsiveImage::serviceAlt($service, $thumbnails[0]->caption), ['sizes' => '100vw', 'priority' => true]) !!}>
             @else
                 <img src="{{ asset('frontend/assets/img/shape/placeholder.png') }}" alt="">
             @endif

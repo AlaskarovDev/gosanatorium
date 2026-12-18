@@ -51,6 +51,24 @@ final class ServiceMedia extends Model
     }
 
     /**
+     * Caption used as alt text: a curated description from config/media_captions.php wins,
+     * otherwise the caption stored in the DB.
+     */
+    public function getCaptionAttribute($value): ?string
+    {
+        $path = ltrim((string) ($this->attributes['file_path'] ?? ''), '/');
+        static $map = null;
+        if ($map === null) {
+            // read the file directly: works even when the server has a cached config
+            $file = config_path('media_captions.php');
+            $map = is_file($file) ? (array) require $file : [];
+        }
+        $curated = $path !== '' ? ($map[$path] ?? null) : null;
+
+        return $curated ?? $value;
+    }
+
+    /**
      * Get the service that this media belongs to.
      */
     public function service(): BelongsTo
