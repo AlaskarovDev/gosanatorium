@@ -336,6 +336,7 @@ final class FromPrice
                 ->where('free_nights', '>', 0)
                 ->whereDate('end_date', '>=', self::today()->toDateString())
                 ->get()
+                ->filter(fn (ServiceFreeNightOffer $offer) => $offer->bookable())
                 ->groupBy('service_id');
         } catch (\Throwable) {
             return collect();

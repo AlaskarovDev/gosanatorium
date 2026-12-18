@@ -547,6 +547,9 @@ final class RoomPricing
     private function offerQuote(ServiceRoom $room, CarbonInterface $checkIn, int $nights, int $adults, int $children, ServiceFreeNightOffer $offer, array $ages = []): ?array
     {
         $grid = $this->grid($room);
+        $tiers = $this->tiers($room);
+        // Length-of-stay tiers (e.g. Maricel 3–5 / 7–10 / 11+ nights): the tier of the paid nights (7+1 → 7 nights).
+        $paidNights = max(1, $nights - $offer->free_nights);
         $ratio = self::ratioFor($room);
         $priceKey = $offer->price_season_id && isset($grid[$offer->price_season_id]) ? $offer->price_season_id : null;
         $priceSeason = $priceKey ? $this->seasons->get($priceKey) : null;
@@ -561,7 +564,11 @@ final class RoomPricing
             $season = $priceKey ? $priceSeason : $this->seasonForDate($night, (int) $room->service_id);
             $key = $priceKey ?? ($season ? $season->id : self::BASE);
             $split = $children > 0 ? $this->childSplit($room, $key, $adults, $ages, $nights) : null;
-            $list = $grid[$key][$split[0] ?? $adults] ?? null;
+            $tier = self::tierPrice($tiers, $key, $split[0] ?? $adults, $paidNights);
+            if ($tier === false) {
+                return null;
+            }
+            $list = $tier ?? ($grid[$key][$split[0] ?? $adults] ?? null);
             if ($list === null) {
                 return null;
             }
@@ -572,7 +579,8 @@ final class RoomPricing
                     $childPriced = false;
                 }
             } elseif ($children > 0) {
-                $one = $grid[$key][self::CHILD] ?? $grid[self::BASE][self::CHILD] ?? null;
+                $childTier = self::tierPrice($tiers, $key, self::CHILD, $paidNights);
+                $one = is_float($childTier) ? $childTier : ($grid[$key][self::CHILD] ?? $grid[self::BASE][self::CHILD] ?? null);
                 if ($one === null) {
                     $childPriced = false;
                 } else {
