@@ -130,6 +130,7 @@
 </div></div>
 <div class="gstd-panel" id="gstd-included">
 <h2 class="gstd-section-title">Что включено в тур</h2>
+@include('tourbooking::front.services.transfer-notice', ['service' => $service])
 @if(str_contains((string) ($service->slug ?? ''), 'park-naftalan'))
 <div class="gs-infection-notice" role="note">⚠️ <strong>Анализы на инфекции (гепатит и др.) — 15 AZN дополнительно для каждого гостя.</strong> Обязательно для всех.</div>
 @endif
