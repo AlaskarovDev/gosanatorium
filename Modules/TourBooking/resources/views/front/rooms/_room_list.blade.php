@@ -122,7 +122,7 @@
                     <div class="rc-counter"><span class="rc-counter-cur">1</span> / {{ count($allImages) }}</div>
                     <div class="rc-thumbs">
                         @foreach($allImages as $ti => $tu)
-                            <button type="button" class="rc-thumb {{ $ti === 0 ? 'active' : '' }}" aria-label="{{ $ti + 1 }}" onclick="rcGalleryGo(this, {{ $ti }})"><img src="{{ $tu }}" alt="" loading="lazy"></button>
+                            <button type="button" class="rc-thumb {{ $ti === 0 ? 'active' : '' }}" aria-label="{{ $ti + 1 }}" onclick="rcGalleryGo(this, {{ $ti }})"><img src="{{ $tu }}" alt="{{ $roomName }} — фото {{ $ti + 1 }}" loading="lazy"></button>
                         @endforeach
                     </div>
                     <button type="button" class="rc-gal-btn rc-gal-prev" aria-label="Назад" onclick="rcGallery(this, -1)"><i class="fa-solid fa-chevron-left"></i></button>
