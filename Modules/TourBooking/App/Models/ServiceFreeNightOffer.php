@@ -19,13 +19,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $pay_nights
  * @property int $free_nights
  * @property int|null $price_season_id
+ * @property \Carbon\Carbon|null $book_until last day the offer can be booked (Maricel: bookings until 31 Dec), null = no limit
  * @property bool $status
  */
 final class ServiceFreeNightOffer extends Model
 {
     protected $table = 'service_free_night_offers';
 
-    protected $fillable = ['service_id', 'start_date', 'end_date', 'pay_nights', 'free_nights', 'price_season_id', 'with_date_discount', 'note', 'status'];
+    protected $fillable = ['service_id', 'start_date', 'end_date', 'pay_nights', 'free_nights', 'price_season_id', 'with_date_discount', 'book_until', 'note', 'status'];
 
     protected $casts = [
         'service_id'      => 'integer',
@@ -36,6 +37,7 @@ final class ServiceFreeNightOffer extends Model
         'price_season_id' => 'integer',
         'status'          => 'boolean',
         'with_date_discount' => 'boolean',
+        'book_until'      => 'date',
     ];
 
     public function service(): BelongsTo
@@ -49,10 +51,19 @@ final class ServiceFreeNightOffer extends Model
         if (! $this->status || $this->free_nights < 1 || $nights < $this->pay_nights + $this->free_nights) {
             return false;
         }
+        if (! $this->bookable()) {
+            return false;
+        }
         $first = $checkIn->toDateString();
         $last = $checkIn->copy()->addDays($nights - 1)->toDateString();
 
         return $this->start_date->toDateString() <= $first && $this->end_date->toDateString() >= $last;
+    }
+
+    /** Can still be booked today (Baku time): book_until is empty or not passed yet. */
+    public function bookable(): bool
+    {
+        return $this->book_until === null || $this->book_until->toDateString() >= now('Asia/Baku')->toDateString();
     }
 
     /** «Акция 6+1: 1 ночь в подарок» */
