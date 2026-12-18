@@ -1852,3 +1852,7 @@ html body .bl-page .tg-blog-post-item { margin-bottom: 18px !important; }
   html body .ab-hero__title, html body .ct-hero__title, html body .bl-hero__title, html body .gsspecials-hero h1 { font-size: 28px !important; }
   html body .ab-hero__sub, html body .ct-hero__sub, html body .bl-hero__sub, html body .gsspecials-hero p { font-size: 15px !important; }
 }
+
+/* Free transfer note on the sanatorium page */
+.gs-transfer-notice { display:flex; align-items:flex-start; gap:10px; background:#ecfdf5; border:1px solid #a7f3d0; border-left:4px solid #059669; color:#065f46; border-radius:8px; padding:12px 14px; margin:0 0 16px; font-size:14px; line-height:1.5; }
+.gs-transfer-notice__icon { font-size:18px; line-height:1.2; flex-shrink:0; }
