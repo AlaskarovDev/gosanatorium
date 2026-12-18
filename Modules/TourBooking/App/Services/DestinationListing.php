@@ -152,6 +152,7 @@ final class DestinationListing
             'price_desc' => $list->sortByDesc(fn (Service $s) => (float) $s->gs_from_price),
             'rating' => $list->sortByDesc(fn (Service $s) => [round((float) $s->active_reviews_avg_rating, 2), (int) $s->active_reviews_count]),
             default => $list->sortByDesc(fn (Service $s) => [
+                -sanatoriumPriorityRank($s),
                 (int) $s->is_popular + (int) $s->is_featured,
                 (int) $s->active_reviews_count,
                 round((float) $s->active_reviews_avg_rating, 2),
