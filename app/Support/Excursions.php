@@ -6,8 +6,8 @@ namespace App\Support;
 
 /**
  * «Экскурсии»: day tours for sanatorium guests in Azerbaijan and Georgia (/ekskursii, /ekskursii/{slug}).
- * Programs are a first draft written from well-known sights; price, start time and what is included
- * will be filled in by the site owner (price = null shows «Цена по запросу»).
+ * Content is edited in the admin panel («Экскурсии») and saved to storage/app/excursions.json;
+ * defaults() is the built-in starting list used until the first save (price = null shows «Цена по запросу»).
  * Images: public/frontend/assets/img/excursions/{name}.webp (+ {name}-sm.webp for cards).
  * Pixabay photos need no credit; Wikimedia Commons photos carry 'credit' and it is shown under the gallery.
  */
@@ -26,7 +26,7 @@ final class Excursions
      *     tips: array<int, string>, credits: array<int, string>, match: array<int, string>
      * }>
      */
-    public static function all(): array
+    public static function defaults(): array
     {
         return [
             'baku-obzornaya' => [
@@ -241,6 +241,112 @@ final class Excursions
         ];
     }
 
+    /** Where the admin panel keeps the excursions (storage/ is never touched by the FTP deploy). */
+    public static function storePath(): string
+    {
+        return storage_path('app/excursions.json');
+    }
+
+    /** @var array<string, array<string, mixed>>|null */
+    private static ?array $cache = null;
+
+    /**
+     * Every excursion, hidden ones included, in display order (admin panel).
+     * Until the first save in the admin panel the built-in list from defaults() is used.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function stored(): array
+    {
+        if (self::$cache !== null) {
+            return self::$cache;
+        }
+
+        $items = null;
+        $path = self::storePath();
+        if (is_file($path)) {
+            $json = json_decode((string) file_get_contents($path), true);
+            if (is_array($json)) {
+                $items = $json;
+            }
+        }
+        if ($items === null) {
+            $items = self::defaults();
+        }
+
+        $out = [];
+        foreach ($items as $slug => $e) {
+            if (! is_array($e)) {
+                continue;
+            }
+            $out[(string) $slug] = self::normalize($e);
+        }
+
+        return self::$cache = $out;
+    }
+
+    /** @param array<string, array<string, mixed>> $items */
+    public static function save(array $items): void
+    {
+        $path = self::storePath();
+        if (is_file($path)) {
+            @copy($path, $path . '.bak');
+        }
+        $json = json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        $tmp = $path . '.tmp';
+        file_put_contents($tmp, $json, LOCK_EX);
+        rename($tmp, $path);
+        self::$cache = null;
+    }
+
+    /**
+     * Fills missing keys so the views always get the same shape.
+     *
+     * @param array<string, mixed> $e
+     * @return array<string, mixed>
+     */
+    public static function normalize(array $e): array
+    {
+        $list = fn ($v) => array_values(array_filter(array_map('strval', is_array($v) ? $v : []), fn ($x) => trim($x) !== ''));
+        $program = [];
+        foreach ((array) ($e['program'] ?? []) as $p) {
+            if (is_array($p) && (trim((string) ($p['h'] ?? '')) !== '' || trim((string) ($p['t'] ?? '')) !== '')) {
+                $program[] = ['h' => (string) ($p['h'] ?? ''), 't' => (string) ($p['t'] ?? '')];
+            }
+        }
+        $price = isset($e['price']) && trim((string) $e['price']) !== '' ? (string) $e['price'] : null;
+
+        return [
+            'country' => isset(self::COUNTRIES[$e['country'] ?? '']) ? $e['country'] : 'az',
+            'title' => (string) ($e['title'] ?? ''),
+            'city' => (string) ($e['city'] ?? ''),
+            'hours' => max(1, (int) ($e['hours'] ?? 1)),
+            'start' => (string) ($e['start'] ?? ''),
+            'for' => (string) ($e['for'] ?? ''),
+            'price' => $price,
+            'tagline' => (string) ($e['tagline'] ?? ''),
+            'lead' => (string) ($e['lead'] ?? ''),
+            'image' => (string) ($e['image'] ?? ''),
+            'gallery' => $list($e['gallery'] ?? []),
+            'highlights' => $list($e['highlights'] ?? []),
+            'program' => $program,
+            'tips' => $list($e['tips'] ?? []),
+            'credits' => $list($e['credits'] ?? []),
+            'match' => array_map('mb_strtolower', $list($e['match'] ?? [])),
+            'active' => (bool) ($e['active'] ?? true),
+        ];
+    }
+
+    /**
+     * Excursions shown on the site (hidden ones removed).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function all(): array
+    {
+        return array_filter(self::stored(), fn (array $e) => $e['active']);
+    }
+
     /** @return array<string, mixed>|null */
     public static function find(string $slug): ?array
     {
@@ -255,6 +361,14 @@ final class Excursions
 
     public static function img(string $name, bool $small = false): string
     {
+        if ($name === '') {
+            return asset('frontend/assets/img/excursions/baku-4' . ($small ? '-sm' : '') . '.webp');
+        }
+        // Photos uploaded in the admin panel are stored as a full path under public/uploads.
+        if (str_starts_with($name, 'uploads/')) {
+            return asset($name);
+        }
+
         return asset('frontend/assets/img/excursions/' . $name . ($small ? '-sm' : '') . '.webp');
     }
 

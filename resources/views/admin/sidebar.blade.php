@@ -858,6 +858,22 @@
                     </a>
                 </li>
 
+                <li class="{{ Route::is('admin.excursions.*') ? 'active' : '' }}"><a class="collapsed"
+                        href="{{ route('admin.excursions.index') }}">
+                        <span class="menu-bar__text">
+                            <span class="crancy-menu-icon crancy-svg-icon__v1">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 21C12 21 5 14.5 5 9.5C5 5.9 8.1 3 12 3C15.9 3 19 5.9 19 9.5C19 14.5 12 21 12 21Z" stroke="currentColor" stroke-width="1.5"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.5" />
+                                </svg>
+                            </span>
+                            <span class="menu-bar__name">🧭 Экскурсии</span>
+                        </span>
+                    </a>
+                </li>
+
                 <li class="{{ Route::is('admin.naftalan-products.*') ? 'active' : '' }}"><a class="collapsed"
                         href="{{ route('admin.naftalan-products.index') }}">
                         <span class="menu-bar__text">

@@ -303,6 +303,14 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin'], function () {
         Route::post('naftalan-products/{naftalanProduct}/toggle', [App\Http\Controllers\Admin\NaftalanProductController::class, 'toggleActive'])
             ->name('naftalan-products.toggle');
 
+        // Excursions (everything on /ekskursii, the home block and sanatorium pages)
+        Route::resource('excursions', App\Http\Controllers\Admin\ExcursionController::class)->except(['show'])
+            ->where(['excursion' => '[a-z0-9-]+']);
+        Route::post('excursions/{excursion}/toggle', [App\Http\Controllers\Admin\ExcursionController::class, 'toggle'])
+            ->where('excursion', '[a-z0-9-]+')->name('excursions.toggle');
+        Route::post('excursions/{excursion}/move', [App\Http\Controllers\Admin\ExcursionController::class, 'move'])
+            ->where('excursion', '[a-z0-9-]+')->name('excursions.move');
+
         // Akcii (promotions)
         Route::resource('akcii', App\Http\Controllers\Admin\AkciiController::class);
 
