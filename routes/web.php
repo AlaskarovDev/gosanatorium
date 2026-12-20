@@ -317,6 +317,11 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin'], function () {
         // Georgia page /hotels/gruziya: texts, resort one-liners, FAQ, lead form heading
         Route::get('georgia-hub', [App\Http\Controllers\Admin\GeorgiaHubController::class, 'edit'])->name('georgia-hub.edit');
         Route::put('georgia-hub', [App\Http\Controllers\Admin\GeorgiaHubController::class, 'update'])->name('georgia-hub.update');
+        // Georgian catalog: price segments, «Создать по шаблону» (sanatorium), new Georgian resort in one step
+        Route::get('georgia-catalog', [App\Http\Controllers\Admin\GeorgiaCatalogController::class, 'index'])->name('georgia-catalog.index');
+        Route::put('georgia-catalog/segments', [App\Http\Controllers\Admin\GeorgiaCatalogController::class, 'segments'])->name('georgia-catalog.segments');
+        Route::post('georgia-catalog/sanatorium', [App\Http\Controllers\Admin\GeorgiaCatalogController::class, 'createSanatorium'])->name('georgia-catalog.sanatorium');
+        Route::post('georgia-catalog/resort', [App\Http\Controllers\Admin\GeorgiaCatalogController::class, 'createResort'])->name('georgia-catalog.resort');
 
         // Akcii (promotions)
         Route::resource('akcii', App\Http\Controllers\Admin\AkciiController::class);

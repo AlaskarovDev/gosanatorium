@@ -703,6 +703,7 @@
                     <div class="crancy-body">
                         <div class="crancy-dsinner">
                             {{-- ==================== MAIN SERVICE FORM START ==================== --}}
+                            @include('tourbooking::admin.services._georgia_checklist', ['service' => $service])
                             <div id="serviceEditNav" role="tablist"></div>
 
                             <form id="serviceForm"
@@ -829,6 +830,19 @@
 <div class="col-lg-4 col-md-6 col-12"><div class="crancy__item-form--group mg-top-form-20"><label class="crancy__item-label">Цена «от» указана</label>
 <select class="crancy__item-input" name="price_basis">@foreach (\Modules\TourBooking\App\Services\FromPrice::bases() as $fpKey => $fpLabel)<option value="{{ $fpKey }}" @selected($fpBasis === $fpKey)>{{ $fpLabel }}</option>@endforeach</select>
 <small class="d-block mt-1 text-muted" id="fp-current">Сейчас на сайте: от {{ $fpPrice !== null ? currency($fpPrice) : '—' }} — берётся из «Pricing Details» (если пусто — самая низкая цена номеров). В текстах можно писать {min_price}.</small></div></div>
+@endif
+@if (\App\Support\PriceSegment::columnReady())
+@php
+    $psPer = \App\Support\PriceSegment::perPerson($service);
+    $psAuto = \App\Support\PriceSegment::auto($psPer);
+    $psCur = old('price_segment', \App\Support\PriceSegment::manual($service) ?? '');
+@endphp
+<div class="col-lg-4 col-md-6 col-12"><div class="crancy__item-form--group mg-top-form-20"><label class="crancy__item-label">Ценовой сегмент</label>
+<select class="crancy__item-input" name="price_segment">
+<option value="">Автоматически{{ $psAuto ? ' (' . \App\Support\PriceSegment::label($psAuto) . ')' : ' (нет цены)' }}</option>
+@foreach (\App\Support\PriceSegment::labels() as $psKey => $psLabel)<option value="{{ $psKey }}" @selected($psCur === $psKey)>{{ $psLabel }} — вручную</option>@endforeach
+</select>
+<small class="d-block mt-1 text-muted">Автоматически по цене «от» с человека за ночь при 2 гостях{{ $psPer !== null ? ' (сейчас $' . rtrim(rtrim(number_format($psPer, 2, '.', ''), '0'), '.') . ')' : '' }}: Эконом {{ \App\Support\PriceSegment::rangeText('econom') }}, Комфорт {{ \App\Support\PriceSegment::rangeText('comfort') }}, Премиум {{ \App\Support\PriceSegment::rangeText('premium') }}. Пороги — «🇬🇪 Каталог Грузии».</small></div></div>
 @endif
 <div class="col-lg-4 col-md-6 col-12"><div class="crancy__item-form--group mg-top-form-20"><label class="crancy__item-label">Минимальный срок лечения, ночей</label>
 <input class="crancy__item-input" type="number" min="1" max="60" name="min_stay_nights" placeholder="1" value="{{ old('min_stay_nights', $service->min_stay_nights) }}"></div></div>

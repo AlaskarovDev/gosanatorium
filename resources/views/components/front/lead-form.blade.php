@@ -3,7 +3,8 @@
     Params (all optional): $lfType (contact|consult|excursion), $lfId, $lfTitle, $lfSub, $lfButton,
     $lfServiceId (preselected sanatorium), $lfDark (bool, light text on dark background),
     $lfExcursions (slug => title: shows excursion + people selects, sanatorium becomes «Где вы отдыхаете»), $lfExcursion (preselected slug),
-    $lfGeorgia (bool: Georgia page form — dates, budget, diagnosis instead of sanatorium + message; marked «Направление: Грузия»).
+    $lfGeorgia (bool: Georgia page form — dates, budget, diagnosis instead of sanatorium + message; marked «Направление: Грузия»),
+    $lfShort (bool, with $lfGeorgia: name, phone/WhatsApp, dates, budget only — no diagnosis), $lfPayload (label => value: hidden extra lines of the request).
 --}}
 @php
     $lfType = $lfType ?? 'contact';
@@ -24,6 +25,7 @@
         @if (! empty($lfTitle))<h3 class="gs-lf__title">{{ $lfTitle }}</h3>@endif
         @if (! empty($lfSub))<p class="gs-lf__sub">{{ $lfSub }}</p>@endif
         @if (! empty($lfGeorgia))<input type="hidden" name="payload[Направление]" value="Грузия">@endif
+        @foreach ((array) ($lfPayload ?? []) as $lfPk => $lfPv)<input type="hidden" name="payload[{{ $lfPk }}]" value="{{ $lfPv }}">@endforeach
 
         <div class="gs-lf__row">
             <div class="gs-lf__field">
@@ -81,10 +83,12 @@
                 <input id="{{ $lfId }}-budget" type="text" name="payload[Бюджет]" maxlength="120" placeholder="напр. до $1500 на двоих">
             </div>
         </div>
+        @if (empty($lfShort))
         <div class="gs-lf__field">
             <label for="{{ $lfId }}-diag">Диагноз или цель лечения <small>(необязательно)</small></label>
             <input id="{{ $lfId }}-diag" type="text" name="payload[Диагноз]" maxlength="300" placeholder="напр. гастрит, суставы, восстановление">
         </div>
+        @endif
         @else
         <div class="gs-lf__row">
             @if (empty($lfExcursions))

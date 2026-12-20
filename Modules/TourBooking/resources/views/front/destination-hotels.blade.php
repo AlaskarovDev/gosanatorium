@@ -97,6 +97,11 @@
             .gsd-actions .gsd-btn { flex: 1; }
             .gsd-intro, .gsd-seo { padding: 18px; }
         }
+        .gsd-few { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 32px; align-items: start; background: #fff; border: 1px solid #cdeee7; border-radius: 16px; padding: 28px; margin: 32px 0 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+        .gsd-few__title { font-size: 24px; line-height: 1.25; margin: 0 0 10px; color: #0f172a; text-transform: none; }
+        .gsd-few__sub { margin: 0; color: #475569; font-size: 16px; line-height: 1.6; }
+        .gsd-few .gs-lf { margin: 0; }
+        @media (max-width: 991px) { .gsd-few { grid-template-columns: 1fr; padding: 22px 18px; } .gsd-few__title { font-size: 21px; } }
     </style>
 @endpush
 
@@ -176,6 +181,20 @@
                     </select>
                 </div>
 
+                @if (count($f['segments'] ?? []) > 0)
+                    <div class="gsd-f">
+                        <label for="gsdSegment">Сегмент</label>
+                        <select id="gsdSegment" name="segment">
+                            <option value="">Все</option>
+                            @foreach (\App\Support\PriceSegment::labels() as $segKey => $segLabel)
+                                @if (isset($f['segments'][$segKey]) || $f['segment'] === $segKey)
+                                    <option value="{{ $segKey }}" @selected($f['segment'] === $segKey)>{{ $segLabel }} ({{ \App\Support\PriceSegment::rangeText($segKey) }})</option>
+                                @endif
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+
                 @if ($f['diseases']->isNotEmpty())
                     <div class="gsd-f">
                         <label for="gsdDisease">Лечение</label>
@@ -231,6 +250,24 @@
                         <p>Санатории этого направления скоро появятся.</p>
                         <a href="{{ $sanatoriyiUrl }}" class="gsd-btn" style="display:inline-flex;align-items:center">Все санатории</a>
                     @endif
+                </div>
+            @endif
+
+            {{-- «Мало вариантов»: Georgian resort with fewer than 4 sanatoriums → free selection request (Admin «Заявки» + Telegram, Georgian chat) --}}
+            @if ($isGeorgian && $totalCount < 4)
+                <div class="gsd-few" id="podbor">
+                    <div class="gsd-few__text">
+                        <h2 class="gsd-few__title">Не нашли подходящий вариант?</h2>
+                        <p class="gsd-few__sub">Подберём санаторий в {{ $resortCity }} под ваш бюджет — бесплатно. Менеджер свяжется в WhatsApp или по телефону, без предоплаты.</p>
+                    </div>
+                    @include('components.front.lead-form', [
+                        'lfType' => 'consult',
+                        'lfId' => 'gsd-few-lead',
+                        'lfButton' => 'Подобрать санаторий',
+                        'lfGeorgia' => true,
+                        'lfShort' => true,
+                        'lfPayload' => ['Курорт' => $resortCity, 'Блок' => 'Мало вариантов'],
+                    ])
                 </div>
             @endif
 

@@ -1879,3 +1879,10 @@ html body .bl-page .tg-blog-post-item { margin-bottom: 18px !important; }
 .tg-header__area .tg-header-contact-number a.gs-hphone { display: block; white-space: nowrap; line-height: 1.2; font-size: 15px !important; }
 .tg-header__area .tg-header-contact-number .gs-hphone .gs-hphone__city { display: inline !important; font-size: 12px !important; font-weight: 400; line-height: inherit; opacity: .85; letter-spacing: 0; }
 @media (max-width: 1499px) { .tg-header__area .tg-header-contact-number a.gs-hphone { font-size: 13px !important; } .tg-header__area .tg-header-contact-number .gs-hphone .gs-hphone__city { font-size: 11px !important; } }
+
+/* Price segment label «Эконом / Комфорт / Премиум» (cards, tables) */
+.gs-seg { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: .1px; white-space: nowrap; vertical-align: middle; background: #f1f5f9; color: #334155; }
+.gs-seg--econom { background: #e0f2fe; color: #075985; }
+.gs-seg--comfort { background: #dcfce7; color: #166534; }
+.gs-seg--premium { background: #fef3c7; color: #92400e; }
+.gscard-rating .gs-seg { margin-left: auto; }

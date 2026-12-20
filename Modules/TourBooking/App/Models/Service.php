@@ -112,6 +112,7 @@ final class Service extends Model
         'has_spa',
         'free_transfer',
         'sort_weight',
+        'price_segment',
     ];
 
     /**

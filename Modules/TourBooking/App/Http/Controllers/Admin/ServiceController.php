@@ -513,7 +513,7 @@ public function destroyRoom(ServiceRoom $room): RedirectResponse
     private function applyNumericDefaults(array $data, ?Service $service = null): array
     {
         // Room-search fields: drop them until the database update (migration) has added the columns
-        foreach (['min_stay_nights', 'meal_plan', 'price_basis', 'transfer_info', 'stars', 'pool_indoor', 'pool_outdoor', 'has_spa', 'free_transfer', 'sort_weight'] as $column) {
+        foreach (['min_stay_nights', 'meal_plan', 'price_basis', 'transfer_info', 'stars', 'pool_indoor', 'pool_outdoor', 'has_spa', 'free_transfer', 'sort_weight', 'price_segment'] as $column) {
             if (array_key_exists($column, $data) && ! \Illuminate\Support\Facades\Schema::hasColumn('services', $column)) {
                 unset($data[$column]);
             }
@@ -526,6 +526,10 @@ public function destroyRoom(ServiceRoom $room): RedirectResponse
             if (array_key_exists($column, $data) && ($data[$column] === '' || $data[$column] === null)) {
                 $data[$column] = null;
             }
+        }
+        // Price segment: empty = automatic by the «от» price
+        if (array_key_exists('price_segment', $data) && ! \App\Support\PriceSegment::isValid($data['price_segment'])) {
+            $data['price_segment'] = null;
         }
         if (array_key_exists('sort_weight', $data)) {
             $data['sort_weight'] = (int) ($data['sort_weight'] ?? 0);
@@ -599,6 +603,12 @@ public function destroyRoom(ServiceRoom $room): RedirectResponse
     unset($data['doctor_image']); // update-da köhnə şəkli saxla
 }
 
+        // A new Georgian sanatorium has no photos / rooms yet: it is created as a draft (template checklist on the edit page)
+        $georgianDraft = ! empty($data['status']) && \App\Support\GeorgiaTemplate::isGeorgianDestinationId($data['destination_id'] ?? null);
+        if ($georgianDraft) {
+            $data['status'] = false;
+        }
+
         // Save the service
         $service = $this->serviceRepository->create($data);
 
@@ -627,6 +637,9 @@ public function destroyRoom(ServiceRoom $room): RedirectResponse
 
         $notify_message = trans('translate.Created successfully');
         $notify_message = array('message' => $notify_message, 'alert-type' => 'success');
+        if ($georgianDraft) {
+            $notify_message = ['message' => 'Создано как черновик: заполните блоки из списка «Санаторий в Грузии», затем включите Status.', 'alert-type' => 'warning'];
+        }
 
         return redirect()->route('admin.tourbooking.services.edit', ['service' => $service->id, 'lang_code' => 'ru'])->with($notify_message);
     }
@@ -813,6 +826,14 @@ if ($request->hasFile('doctor_image')) {
                     $data['slug'] = 'service-' . $service->id;
                 }
             }
+            // Template «Санаторий в Грузии»: a Georgian sanatorium is not published while required blocks are empty
+            if (! empty($data['status']) && ! $service->status
+                && \App\Support\GeorgiaTemplate::isGeorgianDestinationId($data['destination_id'] ?? $service->destination_id)) {
+                $publishMissing = \App\Support\GeorgiaTemplate::missing($service, $data);
+                if ($publishMissing !== []) {
+                    $data['status'] = false;
+                }
+            }
             // Update the service
             $this->serviceRepository->update($service, $data);
         }
@@ -861,6 +882,13 @@ if ($request->hasFile('doctor_image')) {
         $this->serviceRepository->saveTranslation($service, $lang_code, $translationData);
 
         $service->syncSeasonPrices($request->input('season_prices'));
+
+        if (! empty($publishMissing)) {
+            return back()->with([
+                'message' => 'Сохранено как черновик: страница не опубликована, пока не заполнены: ' . implode('; ', $publishMissing) . '.',
+                'alert-type' => 'warning',
+            ]);
+        }
 
         $notify_message = trans('translate.Updated successfully');
         $notify_message = array('message' => $notify_message, 'alert-type' => 'success');

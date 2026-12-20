@@ -26,7 +26,16 @@ final class DestinationListing
         'price_asc' => 'Цена ↑',
         'price_desc' => 'Цена ↓',
         'rating' => 'Рейтинг',
+        'segment' => 'Сегмент',
     ];
+
+    /** Sorts offered on the page: «Сегмент» only on Georgian resorts (Georgian catalog task). */
+    public static function sortsFor(?Destination $destination): array
+    {
+        $georgian = $destination && \App\Support\GeorgiaInfo::isGeorgianText(trim(($destination->country ?? '') . ' ' . ($destination->name ?? '')));
+
+        return $georgian ? self::SORTS : array_diff_key(self::SORTS, ['segment' => true]);
+    }
 
     /** City name in the genitive case («Санатории Нафталана»). */
     private const GENITIVE = [
@@ -122,8 +131,12 @@ final class DestinationListing
         $pool = $request->boolean('pool');
         $transfer = $request->boolean('transfer');
         $disease = trim((string) $request->query('disease', ''));
+        $segment = (string) $request->query('segment', '');
+        if (! \App\Support\PriceSegment::isValid($segment)) {
+            $segment = '';
+        }
 
-        $list = $all->filter(function (Service $s) use ($min, $max, $rating, $pool, $transfer, $disease) {
+        $list = $all->filter(function (Service $s) use ($min, $max, $rating, $pool, $transfer, $disease, $segment) {
             $price = $s->gs_from_price;
             if ($min !== null && ($price === null || $price < $min)) {
                 return false;
@@ -143,6 +156,9 @@ final class DestinationListing
             if ($disease !== '' && !$s->diseases->contains('slug', $disease)) {
                 return false;
             }
+            if ($segment !== '' && \App\Support\PriceSegment::of($s) !== $segment) {
+                return false;
+            }
 
             return true;
         });
@@ -151,6 +167,11 @@ final class DestinationListing
             'price_asc' => $list->sortBy(fn (Service $s) => [$s->gs_from_price === null ? 1 : 0, (float) $s->gs_from_price]),
             'price_desc' => $list->sortByDesc(fn (Service $s) => (float) $s->gs_from_price),
             'rating' => $list->sortByDesc(fn (Service $s) => [round((float) $s->active_reviews_avg_rating, 2), (int) $s->active_reviews_count]),
+            // Эконом → Комфорт → Премиум, cheapest first inside a segment; no price at the end
+            'segment' => $list->sortBy(fn (Service $s) => [
+                \App\Support\PriceSegment::rank(\App\Support\PriceSegment::of($s)),
+                $s->gs_from_price === null ? PHP_FLOAT_MAX : (float) \App\Support\PriceSegment::perPerson($s),
+            ]),
             default => $list->sortByDesc(fn (Service $s) => [
                 -sanatoriumPriorityRank($s),
                 (int) $s->is_popular + (int) $s->is_featured,
@@ -174,7 +195,7 @@ final class DestinationListing
         return [
             'items' => $items,
             'all' => $all,
-            'active' => $min !== null || $max !== null || $rating !== null || $pool || $transfer || $disease !== '',
+            'active' => $min !== null || $max !== null || $rating !== null || $pool || $transfer || $disease !== '' || $segment !== '',
             'filters' => [
                 'sort' => $sort,
                 'price_min' => $min,
@@ -183,6 +204,12 @@ final class DestinationListing
                 'pool' => $pool,
                 'transfer' => $transfer,
                 'disease' => $disease,
+                'segment' => $segment,
+                // segment => number of sanatoriums of the page (only segments that exist)
+                'segments' => collect(\App\Support\PriceSegment::labels())
+                    ->map(fn ($label, $key) => $all->filter(fn (Service $s) => \App\Support\PriceSegment::of($s) === $key)->count())
+                    ->filter()
+                    ->all(),
                 'range_min' => $prices->isNotEmpty() ? (int) floor($prices->min()) : null,
                 'range_max' => $prices->isNotEmpty() ? (int) ceil($prices->max()) : null,
                 'diseases' => $all->flatMap(fn (Service $s) => $s->diseases)->unique('id')->sortBy('name')->values(),

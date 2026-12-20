@@ -951,7 +951,7 @@ final class FrontServiceController extends Controller
             'allServices' => $result['all'],
             'seo' => $seo,
             'faqItems' => method_exists($destination, 'faqItems') ? $destination->faqItems() : [],
-            'sorts' => \Modules\TourBooking\App\Services\DestinationListing::SORTS,
+            'sorts' => \Modules\TourBooking\App\Services\DestinationListing::sortsFor($destination),
             'facetLinks' => (function () use ($listing, $destination, $result) {
                 try {
                     $facets = new \Modules\TourBooking\App\Services\DestinationFacets($listing, $destination);
@@ -1003,7 +1003,7 @@ final class FrontServiceController extends Controller
             'allServices' => $all,
             'seo' => ['title' => $texts['title'], 'description' => $texts['description'], 'h1' => $texts['h1']],
             'faqItems' => $texts['faq'],
-            'sorts' => \Modules\TourBooking\App\Services\DestinationListing::SORTS,
+            'sorts' => \Modules\TourBooking\App\Services\DestinationListing::sortsFor($destination),
             'facet' => $current,
             'facetTexts' => $texts,
             'facetLinks' => $facets->available($all)->map(fn ($f) => $f + ['url' => $facets->url($f['slug'])]),

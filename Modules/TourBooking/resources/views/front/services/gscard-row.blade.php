@@ -38,6 +38,7 @@
         <div class="gsrow__body">
             <h2 class="gsrow__title"><a href="{{ $gsUrl }}">{{ $gsTitle }}</a></h2>
             <div class="gsrow__meta">
+                @include('partials.price-segment-badge', ['service' => $service])
                 @if ($gsStars > 0)
                     <span class="gsrow__hstars" aria-label="{{ $gsStars }} звезд{{ $gsStars === 1 ? 'а' : ($gsStars < 5 ? 'ы' : '') }}">@for ($gsI = 0; $gsI < $gsStars; $gsI++)<i class="fa-solid fa-star" aria-hidden="true"></i>@endfor</span>
                 @endif

@@ -100,6 +100,7 @@ final class FrontDiseaseController extends Controller
             'pool'           => $request->query('pool') === '1',
             'transfer'       => $request->query('transfer') === '1',
             'child_age'      => is_numeric($request->query('child_age')) ? max(0, min(17, (int) $request->query('child_age'))) : null,
+            'segment'        => \App\Support\PriceSegment::isValid((string) $request->query('segment')) ? (string) $request->query('segment') : '',
             'nights'         => in_array(strtolower(trim((string) $request->query('nights', ''))), ['7', '10', '14', '21', 'other'], true) ? strtolower(trim((string) $request->query('nights'))) : '',
         ];
         $sort = (string) $request->query('sort', 'popular');
@@ -111,7 +112,7 @@ final class FrontDiseaseController extends Controller
 
         $filtersActive = $f['disease'] !== '' || $f['country'] !== '' || $f['destination_id'] > 0 || $f['budget_min'] !== null
             || $f['budget_max'] !== null || $f['stars'] > 0 || $f['rating'] !== null || $f['pool'] || $f['transfer']
-            || $f['child_age'] !== null || $f['nights'] !== '';
+            || $f['child_age'] !== null || $f['nights'] !== '' || $f['segment'] !== '';
 
         $all = Service::where('status', true)
             ->with(['thumbnail', 'serviceType', 'translation', 'destination:id,name,country', 'diseases'])
@@ -140,7 +141,10 @@ final class FrontDiseaseController extends Controller
             // Priority country (admin «Приоритетная страна», e.g. Грузия) first, then A→Z
             'countries'    => $all->map(fn ($s) => trim((string) ($s->destination?->country ?? '')))->filter()->unique()
                 ->sortBy(fn ($c) => (isPriorityCountryText($c) ? '0' : '1') . mb_strtolower($c))->values(),
-            'destinations' => $all->map(fn ($s) => $s->destination)->filter()->unique('id')
+            // + new Georgian resorts without sanatoriums yet (Admin «🇬🇪 Каталог Грузии»)
+            'destinations' => $all->map(fn ($s) => $s->destination)->filter()
+                ->merge(\Modules\TourBooking\App\Models\Destination::whereIn('slug', array_column(nav_empty_georgian_resorts(), 'slug'))->get(['id', 'name', 'country', 'slug']))
+                ->unique('id')
                 ->sortBy(fn ($d) => (isPriorityCountryDestination($d) ? '0' : '1') . mb_strtolower((string) $d->name))
                 ->filter(fn ($d) => $countryMatches((string) $d->country))->values(),
             'diseases'     => Disease::visible()->ordered()->get(),
@@ -148,6 +152,9 @@ final class FrontDiseaseController extends Controller
             'price_max'    => $prices->isEmpty() ? 0 : (int) ceil($prices->max()),
             'sorts'        => $sorts,
             'has_stars'    => $all->contains(fn ($s) => (int) $s->stars > 0),
+            'segments'     => collect(\App\Support\PriceSegment::labels())
+                ->map(fn ($label, $key) => $all->filter(fn (Service $s) => \App\Support\PriceSegment::of($s) === $key)->count())
+                ->filter()->all(),
         ];
 
         // Hero: catalog facts and the resorts with the most sanatoriums (quick links)
@@ -181,6 +188,9 @@ final class FrontDiseaseController extends Controller
                 if ($f['budget_max'] !== null && $f['budget_max'] > 0 && $price > $f['budget_max']) {
                     return false;
                 }
+            }
+            if ($f['segment'] !== '' && \App\Support\PriceSegment::of($s) !== $f['segment']) {
+                return false;
             }
             if ($f['stars'] > 0 && (int) $s->stars < $f['stars']) {
                 return false;

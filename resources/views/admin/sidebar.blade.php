@@ -906,6 +906,21 @@
                     </a>
                 </li>
 
+                <li class="{{ Route::is('admin.georgia-catalog.*') ? 'active' : '' }}"><a class="collapsed"
+                        href="{{ route('admin.georgia-catalog.index') }}">
+                        <span class="menu-bar__text">
+                            <span class="crancy-menu-icon crancy-svg-icon__v1">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.5" />
+                                    <path d="M12 8V16M8 12H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            </span>
+                            <span class="menu-bar__name">🇬🇪 Каталог Грузии</span>
+                        </span>
+                    </a>
+                </li>
+
                 <li class="{{ Route::is('admin.naftalan-products.*') ? 'active' : '' }}"><a class="collapsed"
                         href="{{ route('admin.naftalan-products.index') }}">
                         <span class="menu-bar__text">
