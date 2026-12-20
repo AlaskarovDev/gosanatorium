@@ -3374,6 +3374,9 @@
                             <span class="hero__desk-basis">{{ $gsTopBasis }}</span>
                         </div>
                     @endif
+                    @if(\App\Support\GeorgiaInfo::isGeorgianService($service))
+                        @include('partials.georgia-price-note', ['service' => $service])
+                    @endif
                     <div class="hero__desk-btns">
                         <a href="{{ $gsTopRoomsUrl }}" class="hero__desk-btn hero__desk-btn--main"><i class="fa-regular fa-bed" aria-hidden="true"></i>Цены и номера</a>
                         <a href="{{ $gsTopWa }}" class="hero__desk-btn hero__desk-btn--wa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>WhatsApp</a>
@@ -3512,6 +3515,9 @@
     <section class="main-section">
         <div class="container">
             @include('tourbooking::front.services.summary-box')
+            @if(\App\Support\GeorgiaInfo::isGeorgianService($service))
+                @include('partials.georgia-price-note', ['service' => $service, 'gsGeoNoteClass' => 'gs-geo-note--mobile'])
+            @endif
             {{-- Task 34: «Когда ехать выгоднее?» --}}
             @php
                 // same basis as the «от» price; when the rooms have no price for it, the other basis
@@ -3661,6 +3667,11 @@
 
                     {{-- Task 27: medical disclaimer after the treatment section --}}
                     @include('partials.medical_disclaimer', ['gsDiscClass' => 'gs-med-disclaimer--card'])
+
+                    {{-- «Поездка в Грузию: важно знать» above the FAQ (Georgian sanatoriums) --}}
+                    @if(\App\Support\GeorgiaInfo::isGeorgianService($service))
+                        @include('partials.georgia-info-block', ['gsGeoClass' => 'gs-geo--card'])
+                    @endif
 
                     {{-- Itinerary --}}
                     @if($service?->itineraries && $service?->itineraries->count() > 0)
