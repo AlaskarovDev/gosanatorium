@@ -32,8 +32,12 @@
                                     </svg>
                                 </span>
                                 <div class="tg-header-contact-number d-none d-xl-block">
-                                    <span>{{ __('translate.Call Us') }}:</span>
-                                    <a href="tel:{{ $footer->phone }}">{{ $footer->phone }}</a>
+                                    {{-- 20.12.2026: both offices; Tbilisi first on Georgian pages --}}
+                                    <div class="gs-hphones">
+                                        @foreach (headerPhones() as $hp)
+                                            <a class="gs-hphone" href="tel:{{ $hp['tel'] }}">{{ $hp['text'] }} <span class="gs-hphone__city">({{ $hp['city'] }})</span></a>
+                                        @endforeach
+                                    </div>
                                     <button type="button" class="gs-cb-link" data-gs-callback>Заказать звонок</button>
                                 </div>
                             </div>
@@ -520,6 +524,9 @@
         border-color: #1648c0;
     }
 
+    .tg-header-contact-number .gs-hphones { display: flex; flex-direction: column; gap: 1px; }
+    .tg-header-contact-number .gs-hphone { white-space: nowrap; line-height: 1.25; }
+    .tg-header-contact-number .gs-hphone .gs-hphone__city { font-size: .82em; font-weight: 400; opacity: .8; }
     .tg-language-select:focus {
         background: #1648c0;
         border-color: #1648c0;

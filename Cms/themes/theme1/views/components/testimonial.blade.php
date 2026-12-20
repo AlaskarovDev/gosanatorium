@@ -7,6 +7,7 @@
 
     // country key => [flag, name]
     $gsreviewCountries = [
+        'ge' => ['🇬🇪', 'Грузия'], // 20.12.2026: Georgia first
         'uz' => ['🇺🇿', 'Узбекистан'],
         'ru' => ['🇷🇺', 'Россия'],
         'il' => ['🇮🇱', 'Израиль'],

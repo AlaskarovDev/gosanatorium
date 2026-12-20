@@ -137,8 +137,11 @@ final class FrontDiseaseController extends Controller
         // Filter options come from the real data
         $prices = $all->map(fn (Service $s) => \Modules\TourBooking\App\Services\FromPrice::for($s))->filter(fn ($p) => $p !== null && $p > 0);
         $options = [
-            'countries'    => $all->map(fn ($s) => trim((string) ($s->destination?->country ?? '')))->filter()->unique()->sort()->values(),
-            'destinations' => $all->map(fn ($s) => $s->destination)->filter()->unique('id')->sortBy('name')
+            // Priority country (admin «Приоритетная страна», e.g. Грузия) first, then A→Z
+            'countries'    => $all->map(fn ($s) => trim((string) ($s->destination?->country ?? '')))->filter()->unique()
+                ->sortBy(fn ($c) => (isPriorityCountryText($c) ? '0' : '1') . mb_strtolower($c))->values(),
+            'destinations' => $all->map(fn ($s) => $s->destination)->filter()->unique('id')
+                ->sortBy(fn ($d) => (isPriorityCountryDestination($d) ? '0' : '1') . mb_strtolower((string) $d->name))
                 ->filter(fn ($d) => $countryMatches((string) $d->country))->values(),
             'diseases'     => Disease::visible()->ordered()->get(),
             'price_min'    => $prices->isEmpty() ? 0 : (int) floor($prices->min()),

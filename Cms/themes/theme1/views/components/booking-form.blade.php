@@ -908,6 +908,7 @@
                 const parts = (name || '').replace(/\s+/g, ' ').trim().split(/\s+[-–—|]\s+|\s*\|\s*/).filter(Boolean);
                 return { region: parts[0] || name, country: parts.length > 1 ? parts[parts.length - 1] : '' };
             }
+            window.gsPriorityCountry = @json(priorityCountry());
             function gsSearchForm(serviceTypeId) {
                 return {
                     serviceTypeId: serviceTypeId || null,
@@ -924,7 +925,12 @@
                         // Yalnız bu tab-da sanatoriyası olan kurortlar/ölkələr göstərilsin
                         const used = new Set(this.services.map(x => String(x.destination_id)));
                         if (used.size) this.dests = this.dests.filter(x => used.has(String(x.id)));
-                        this.countries = [...new Set(this.dests.map(x => x.country).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
+                        // Priority country (admin «Приоритетная страна», e.g. Грузия) first, then A→Z;
+                        // regions: priority country's resorts first (Боржоми, Саирме, Цхалтубо), then the rest A→Z.
+                        const pc = (window.gsPriorityCountry || '').toLowerCase();
+                        const rank = c => (pc && (c || '').toLowerCase() === pc) ? 0 : 1;
+                        this.dests.sort((a, b) => rank(a.country) - rank(b.country) || (a.region || '').localeCompare(b.region || '', 'ru'));
+                        this.countries = [...new Set(this.dests.map(x => x.country).filter(Boolean))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'ru'));
                         const self = this;
                         const inEl = this.$el.querySelector('.gsrch-date-in');
                         const outEl = this.$el.querySelector('.gsrch-date-out');

@@ -9,6 +9,13 @@
             <!--Here Menu Will Come Automatically Via Javascript / Same Menu as in Header-->
         </div>
         
+        {{-- 20.12.2026: both phones (Baku, Tbilisi), clickable --}}
+        <div class="gs-mphones">
+            @foreach (headerPhones() as $hp)
+                <a class="gs-mphone" href="tel:{{ $hp['tel'] }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ $hp['text'] }} <span>({{ $hp['city'] }})</span></a>
+            @endforeach
+        </div>
+
         {{-- ========== SOCIAL CONTACT ICONS (Header ilə eyni) ========== --}}
         @php
             $phoneClean = $footer->phone ? preg_replace('/[^0-9]/', '', $footer->phone) : null;
@@ -27,6 +34,10 @@
 <div class="tgmobile__menu-backdrop"></div>
 
 <style>
+.gs-mphones { display: flex; flex-direction: column; gap: 8px; padding: 18px 25px 4px; }
+.gs-mphone { color: #14211b; font-weight: 700; font-size: 15px; text-decoration: none; }
+.gs-mphone i { color: var(--tg-theme-primary, #1a9e87); margin-right: 6px; }
+.gs-mphone span { font-weight: 400; color: #6b7a73; font-size: 13px; }
 .mobile-social-icons {
     display: flex;
     justify-content: center;

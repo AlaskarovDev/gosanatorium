@@ -658,6 +658,9 @@ class GlobalSettingController extends Controller
         $rules = [];
         foreach ($fields as $key => [$label, $default, $type]) {
             $rules[$key] = $type === 'textarea' ? 'nullable|string|max:3000' : 'nullable|string|max:255';
+            if ($type === 'select') {
+                $rules[$key] .= '|in:' . implode(',', array_keys($fields[$key][3] ?? []));
+            }
         }
         $rules['founded_year'] = 'required|integer|min:1990|max:' . date('Y');
         $request->validate($rules);
