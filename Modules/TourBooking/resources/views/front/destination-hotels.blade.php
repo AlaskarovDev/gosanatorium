@@ -223,6 +223,11 @@
                 </div>
             @endif
 
+            {{-- «Поездка в Грузию: важно знать» under the list of sanatoriums (Georgian resorts) --}}
+            @if (\App\Support\GeorgiaInfo::isGeorgianText(trim(($destination->country ?? '') . ' ' . ($destination->name ?? ''))))
+                @include('partials.georgia-info-block')
+            @endif
+
             {{-- Task 34: average of the sanatoriums' minimum prices per month --}}
             @php
                 $pcIds = $facetIds ?? \Modules\TourBooking\App\Models\Service::where('status', true)->where('destination_id', $destination->id)->pluck('id')->map(fn ($i) => (int) $i)->all();

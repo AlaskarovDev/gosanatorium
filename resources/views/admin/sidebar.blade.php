@@ -874,6 +874,22 @@
                     </a>
                 </li>
 
+                <li class="{{ Route::is('admin.georgia-info.*') ? 'active' : '' }}"><a class="collapsed"
+                        href="{{ route('admin.georgia-info.edit') }}">
+                        <span class="menu-bar__text">
+                            <span class="crancy-menu-icon crancy-svg-icon__v1">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.5" />
+                                    <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.5" />
+                                    <path d="M9 17H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            </span>
+                            <span class="menu-bar__name">🇬🇪 Поездка в Грузию</span>
+                        </span>
+                    </a>
+                </li>
+
                 <li class="{{ Route::is('admin.naftalan-products.*') ? 'active' : '' }}"><a class="collapsed"
                         href="{{ route('admin.naftalan-products.index') }}">
                         <span class="menu-bar__text">

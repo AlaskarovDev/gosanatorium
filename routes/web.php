@@ -311,6 +311,10 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin'], function () {
         Route::post('excursions/{excursion}/move', [App\Http\Controllers\Admin\ExcursionController::class, 'move'])
             ->where('excursion', '[a-z0-9-]+')->name('excursions.move');
 
+        // «Поездка в Грузию» block (insurance, visa, payment) on every Georgian page + payment methods per sanatorium
+        Route::get('georgia-info', [App\Http\Controllers\Admin\GeorgiaInfoController::class, 'edit'])->name('georgia-info.edit');
+        Route::put('georgia-info', [App\Http\Controllers\Admin\GeorgiaInfoController::class, 'update'])->name('georgia-info.update');
+
         // Akcii (promotions)
         Route::resource('akcii', App\Http\Controllers\Admin\AkciiController::class);
 
