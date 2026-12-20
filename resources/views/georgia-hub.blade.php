@@ -64,7 +64,7 @@
         .gh-region__more { color: #1a9e87; font-weight: 700; font-size: 14px; white-space: nowrap; }
 
         /* Comparison table */
-        .gh-cmp__wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+        .gh-cmp__wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
         .gh-cmp { width: 100%; min-width: 920px; border-collapse: collapse; font-size: 15px; }
         .gh-cmp th { background: #f1f5f9; color: #475569; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
         .gh-cmp td { padding: 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
