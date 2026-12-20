@@ -54,8 +54,8 @@
         if (!el || !window.L || el._gsInit) return;
         el._gsInit = true;
         var map = L.map(el, { scrollWheelZoom: false });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; участники OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 19
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Карта &copy; Esri, HERE, Garmin, &copy; участники OpenStreetMap', maxZoom: 16
         }).addTo(map);
         places.forEach(function (p) {
             L.tooltip({ permanent: true, direction: 'center', className: 'gs-rmap-place', interactive: false })
