@@ -1319,10 +1319,10 @@
 .gscon-crumbs a{color:#0d7a68;text-decoration:none}
 .gscon-crumbs span[aria-hidden]{margin:0 6px;color:#9ca3af}
 @media(max-width:767px){.gscon-hero{padding:110px 0 40px !important}.gscon-hero-label{font-size:11px !important;margin-bottom:14px !important}.gscon-hero-title{font-size:28px !important}.gscon-hero-subtitle{font-size:16px !important;margin-bottom:22px !important}.gscon-trust-pill{padding:8px 14px !important;font-size:13px !important}.gscon-example-tag{font-size:12px !important;padding:6px 10px !important}}
-.gscon-doctor{padding:80px 0 !important;background:#ffffff !important}
+.gscon-doctor{padding:72px 0 !important;background:#ffffff !important}
 .gscon-section-underline{width:60px !important;height:4px !important;background:linear-gradient(135deg,#1a9e87,#2ec4a9) !important;border-radius:2px !important;margin-bottom:16px !important}
 .gscon-section-label{font-size:13px !important;font-weight:700 !important;color:#1a9e87 !important;text-transform:uppercase !important;letter-spacing:2px !important;margin-bottom:8px !important}
-.gscon-section-title{font-size:34px !important;font-weight:800 !important;color:#1a1a2e !important;margin-bottom:40px !important;text-transform:none !important;letter-spacing:-0.5px !important}
+.gscon-section-title{font-size:34px !important;font-weight:800 !important;color:#1a1a2e !important;margin-bottom:28px !important;text-transform:none !important;letter-spacing:-0.5px !important}
 .gscon-doctor-card{background:#f8fafb !important;border-radius:24px !important;padding:48px !important;display:grid !important;grid-template-columns:280px 1fr !important;gap:48px !important;align-items:start !important}
 .gscon-doctor-photo{width:100% !important;border-radius:18px !important;object-fit:cover !important;aspect-ratio:3/4 !important;box-shadow:0 8px 32px rgba(0,0,0,0.12) !important}
 .gscon-doctor-name{font-size:26px !important;font-weight:800 !important;color:#1a1a2e !important;margin-bottom:6px !important;text-transform:none !important}
@@ -1334,11 +1334,12 @@
 .gscon-stat-lbl{font-size:12px !important;color:#6b7280 !important;line-height:1.4 !important;text-transform:none !important}
 .gscon-doctor-desc{font-size:15px !important;color:#4b5563 !important;line-height:1.7 !important;margin-bottom:24px !important;text-transform:none !important}
 .gscon-doctor-limits{font-size:13.5px !important;color:#4b5563 !important;line-height:1.6 !important;background:#f3f6f8 !important;border-left:3px solid #1a9e87 !important;border-radius:8px !important;padding:12px 14px !important;margin:-8px 0 20px !important;text-transform:none !important}
-.gscon-spec-list{display:flex !important;flex-wrap:wrap !important;gap:8px !important;margin-bottom:28px !important}
+.gscon-spec-list{display:flex !important;flex-wrap:wrap !important;gap:8px !important;margin-bottom:24px !important}
 .gscon-spec-tag{background:rgba(26,158,135,0.1) !important;border:1px solid rgba(26,158,135,0.25) !important;border-radius:8px !important;padding:6px 14px !important;font-size:13px !important;font-weight:600 !important;color:#1a9e87 !important;text-transform:none !important}
 .gscon-video-btn{display:inline-flex !important;align-items:center !important;gap:10px !important;padding:14px 28px !important;background:linear-gradient(135deg,#1a9e87,#2ec4a9) !important;color:#ffffff !important;font-size:15px !important;font-weight:700 !important;border-radius:50px !important;text-decoration:none !important;box-shadow:0 6px 20px rgba(26,158,135,0.35) !important;transition:all 0.3s !important;border:none !important;cursor:pointer !important}
-.gscon-form-section{padding:80px 0 !important;background:linear-gradient(135deg,#f0fdf9 0%,#e8f7f5 100%) !important}
-.gscon-form-wrap{background:#ffffff !important;border-radius:24px !important;padding:56px !important;box-shadow:0 8px 40px rgba(0,0,0,0.08) !important;max-width:760px !important;margin:0 auto !important}
+.gscon-form-section{padding:72px 0 !important;background:linear-gradient(135deg,#f0fdf9 0%,#e8f7f5 100%) !important}
+.gscon-form-wrap{max-width:680px !important;margin:0 auto !important}
+.gscon-form-wrap .gs-lf{border-radius:20px !important;padding:36px 40px !important;box-shadow:0 8px 40px rgba(15,23,42,0.08) !important}
 .gscon-form-grid{display:grid !important;grid-template-columns:1fr 1fr !important;gap:20px !important}
 .gscon-form-group{display:flex !important;flex-direction:column !important;gap:6px !important}
 .gscon-form-group.full{grid-column:1/-1 !important}
@@ -1354,7 +1355,7 @@
 .gscon-guarantee-row{display:flex !important;justify-content:center !important;gap:24px !important;margin-top:24px !important;flex-wrap:wrap !important}
 .gscon-guarantee-item{display:flex !important;align-items:center !important;gap:6px !important;font-size:13px !important;color:#6b7280 !important}
 .gscon-guarantee-item i{color:#1a9e87 !important}
-@media(max-width:768px){.gscon-hero-title{font-size:28px !important}.gscon-doctor-card{grid-template-columns:1fr !important;padding:32px 24px !important}.gscon-form-wrap{padding:32px 24px !important}}
+@media(max-width:768px){.gscon-hero-title{font-size:28px !important}.gscon-doctor{padding:48px 0 !important}.gscon-form-section{padding:48px 0 !important}.gscon-section-title{font-size:26px !important;margin-bottom:20px !important}.gscon-doctor-card{grid-template-columns:1fr !important;padding:24px 20px !important;gap:24px !important}.gscon-doctor-photo{max-width:240px !important;display:block !important;margin:0 auto !important}.gscon-doctor-name{text-align:center !important}.gscon-doctor-role,.gscon-doctor-edu{text-align:center !important}.gscon-doctor-stats{gap:8px !important}.gscon-stat-box{padding:14px 6px !important}.gscon-stat-num{font-size:20px !important}.gscon-form-wrap .gs-lf{padding:22px 18px !important}.gscon-video-btn{width:100% !important;justify-content:center !important}}
 @media(max-width:576px){.gscon-form-grid{grid-template-columns:1fr !important}}
 </style>
 @endpush
@@ -1796,9 +1797,9 @@
                         <div class="gscon-doctor-edu">Азербайджанский Медицинский Университет, 2006</div>
                         <div class="gscon-doctor-stats">
                             {{-- Audit 06.12.2026: no outcome claims («98% успешных») and no company years shown as the doctor's experience --}}
-                            <div class="gscon-stat-box"><div class="gscon-stat-num">5 000+</div><div class="gscon-stat-lbl">пациентов</div></div>
+                            <div class="gscon-stat-box"><div class="gscon-stat-num">5&nbsp;000+</div><div class="gscon-stat-lbl">пациентов</div></div>
                             <div class="gscon-stat-box"><div class="gscon-stat-num">0</div><div class="gscon-stat-lbl">плата за консультацию</div></div>
-                            <div class="gscon-stat-box"><div class="gscon-stat-num">15 мин</div><div class="gscon-stat-lbl">время ответа</div></div>
+                            <div class="gscon-stat-box"><div class="gscon-stat-num">15&nbsp;мин</div><div class="gscon-stat-lbl">время ответа</div></div>
                         </div>
                         <p class="gscon-doctor-desc">Специализируется на подборе санаторного лечения для пациентов с кожными заболеваниями — псориаз, экзема, атопический дерматит. Помогает найти оптимальный курорт с учётом диагноза, бюджета и предпочтений.</p>
                         <p class="gscon-doctor-limits"><strong>Что входит в консультацию:</strong> врач смотрит ваши диагнозы, выписки и анализы и советует санаторий и процедуры. Онлайн-консультация не ставит диагноз, не назначает лекарства и не заменяет очный приём лечащего врача. Окончательную программу лечения назначает врач санатория после осмотра.</p>
@@ -1809,23 +1810,14 @@
                             <span class="gscon-spec-tag">Нафталанотерапия</span>
                             <span class="gscon-spec-tag">Бальнеология</span>
                         </div>
-                        @if($custom_page->video_url)
-                        <button type="button" class="gscon-video-btn" data-bs-toggle="modal" data-bs-target="#videoModal"><i class="fas fa-play-circle"></i> Посмотреть видео</button>
+                        {{-- 20.12.2026: the YouTube «Посмотреть видео» button was removed (client request); the card leads to the form instead --}}
+                        @if($custom_page->show_consultation_form)
+                        <a href="#consultation-form" class="gscon-video-btn"><i class="fas fa-comment-medical"></i> Задать вопрос врачу</a>
                         @endif
                     </div>
                 </div>
             </div>
         </section>
-        @if($custom_page->video_url)
-        <div class="modal fade cp-modal" id="videoModal" tabindex="-1">
-            <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content">
-                    <button type="button" class="cp-modal__close" data-bs-dismiss="modal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-                    <div class="modal-body p-0"><div class="cp-video-wrap"><iframe id="videoIframe" src="" frameborder="0" allowfullscreen></iframe></div></div>
-                </div>
-            </div>
-        </div>
-        @endif
         @else
 
         <section class="def-content">
@@ -1953,7 +1945,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var pc = document.getElementById('phoneCodeDisplay');
     if (cs && pc) cs.addEventListener('change', function() { pc.textContent = this.options[this.selectedIndex].getAttribute('data-code'); });
 
-    var vu = "{{ $custom_page->video_url ?? '' }}";
+    var vu = "{{ $custom_page->slug == 'consultant' ? '' : ($custom_page->video_url ?? '') }}";
     var vm = document.getElementById('videoModal');
     var vi = document.getElementById('videoIframe');
     if (vm) {
