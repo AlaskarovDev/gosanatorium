@@ -39,6 +39,7 @@ class CompanyFacts
         'leads_email'         => ['Заявки с сайта: e-mail для уведомлений (пусто — основной e-mail)', '', 'text'],
         'telegram_bot_token'  => ['Заявки с сайта: токен Telegram-бота (от @BotFather; пусто — без Telegram)', '', 'text'],
         'telegram_chat_id'    => ['Заявки с сайта: ID Telegram-группы (напр. -1001234567890)', '', 'text'],
+        'telegram_chat_id_georgia' => ['Заявки по Грузии: дополнительный Telegram ID (напр. Рамиль; он должен сначала написать боту /start). Пусто — только в группу', '', 'text'],
         'lead_success_text'   => ['Текст после отправки заявки', 'Спасибо! Ответим в течение 15 минут в рабочее время ({working_hours}).', 'text'],
         'google_rating'       => ['Google: рейтинг (напр. 4.9; пусто — бейдж не показывается)', '', 'text'],
         'google_reviews'      => ['Google: количество отзывов', '', 'number'],

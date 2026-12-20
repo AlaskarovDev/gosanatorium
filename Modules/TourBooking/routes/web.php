@@ -560,6 +560,11 @@ Route::group(['prefix' => 'api/transfer', 'middleware' => ['web']], function () 
 | İki seqmentli olduğu üçün aşağıdakı tək-seqmentli /{slug} catch-all ilə
 | konflikt yaratmır, amma aydınlıq üçün ondan əvvəl qeydiyyatdan keçirilir.
 */
+// Georgia page «Санатории Грузии» (before /hotels/{slug}: «gruziya» is not a resort slug)
+Route::get('/hotels/gruziya', [\App\Http\Controllers\GeorgiaHubController::class, 'show'])
+    ->middleware(['web', 'HtmlSpecialchars', 'MaintenanceMode'])
+    ->name('front.tourbooking.hotels.georgia');
+
 // SEO landings «resort × facet»: /hotels/naftalan-azerbaydzhan/kozha, …/4-zvezdy, …/s-detmi
 Route::get('/hotels/{slug}/{facet}', [FrontServiceController::class, 'hotelsByDestinationFacet'])
     ->where(['slug' => '[a-z0-9-]+', 'facet' => '[a-z0-9-]+'])

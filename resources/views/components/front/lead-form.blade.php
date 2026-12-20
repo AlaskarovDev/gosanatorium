@@ -2,7 +2,8 @@
     Task 32: one lead form for the contact page and all «Бесплатная консультация» blocks.
     Params (all optional): $lfType (contact|consult|excursion), $lfId, $lfTitle, $lfSub, $lfButton,
     $lfServiceId (preselected sanatorium), $lfDark (bool, light text on dark background),
-    $lfExcursions (slug => title: shows excursion + people selects, sanatorium becomes «Где вы отдыхаете»), $lfExcursion (preselected slug).
+    $lfExcursions (slug => title: shows excursion + people selects, sanatorium becomes «Где вы отдыхаете»), $lfExcursion (preselected slug),
+    $lfGeorgia (bool: Georgia page form — dates, budget, diagnosis instead of sanatorium + message; marked «Направление: Грузия»).
 --}}
 @php
     $lfType = $lfType ?? 'contact';
@@ -22,6 +23,7 @@
         <input type="hidden" name="source_url" value="">
         @if (! empty($lfTitle))<h3 class="gs-lf__title">{{ $lfTitle }}</h3>@endif
         @if (! empty($lfSub))<p class="gs-lf__sub">{{ $lfSub }}</p>@endif
+        @if (! empty($lfGeorgia))<input type="hidden" name="payload[Направление]" value="Грузия">@endif
 
         <div class="gs-lf__row">
             <div class="gs-lf__field">
@@ -68,6 +70,22 @@
         </div>
         @endif
 
+        @if (! empty($lfGeorgia))
+        <div class="gs-lf__row">
+            <div class="gs-lf__field">
+                <label for="{{ $lfId }}-dates">Даты <small>(необязательно)</small></label>
+                <input id="{{ $lfId }}-dates" type="text" name="dates" maxlength="120" placeholder="напр. 10–24 марта">
+            </div>
+            <div class="gs-lf__field">
+                <label for="{{ $lfId }}-budget">Бюджет <small>(необязательно)</small></label>
+                <input id="{{ $lfId }}-budget" type="text" name="payload[Бюджет]" maxlength="120" placeholder="напр. до $1500 на двоих">
+            </div>
+        </div>
+        <div class="gs-lf__field">
+            <label for="{{ $lfId }}-diag">Диагноз или цель лечения <small>(необязательно)</small></label>
+            <input id="{{ $lfId }}-diag" type="text" name="payload[Диагноз]" maxlength="300" placeholder="напр. гастрит, суставы, восстановление">
+        </div>
+        @else
         <div class="gs-lf__row">
             @if (empty($lfExcursions))
             <div class="gs-lf__field">
@@ -100,6 +118,8 @@
             <label for="{{ $lfId }}-msg">Сообщение</label>
             <textarea id="{{ $lfId }}-msg" name="message" rows="3" maxlength="3000" placeholder="{{ empty($lfExcursions) ? 'Диагноз, пожелания, бюджет…' : 'Где вы остановились, пожелания по программе…' }}"></textarea>
         </div>
+
+        @endif
 
         <div class="gs-lf__hp" aria-hidden="true"><label>Сайт<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 

@@ -43,27 +43,51 @@ final class LeadNotifier
         return implode("\n", $lines);
     }
 
+    /** Lead from the Georgia page or about a Georgian sanatorium. */
+    public static function isGeorgian(Lead $lead): bool
+    {
+        if (\App\Support\GeorgiaInfo::isGeorgianText((string) (((array) $lead->payload)['Направление'] ?? ''))) {
+            return true;
+        }
+        if ($lead->service_id) {
+            $s = \Modules\TourBooking\App\Models\Service::with('destination:id,name,country')->find($lead->service_id);
+
+            return \App\Support\GeorgiaInfo::isGeorgianService($s);
+        }
+
+        return false;
+    }
+
     public static function send(Lead $lead): void
     {
         $text = self::text($lead);
 
-        // Telegram
+        // Telegram: the leads group + for Georgian leads an extra chat (Admin → Company facts, e.g. Ramil)
         $token = trim(company_fact('telegram_bot_token'));
-        $chat = trim(company_fact('telegram_chat_id'));
-        if ($token !== '' && $chat !== '') {
-            try {
-                $r = Http::timeout(8)->asForm()->post('https://api.telegram.org/bot' . $token . '/sendMessage', [
-                    'chat_id' => $chat,
-                    'text' => mb_substr($text, 0, 4000),
-                    'disable_web_page_preview' => 'true',
-                ]);
-                $lead->telegram_sent = $r->successful() && (bool) $r->json('ok');
-                if (! $lead->telegram_sent) {
-                    Log::warning('Lead Telegram failed: ' . $r->status());
+        $chats = [trim(company_fact('telegram_chat_id'))];
+        if (self::isGeorgian($lead)) {
+            $chats[] = trim(company_fact('telegram_chat_id_georgia'));
+        }
+        $chats = array_values(array_unique(array_filter($chats, fn ($c) => $c !== '')));
+        if ($token !== '' && $chats !== []) {
+            $sent = false;
+            foreach ($chats as $chat) {
+                try {
+                    $r = Http::timeout(8)->asForm()->post('https://api.telegram.org/bot' . $token . '/sendMessage', [
+                        'chat_id' => $chat,
+                        'text' => mb_substr($text, 0, 4000),
+                        'disable_web_page_preview' => 'true',
+                    ]);
+                    $ok = $r->successful() && (bool) $r->json('ok');
+                    $sent = $sent || $ok;
+                    if (! $ok) {
+                        Log::warning('Lead Telegram failed: ' . $r->status());
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Lead Telegram error: ' . $e->getMessage());
                 }
-            } catch (\Throwable $e) {
-                Log::warning('Lead Telegram error: ' . $e->getMessage());
             }
+            $lead->telegram_sent = $sent;
         }
 
         // E-mail

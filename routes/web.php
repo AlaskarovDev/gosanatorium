@@ -314,6 +314,9 @@ Route::group(['as' => 'admin.', 'prefix' => 'admin'], function () {
         // «Поездка в Грузию» block (insurance, visa, payment) on every Georgian page + payment methods per sanatorium
         Route::get('georgia-info', [App\Http\Controllers\Admin\GeorgiaInfoController::class, 'edit'])->name('georgia-info.edit');
         Route::put('georgia-info', [App\Http\Controllers\Admin\GeorgiaInfoController::class, 'update'])->name('georgia-info.update');
+        // Georgia page /hotels/gruziya: texts, resort one-liners, FAQ, lead form heading
+        Route::get('georgia-hub', [App\Http\Controllers\Admin\GeorgiaHubController::class, 'edit'])->name('georgia-hub.edit');
+        Route::put('georgia-hub', [App\Http\Controllers\Admin\GeorgiaHubController::class, 'update'])->name('georgia-hub.update');
 
         // Akcii (promotions)
         Route::resource('akcii', App\Http\Controllers\Admin\AkciiController::class);
