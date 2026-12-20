@@ -196,7 +196,10 @@ final class GeorgiaHub
         return $names->count() > $limit ? $text . ' и др.' : $text;
     }
 
-    /** Latest published reviews of the Georgian sanatoriums. */
+    /**
+     * Published reviews of the Georgian sanatoriums: the newest of each sanatorium in turn
+     * (featured first), so one sanatorium with many reviews does not fill the whole block.
+     */
     public static function reviews(Collection $services, int $limit = 6): Collection
     {
         $ids = $services->pluck('id')->all();
@@ -204,13 +207,33 @@ final class GeorgiaHub
             return collect();
         }
 
-        return Review::where('status', true)
+        $groups = Review::where('status', true)
             ->whereIn('service_id', $ids)
             ->whereNotNull('review')
+            ->where('review', '!=', '')
             ->with(['service.translation', 'user'])
             ->orderByDesc('is_featured')
             ->latest()
-            ->take($limit)
-            ->get();
+            ->take(200)
+            ->get()
+            ->groupBy('service_id')
+            ->map(fn ($g) => $g->values())
+            ->values();
+
+        $out = collect();
+        for ($round = 0; $out->count() < $limit; $round++) {
+            $added = false;
+            foreach ($groups as $g) {
+                if (isset($g[$round]) && $out->count() < $limit) {
+                    $out->push($g[$round]);
+                    $added = true;
+                }
+            }
+            if (! $added) {
+                break;
+            }
+        }
+
+        return $out;
     }
 }
