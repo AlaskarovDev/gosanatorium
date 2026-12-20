@@ -43,6 +43,9 @@ final class Destination extends Model
         'seo_text',
         'faq',
         'hero_image',
+        'text_treatment',
+        'text_travel',
+        'text_season',
     ];
 
     /**

@@ -169,6 +169,9 @@ final class DestinationController extends Controller
             'h1' => 'nullable|string|max:255',
             'intro_text' => 'nullable|string',
             'seo_text' => 'nullable|string',
+            'text_treatment' => 'nullable|string',
+            'text_travel' => 'nullable|string',
+            'text_season' => 'nullable|string',
             'faq_q' => 'nullable|array',
             'faq_q.*' => 'nullable|string|max:500',
             'faq_a' => 'nullable|array',
@@ -179,6 +182,12 @@ final class DestinationController extends Controller
         $validated['h1'] = trim((string) $request->input('h1', '')) ?: null;
         $validated['intro_text'] = $request->input('intro_text') ?: null;
         $validated['seo_text'] = $request->input('seo_text') ?: null;
+        if (Schema::hasColumn('destinations', 'text_treatment')) {
+            foreach (['text_treatment', 'text_travel', 'text_season'] as $field) {
+                $value = (string) $request->input($field, '');
+                $validated[$field] = trim(strip_tags($value)) !== '' ? $value : null;
+            }
+        }
 
         $questions = (array) $request->input('faq_q', []);
         $answers = (array) $request->input('faq_a', []);

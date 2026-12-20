@@ -23,6 +23,14 @@
     $facet = $facet ?? null;
     $facetLinks = $facetLinks ?? collect();
     $cityUrl = localize_front_url('/hotels/' . $destination->slug);
+    $isGeorgian = \App\Support\GeorgiaInfo::isGeorgianText(trim(($destination->country ?? '') . ' ' . ($destination->name ?? '')));
+    $resortServices = $allServices ?? $listing->all();
+    $resortCity = $listing->city();
+    $resortSections = [
+        'text_treatment' => 'Чем лечат в ' . $resortCity,
+        'text_season' => 'Когда ехать в ' . $resortCity,
+    ];
+    $hasText = fn ($field) => filled(trim(strip_tags((string) ($destination->{$field} ?? ''))));
 @endphp
 
 @push('style_section')
@@ -98,6 +106,9 @@
             <ol class="gsd-crumbs">
                 <li><a href="{{ localize_front_url('/') }}">Главная</a></li>
                 <li><a href="{{ $sanatoriyiUrl }}">Санатории</a></li>
+                @if ($isGeorgian)
+                    <li><a href="{{ localize_front_url(georgiaHubUrl()) }}">Грузия</a></li>
+                @endif
                 @if ($facet)
                     <li><a href="{{ $cityUrl }}">{{ $listing->city() }}</a></li>
                     <li aria-current="page">{{ $facetTexts['crumb'] }}</li>
@@ -147,10 +158,10 @@
                         <span class="gsd-f-label">Цена за ночь, $</span>
                         <div class="gsd-price">
                             <input type="number" name="price_min" min="0" step="1" inputmode="numeric" aria-label="Цена от"
-                                   placeholder="{{ $f['range_min'] }}" value="{{ $f['price_min'] !== null ? (int) $f['price_min'] : '' }}">
-                            <span>—</span>
+                                   placeholder="от {{ $f['range_min'] }}" value="{{ $f['price_min'] !== null ? (int) $f['price_min'] : '' }}">
+                            <span aria-hidden="true">–</span>
                             <input type="number" name="price_max" min="0" step="1" inputmode="numeric" aria-label="Цена до"
-                                   placeholder="{{ $f['range_max'] }}" value="{{ $f['price_max'] !== null ? (int) $f['price_max'] : '' }}">
+                                   placeholder="до {{ $f['range_max'] }}" value="{{ $f['price_max'] !== null ? (int) $f['price_max'] : '' }}">
                         </div>
                     </div>
                 @endif
@@ -223,11 +234,28 @@
                 </div>
             @endif
 
-            {{-- «Поездка в Грузию: важно знать» under the list of sanatoriums (Georgian resorts) --}}
-            @if (\App\Support\GeorgiaInfo::isGeorgianText(trim(($destination->country ?? '') . ' ' . ($destination->name ?? ''))))
+            {{-- Resort sections under the cards: «Чем лечат», «Как добраться» (+ airport transfers), «Когда ехать» — Admin → resort --}}
+            @if ($hasText('text_treatment'))
+                <div class="gsd-seo"><h2>{{ $resortSections['text_treatment'] }}</h2>{!! clean($destination->text_treatment) !!}</div>
+            @endif
+            @if ($hasText('text_travel'))
+                <div class="gsd-seo"><h2>Как добраться</h2>{!! clean($destination->text_travel) !!}</div>
+            @endif
+            @if ($isGeorgian)
+                @include('partials.georgia-transfers', [
+                    'gtResort' => \App\Support\GeorgiaTransfers::resortOf(trim(($destination->name ?? '') . ' ' . ($destination->slug ?? ''))),
+                    'gtTitle' => $hasText('text_travel') ? 'Трансфер из аэропорта' : 'Как добраться: трансфер из аэропорта',
+                ])
+            @endif
+            @if ($hasText('text_season'))
+                <div class="gsd-seo"><h2>{{ $resortSections['text_season'] }}</h2>{!! clean($destination->text_season) !!}</div>
+            @endif
+
+            @if ($isGeorgian)
+                {{-- «Сколько стоит»: automatic table (sanatorium · «от» price · basis · rating) --}}
+                @include('partials.resort-price-table', ['rptServices' => $resortServices, 'rptCity' => $resortCity])
+                {{-- «Поездка в Грузию: важно знать» --}}
                 @include('partials.georgia-info-block')
-                {{-- «Как добраться»: airport transfers to this resort --}}
-                @include('partials.georgia-transfers', ['gtResort' => \App\Support\GeorgiaTransfers::resortOf(trim(($destination->name ?? '') . ' ' . ($destination->slug ?? '')))])
             @endif
 
             {{-- Task 34: average of the sanatoriums' minimum prices per month --}}
@@ -255,6 +283,10 @@
                     'pcNote' => 'Средняя из минимальных цен санаториев направления, ориентировочно.',
                 ])
             </div>
+
+            @if ($isGeorgian)
+                @include('partials.resort-map', ['rmServices' => $resortServices, 'rmCity' => $listing->cityGenitive()])
+            @endif
 
             @if ($facet)
                 @if (filled(strip_tags((string) ($facetTexts['about'] ?? ''))))

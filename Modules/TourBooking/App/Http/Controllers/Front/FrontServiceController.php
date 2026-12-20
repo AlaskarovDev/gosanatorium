@@ -763,12 +763,21 @@ final class FrontServiceController extends Controller
                 ->get();
         }
 
-        $country = $service->destination?->country;
-        if ($items->count() < $limit && $country) {
+        // Same country: destinations.country is spelled differently across resorts («Грузия», «Боржоми - Грузия», empty),
+        // so compare the normalized country of every destination (Georgian sanatoriums show other Georgian ones first).
+        $dest = $service->destination;
+        $country = $dest ? \App\Services\CompanyFacts::countryName((string) ($dest->country ?: $dest->name)) : '';
+        $isGe = \App\Support\GeorgiaInfo::isGeorgianService($service);
+        $countryDestIds = $country === '' && ! $isGe ? [] : Destination::query()->get(['id', 'name', 'country'])
+            ->filter(fn ($d) => $isGe
+                ? \App\Support\GeorgiaInfo::isGeorgianText(trim(($d->country ?? '') . ' ' . ($d->name ?? '')))
+                : \App\Services\CompanyFacts::countryName((string) ($d->country ?: $d->name)) === $country)
+            ->pluck('id')->all();
+        if ($items->count() < $limit && $countryDestIds) {
             $items = $items->concat(
                 $base()
                     ->whereNotIn('id', $items->pluck('id'))
-                    ->whereHas('destination', fn ($q) => $q->where('country', $country))
+                    ->whereIn('destination_id', $countryDestIds)
                     ->when($service->service_type_id, fn ($q) => $q->where('service_type_id', $service->service_type_id))
                     ->orderByDesc('is_popular')
                     ->latest()
@@ -939,6 +948,7 @@ final class FrontServiceController extends Controller
             'filters' => $result['filters'],
             'filtersActive' => $result['active'],
             'totalCount' => $result['all']->count(),
+            'allServices' => $result['all'],
             'seo' => $seo,
             'faqItems' => method_exists($destination, 'faqItems') ? $destination->faqItems() : [],
             'sorts' => \Modules\TourBooking\App\Services\DestinationListing::SORTS,
@@ -990,6 +1000,7 @@ final class FrontServiceController extends Controller
             'filters' => $result['filters'],
             'filtersActive' => $result['active'],
             'totalCount' => $result['all']->count(),
+            'allServices' => $all,
             'seo' => ['title' => $texts['title'], 'description' => $texts['description'], 'h1' => $texts['h1']],
             'faqItems' => $texts['faq'],
             'sorts' => \Modules\TourBooking\App\Services\DestinationListing::SORTS,
