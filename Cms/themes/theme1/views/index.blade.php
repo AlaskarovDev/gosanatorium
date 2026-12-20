@@ -15,6 +15,9 @@
     {{-- package section --}}
     @include('theme::components.package')
 
+    {{-- booking steps (how it works) --}}
+    @include('components.home-steps-section')
+
     {{-- excursions section --}}
     @include('components.home-excursions-section')
 
