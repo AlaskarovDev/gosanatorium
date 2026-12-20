@@ -1872,3 +1872,8 @@ html body .bl-page .tg-blog-post-item { margin-bottom: 18px !important; }
 .tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown > .sub-menu li.nav-dd__region > a::after { content: ' →'; font-weight: 400; }
 .tgmobile__menu .navigation li.nav-sanatorium-dropdown li.nav-dd__country > a { font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: 13px; color: #0f5c46; }
 .tgmobile__menu .navigation li.nav-sanatorium-dropdown li.nav-dd__region > a { font-weight: 700; font-size: 13px; opacity: .75; }
+
+/* Header: two phones (Баку, Тбилиси) — 20.12.2026 */
+.tg-header-contact-number .gs-hphones { display: flex; flex-direction: column; gap: 1px; }
+.tg-header-contact-number .gs-hphone { white-space: nowrap; line-height: 1.25; }
+.tg-header-contact-number .gs-hphone .gs-hphone__city { font-size: .82em; font-weight: 400; opacity: .8; }
