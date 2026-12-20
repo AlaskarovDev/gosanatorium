@@ -56,10 +56,14 @@
         @endif
         @if (!$ph && $item->valid_until)
             <div class="gsp-meta">
-                <span class="gsp-valid promo-card__date">Действует до {{ $item->valid_until->locale('ru')->translatedFormat('j F') }}</span>
+                <span class="gsp-valid promo-card__date">Действует до {{ $item->valid_until_label }}</span>
                 @if ($countdown)
                     <span class="gsp-timer">{{ $countdown }}</span>
                 @endif
+            </div>
+        @elseif (!$ph && $item->exists)
+            <div class="gsp-meta">
+                <span class="gsp-valid promo-card__date">Постоянное предложение санатория</span>
             </div>
         @endif
         <a class="gsp-btn promo-card__btn" href="{{ !$ph && $item->slug ? $item->detail_url : url('/akcii') }}">Условия акции →</a>

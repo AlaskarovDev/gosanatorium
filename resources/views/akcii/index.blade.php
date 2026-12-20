@@ -27,6 +27,11 @@
     .fakcii-steps b { display: block; color: #1f2937; }
     .fakcii-help-cta { display: inline-flex !important; align-items: center !important; gap: 8px !important; background: #25d366 !important; color: #fff !important; padding: 12px 22px !important; border-radius: 10px !important; font-weight: 600 !important; text-decoration: none !important; }
     .fakcii-help-cta:hover { background: #1da851 !important; color: #fff !important; }
+    .fakcii-tabs { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin: 0 0 28px !important; }
+    .fakcii-tab { display: inline-flex !important; align-items: center !important; gap: 6px !important; min-height: 40px !important; padding: 0 16px !important; border: 1px solid #d1e7e4 !important; border-radius: 999px !important; background: #fff !important; color: #0f5c52 !important; font-size: 15px !important; font-weight: 600 !important; text-decoration: none !important; }
+    a.fakcii-tab:hover { background: #f4faf9 !important; border-color: #0f766e !important; }
+    .fakcii-tab--active { background: #0f766e !important; border-color: #0f766e !important; color: #fff !important; }
+    .fakcii-tab small { font-size: 13px !important; opacity: .75 !important; font-weight: 600 !important; }
     @media (max-width: 767px) { .gsspecials-hero { padding: 80px 16px 32px !important; } .gsspecials-hero h1 { font-size: 28px !important; } .gsspecials-hero p { font-size: 16px !important; } .fakcii-section { padding: 32px 0 48px !important; } .fakcii-steps { grid-template-columns: 1fr !important; } .fakcii-help { padding: 24px 20px !important; margin-top: 40px !important; } }
 </style>
 @endpush
@@ -45,6 +50,18 @@
 @include('partials.page_crumbs', ['crumbs' => \App\Support\Breadcrumbs::promo()])
     <section class="fakcii-section">
         <div class="container">
+            @if (($countryCounts['ge'] ?? 0) && ($countryCounts['az'] ?? 0))
+                <nav class="fakcii-tabs" aria-label="Страна">
+                    @foreach ([null => 'Все', 'ge' => '🇬🇪 Грузия', 'az' => '🇦🇿 Азербайджан'] as $tabKey => $tabLabel)
+                        @php $tabN = $tabKey ? ($countryCounts[$tabKey] ?? 0) : $countryCounts->sum(); @endphp
+                        @if (($country ?? null) === ($tabKey ?: null))
+                            <span class="fakcii-tab fakcii-tab--active" aria-current="page">{{ $tabLabel }} <small>{{ $tabN }}</small></span>
+                        @else
+                            <a class="fakcii-tab" href="{{ url('/akcii') . ($tabKey ? '?country=' . $tabKey : '') }}">{{ $tabLabel }} <small>{{ $tabN }}</small></a>
+                        @endif
+                    @endforeach
+                </nav>
+            @endif
             @php $gspItems = collect($placeholders ?? $akcii->getCollection())->filter(fn ($i) => !empty($i->image ?: ($i->service?->thumbnail?->file_path))); @endphp
             @if ($gspItems->count())
                 <div class="gsp-track gsp-track--grid gsp-track--page">
