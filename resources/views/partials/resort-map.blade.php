@@ -36,9 +36,9 @@
 <style>
 .gs-rmap__canvas{width:100%;height:420px;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#eef2f6;z-index:1}
 .gs-rmap__list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
-.gs-rmap__list li{display:flex;align-items:center;gap:8px;font-size:15px}
+.gs-rmap__list li{display:flex;align-items:flex-start;gap:8px;font-size:15px;line-height:1.4}
 .gs-rmap__list a{color:#0f172a;font-weight:600}
-.gs-rmap__num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#d4580a;color:#fff;font-size:12px;font-weight:800}
+.gs-rmap__num{flex:0 0 24px;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#d4580a;color:#fff;font-size:12px;font-weight:800}
 .gs-rmap-place{background:transparent;border:0;box-shadow:none;padding:0;font:600 12px/1.2 Poppins,Arial,sans-serif;color:#334155;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 .gs-rmap-place::before{display:none}
 .gs-rmap-name{background:#fff;border:1px solid #e2e8f0;border-radius:6px;font:700 12px/1.2 Poppins,Arial,sans-serif;color:#0f172a;padding:3px 7px;box-shadow:0 1px 4px rgba(15,23,42,.15)}
