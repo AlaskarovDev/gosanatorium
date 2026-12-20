@@ -9,7 +9,7 @@
         @foreach ($gsGeo['items'] as $gsGeoIt)
             <li class="gs-geo__item">
                 @if ($gsGeoIt['icon'] !== '')<span class="gs-geo__icon" aria-hidden="true">{{ $gsGeoIt['icon'] }}</span>@endif
-                <p class="gs-geo__text">@if ($gsGeoIt['lead'] !== '')<strong>{{ $gsGeoIt['lead'] }}</strong> @endif{{ $gsGeoIt['text'] }}</p>
+                <p class="gs-geo__text">@if ($gsGeoIt['lead'] !== '')<strong>{{ $gsGeoIt['lead'] }}</strong> @endif{!! preg_replace('/(\d) (\d{3})/u', '$1&nbsp;$2', e($gsGeoIt['text'])) !!}</p>
             </li>
         @endforeach
     </ul>
@@ -24,6 +24,7 @@
 .gs-geo__text{margin:0;font-size:15px;line-height:1.6;color:#334155}
 .gs-geo__text strong{color:#0f172a}
 .gs-geo--card{margin:0}
+@media (max-width:991px){.gs-geo{scroll-margin-top:230px}}
 @media (max-width:767px){.gs-geo{padding:18px 16px;margin:24px 0;border-radius:14px}.gs-geo__title{font-size:19px}.gs-geo__text{font-size:14.5px}.gs-geo__icon{flex-basis:28px;width:28px;height:28px;font-size:14px}}
 </style>
 @endonce
