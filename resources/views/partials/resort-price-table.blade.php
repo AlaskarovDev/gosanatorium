@@ -27,7 +27,7 @@
                         <td data-label="Санаторий"><a href="{{ $rptR['url'] }}">{{ $rptR['name'] }}</a></td>
                         <td data-label="Цена" class="gs-rpt__price">@if ($rptR['price'] !== null && $rptR['price'] > 0)от {{ currency($rptR['price']) }}@else по запросу@endif</td>
                         <td data-label="За что">{{ $rptR['basis'] }}</td>
-                        <td data-label="Рейтинг">@if ($rptR['reviews'] > 0)<span class="gs-rpt__star" aria-hidden="true">★</span> {{ number_format($rptR['rating'], 1, ',', '') }} <span class="gs-rpt__muted">({{ $rptR['reviews'] }})</span>@else<span class="gs-rpt__muted">нет отзывов</span>@endif</td>
+                        <td data-label="Рейтинг">@if ($rptR['reviews'] > 0)<span><span class="gs-rpt__star" aria-hidden="true">★</span> {{ number_format($rptR['rating'], 1, ',', '') }} <span class="gs-rpt__muted">({{ $rptR['reviews'] }})</span></span>@else<span class="gs-rpt__muted">нет отзывов</span>@endif</td>
                     </tr>
                 @endforeach
             </tbody>
