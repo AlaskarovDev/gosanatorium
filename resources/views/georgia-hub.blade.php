@@ -175,7 +175,7 @@
                                     @if ($r['profile'] !== '')
                                         <span class="gh-region__profile">{{ $r['profile'] }}</span>
                                     @endif
-                                    <span class="gh-region__meta">@if ($r['count'] > 0){{ $r['count'] }} {{ $ghPlural($r['count']) }}@else подбор санатория по запросу @endif@if ($r['airport']) · аэропорт {{ $r['airport']['airport'] }} ~{{ $r['airport']['km'] }} км @endif</span>
+                                    <span class="gh-region__meta">{{ $r['count'] > 0 ? $r['count'] . ' ' . $ghPlural($r['count']) : 'подбор санатория по запросу' }}@if ($r['airport']) · аэропорт {{ $r['airport']['airport'] }} ~{{ $r['airport']['km'] }} км @endif</span>
                                     <span class="gh-region__foot">
                                         <span class="gh-region__price">@if ($r['price'])от {{ currency($r['price']) }} <small>{{ $r['basis'] }}</small>@else<small>цена по запросу</small>@endif</span>
                                         <span class="gh-region__more">Смотреть →</span>
