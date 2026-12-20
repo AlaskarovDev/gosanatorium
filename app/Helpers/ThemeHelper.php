@@ -340,6 +340,7 @@ if (!function_exists('render_sanatorium_nav_items')) {
         $children = [['title' => $ru ? 'Все санатории Грузии' : 'All sanatoriums in Georgia', 'url' => georgiaHubUrl(), 'all' => true]];
         $children[] = ['title' => $ru ? 'Все санатории' : 'All sanatoriums', 'url' => '/sanatoriyi', 'all' => true];
         $children[] = ['divider' => true];
+        $emptySlugs = [];
         foreach (nav_sanatorium_groups($sanatoriums) as $country => $regions) {
             $isGeorgia = \App\Support\GeorgiaInfo::isGeorgianText($country);
             $children[] = [
@@ -347,8 +348,18 @@ if (!function_exists('render_sanatorium_nav_items')) {
                 'title' => ($isGeorgia ? '🇬🇪 ' : (preg_match('/азерб|azerb/iu', $country) ? '🇦🇿 ' : '')) . $country,
                 'url' => $isGeorgia ? georgiaHubUrl() : '/sanatoriyi?country=' . rawurlencode($country),
             ];
+            if ($isGeorgia) {
+                // New Georgian resorts without sanatoriums yet (Admin «🇬🇪 Каталог Грузии» → «Новый курорт») — listed too
+                foreach (nav_empty_georgian_resorts() as $er) {
+                    if (! isset($regions[$er['region']])) {
+                        $regions[$er['region']] = [];
+                        $emptySlugs[$er['region']] = $er['slug'];
+                    }
+                }
+                uksort($regions, fn ($a, $b) => strcmp(mb_strtolower($a), mb_strtolower($b)));
+            }
             foreach ($regions as $region => $items) {
-                $regionSlug = $items[0]['region_slug'] ?? '';
+                $regionSlug = $items[0]['region_slug'] ?? ($emptySlugs[$region] ?? '');
                 $children[] = [
                     'group' => 'region',
                     'title' => $region,
@@ -384,6 +395,34 @@ if (!function_exists('render_sanatorium_nav_items')) {
 
         return render_nav_dropdown($ru ? 'Санатории' : 'Sanatoriums', '/sanatoriyi', $children, $onSanatorium, 'nav-sanatoriums', true)
             . render_nav_dropdown($ru ? 'Направления лечения' : 'Treatment directions', '/napravleniya-lecheniya', $dChildren, $onDiseases, 'nav-treatments', false);
+    }
+}
+
+/**
+ * Active Georgian resorts (destinations) that have no active sanatorium yet: [['region' => 'Абастумани', 'slug' => 'abastumani-gruziya'], …].
+ */
+if (!function_exists('nav_empty_georgian_resorts')) {
+    function nav_empty_georgian_resorts(): array
+    {
+        return \Illuminate\Support\Facades\Cache::remember('nav_ge_empty_resorts', 600, function () {
+            try {
+                $withServices = \Modules\TourBooking\App\Models\Service::where('status', true)->whereNotNull('destination_id')->distinct()->pluck('destination_id')->all();
+
+                return \Modules\TourBooking\App\Models\Destination::where('status', true)
+                    ->whereNotIn('id', $withServices)
+                    ->get(['id', 'name', 'country', 'slug'])
+                    ->filter(fn ($d) => \App\Support\GeorgiaInfo::isGeorgianText(trim(($d->country ?? '') . ' ' . ($d->name ?? ''))) && ! empty($d->slug))
+                    ->map(fn ($d) => [
+                        'region' => trim((string) (preg_split('/\s+[-–—|]\s+|\s*\|\s*/u', trim((string) $d->name))[0] ?? $d->name)),
+                        'slug' => (string) $d->slug,
+                    ])
+                    ->filter(fn ($r) => $r['region'] !== '')
+                    ->values()
+                    ->all();
+            } catch (\Throwable $e) {
+                return [];
+            }
+        });
     }
 }
 

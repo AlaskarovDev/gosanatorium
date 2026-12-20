@@ -197,6 +197,7 @@ class ServiceRequest extends FormRequest
             'has_spa' => 'nullable|in:0,1',
             'free_transfer' => 'nullable|in:0,1',
             'sort_weight' => 'nullable|integer|min:-1000|max:1000',
+            'price_segment' => 'nullable|in:econom,comfort,premium',
             'tests_included' => 'nullable|in:0,1',
             'doctor_exam_included' => 'nullable|in:0,1',
             'airport_distance_km' => 'nullable|numeric|min:0|max:9999',

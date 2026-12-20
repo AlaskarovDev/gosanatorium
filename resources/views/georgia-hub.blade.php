@@ -22,6 +22,7 @@
         'rating' => (float) ($s->active_reviews_avg_rating ?? 0),
         'reviews' => (int) ($s->active_reviews_count ?? 0),
         'rank' => sanatoriumPriorityRank($s),
+        'segment' => \App\Support\PriceSegment::of($s),
     ])->sortBy(fn ($r) => [$r['rank'], $r['price'] ?? PHP_FLOAT_MAX])->values();
     $hasHtml = fn ($html) => filled(trim(strip_tags((string) $html)));
 @endphp
@@ -82,6 +83,14 @@
         .gh-cmp__btn:hover { background: #158573; color: #fff; }
         .gh-sort { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
         .gh-sort::after { content: "↕"; opacity: .45; }
+        .gh-segf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+        .gh-segf__label { font-size: 13px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .4px; margin-right: 4px; }
+        .gh-segf__btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+        .gh-segf__btn span { color: #94a3b8; font-weight: 500; }
+        .gh-segf__btn:hover { border-color: #1a9e87; }
+        .gh-segf__btn.is-on { background: #1a9e87; border-color: #1a9e87; color: #fff; }
+        .gh-segf__btn.is-on span { color: rgba(255,255,255,.8); }
+        @media (prefers-reduced-motion: reduce) { .gh-segf__btn { transition: none; } }
         .gh-sort[data-dir="asc"]::after { content: "↑"; opacity: 1; color: #1a9e87; }
         .gh-sort[data-dir="desc"]::after { content: "↓"; opacity: 1; color: #1a9e87; }
         .gh-cmp__hint { display: none; font-size: 13px; color: #64748b; margin: 8px 0 0; }
@@ -166,7 +175,7 @@
                                     @if ($r['profile'] !== '')
                                         <span class="gh-region__profile">{{ $r['profile'] }}</span>
                                     @endif
-                                    <span class="gh-region__meta">{{ $r['count'] }} {{ $ghPlural($r['count']) }}@if ($r['airport']) · аэропорт {{ $r['airport']['airport'] }} ~{{ $r['airport']['km'] }} км @endif</span>
+                                    <span class="gh-region__meta">@if ($r['count'] > 0){{ $r['count'] }} {{ $ghPlural($r['count']) }}@else подбор санатория по запросу @endif@if ($r['airport']) · аэропорт {{ $r['airport']['airport'] }} ~{{ $r['airport']['km'] }} км @endif</span>
                                     <span class="gh-region__foot">
                                         <span class="gh-region__price">@if ($r['price'])от {{ currency($r['price']) }} <small>{{ $r['basis'] }}</small>@else<small>цена по запросу</small>@endif</span>
                                         <span class="gh-region__more">Смотреть →</span>
@@ -182,7 +191,19 @@
             @if ($ghRows->isNotEmpty())
                 <div class="gh-block" aria-labelledby="gh-cmp-title">
                     <h2 class="gh-h2" id="gh-cmp-title">Сравнение санаториев Грузии</h2>
-                    <p class="gh-lead">Все {{ $ghCount }} {{ $ghPlural($ghCount) }} в одной таблице. Нажмите «Цена» или «Рейтинг», чтобы отсортировать.</p>
+                    <p class="gh-lead">Все {{ $ghCount }} {{ $ghPlural($ghCount) }} в одной таблице. Нажмите «Цена», «Сегмент» или «Рейтинг», чтобы отсортировать.</p>
+                    @php $ghSegs = $ghRows->pluck('segment')->filter()->countBy(); @endphp
+                    @if ($ghSegs->count() > 1)
+                        <div class="gh-segf" role="group" aria-label="Сегмент">
+                            <span class="gh-segf__label">Сегмент:</span>
+                            <button type="button" class="gh-segf__btn is-on" data-seg="" aria-pressed="true">Все <span>{{ $ghCount }}</span></button>
+                            @foreach (\App\Support\PriceSegment::labels() as $segKey => $segLabel)
+                                @if ($ghSegs->has($segKey))
+                                    <button type="button" class="gh-segf__btn" data-seg="{{ $segKey }}" aria-pressed="false" title="{{ \App\Support\PriceSegment::rangeText($segKey) }} с человека за ночь">{{ $segLabel }} <span>{{ $ghSegs[$segKey] }}</span></button>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
                     <div class="gh-cmp__wrap">
                         <table class="gh-cmp" data-gh-cmp>
                             <thead>
@@ -191,6 +212,7 @@
                                     <th scope="col">Курорт</th>
                                     <th scope="col">Профиль лечения</th>
                                     <th scope="col" aria-sort="none"><button type="button" class="gh-sort" data-key="price">Цена</button></th>
+                                    <th scope="col" aria-sort="none"><button type="button" class="gh-sort" data-key="segment">Сегмент</button></th>
                                     <th scope="col">До аэропорта</th>
                                     <th scope="col" aria-sort="none"><button type="button" class="gh-sort" data-key="rating">Рейтинг</button></th>
                                     <th scope="col"><span class="visually-hidden">Ссылка</span></th>
@@ -198,11 +220,12 @@
                             </thead>
                             <tbody>
                                 @foreach ($ghRows as $row)
-                                    <tr data-price="{{ $row['price'] ?? '' }}" data-rating="{{ $row['reviews'] > 0 ? $row['rating'] : '' }}">
+                                    <tr data-price="{{ $row['price'] ?? '' }}" data-rating="{{ $row['reviews'] > 0 ? $row['rating'] : '' }}" data-segment="{{ $row['segment'] ? \App\Support\PriceSegment::rank($row['segment']) : '' }}" data-seg="{{ $row['segment'] ?? '' }}">
                                         <td class="gh-cmp__name"><a href="{{ $row['url'] }}">{{ $row['name'] }}</a></td>
                                         <td class="gh-cmp__resort"><a href="{{ $row['resort_url'] }}">{{ $row['resort'] }}</a></td>
                                         <td class="gh-cmp__profile">{{ $row['profile'] ?: '—' }}</td>
                                         <td class="gh-cmp__price">@if ($row['price'])<strong>от {{ currency($row['price']) }}</strong><span class="gh-cmp__sub">{{ $row['basis'] }}</span>@else<span class="gh-cmp__muted">по запросу</span>@endif</td>
+                                        <td>@if ($row['segment'])<span class="gs-seg gs-seg--{{ $row['segment'] }}">{{ \App\Support\PriceSegment::label($row['segment']) }}</span>@else<span class="gh-cmp__muted">—</span>@endif</td>
                                         <td>@if ($row['airport']){{ $row['airport']['airport'] }}<span class="gh-cmp__sub">~{{ $row['airport']['km'] }} км, {{ $row['airport']['time'] }}</span>@else<span class="gh-cmp__muted">—</span>@endif</td>
                                         <td>@if ($row['reviews'] > 0)<span class="gh-cmp__star" aria-hidden="true">★</span> {{ number_format($row['rating'], 1, ',', '') }} <span class="gh-cmp__muted">({{ $row['reviews'] }})</span>@else<span class="gh-cmp__muted">нет отзывов</span>@endif</td>
                                         <td><a class="gh-cmp__btn" href="{{ $row['url'] }}">Подробнее</a></td>
@@ -316,7 +339,7 @@
             table.querySelectorAll('.gh-sort').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     var key = btn.dataset.key;
-                    var dir = btn.dataset.dir === 'asc' ? 'desc' : (btn.dataset.dir === 'desc' ? 'asc' : (key === 'price' ? 'asc' : 'desc'));
+                    var dir = btn.dataset.dir === 'asc' ? 'desc' : (btn.dataset.dir === 'desc' ? 'asc' : (key === 'rating' ? 'desc' : 'asc'));
                     table.querySelectorAll('.gh-sort').forEach(function (b) { delete b.dataset.dir; b.closest('th').setAttribute('aria-sort', 'none'); });
                     btn.dataset.dir = dir;
                     btn.closest('th').setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
@@ -329,6 +352,13 @@
                         return dir === 'asc' ? x - y : y - x;
                     });
                     rows.forEach(function (r) { body.appendChild(r); });
+                });
+            });
+            document.querySelectorAll('.gh-segf__btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var seg = btn.dataset.seg;
+                    document.querySelectorAll('.gh-segf__btn').forEach(function (b) { b.classList.toggle('is-on', b === btn); b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+                    Array.prototype.forEach.call(body.rows, function (r) { r.hidden = seg !== '' && r.dataset.seg !== seg; });
                 });
             });
         })();

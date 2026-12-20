@@ -37,6 +37,7 @@
                                 @elseif (empty($gsHideNoReviews))
                                     <span class="gscard-reviews">{{ app()->getLocale() === 'ru' ? 'Нет отзывов' : 'No reviews' }}</span>
                                 @endif
+                                @include('partials.price-segment-badge', ['service' => $service])
                             </div>
                             <{{ $gsTitleTag ?? 'h2' }} class="gscard-title">
                                 <a href="{{ $gsUrl }}">{{ gs_display_title($service?->translation?->title) }}</a>

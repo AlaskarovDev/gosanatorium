@@ -152,10 +152,7 @@ final class GeorgiaHub
                 $s->setAttribute('gs_airport', $airport);
                 $services->push($s);
             }
-            if ($all->isEmpty()) {
-                continue;
-            }
-
+            // A new resort without sanatoriums yet keeps its tile (free selection on the resort page).
             $prices = $all->pluck('gs_from_price')->filter(fn ($p) => $p !== null && $p > 0);
             $cheapest = $prices->isNotEmpty() ? $all->firstWhere('gs_from_price', $prices->min()) : null;
             $regions[] = [

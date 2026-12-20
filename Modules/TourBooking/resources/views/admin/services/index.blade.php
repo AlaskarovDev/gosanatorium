@@ -67,6 +67,8 @@
                                             <a href="{{ route('admin.tourbooking.services.create') }}" class="crancy-btn"><i
                                                     class="fa fa-plus"></i>
                                                 {{ __('translate.Add New Service') }}</a>
+                                            <a href="{{ route('admin.georgia-catalog.index') }}#template" class="crancy-btn"><i
+                                                    class="fa fa-copy"></i> Создать по шаблону 🇬🇪</a>
                                         </div>
                                     </div>
                                 </div>

@@ -12,6 +12,7 @@
         ($f['disease'] ?? '') !== '', ($f['country'] ?? '') !== '', ($f['destination_id'] ?? 0) > 0,
         ($f['budget_min'] ?? null) !== null || ($f['budget_max'] ?? null) !== null, ($f['stars'] ?? 0) > 0,
         ($f['rating'] ?? null) !== null, ! empty($f['pool']), ! empty($f['transfer']), ($f['child_age'] ?? null) !== null, ($f['nights'] ?? '') !== '',
+        ($f['segment'] ?? '') !== '',
     ])->filter()->count();
     $pMin = (int) $options['price_min'];
     $pMax = (int) $options['price_max'];
@@ -31,6 +32,7 @@
     }
     if (($f['disease'] ?? '') !== '' && ($dzSel = $options['diseases']->firstWhere('slug', $f['disease']))) { $chips[] = [$dzSel->name, ['disease']]; }
     if (($f['budget_min'] ?? null) !== null || ($f['budget_max'] ?? null) !== null) { $chips[] = ['$' . $curMin . ' — $' . $curMax, ['budget_min', 'budget_max']]; }
+    if (($f['segment'] ?? '') !== '') { $chips[] = [\App\Support\PriceSegment::label($f['segment']), ['segment']]; }
     if (($f['stars'] ?? 0) > 0) { $chips[] = [$f['stars'] . '★' . ($f['stars'] < 5 ? '+' : ''), ['stars']]; }
     if (($f['rating'] ?? null) !== null) { $chips[] = ['Оценка ' . $f['rating'] . '+', ['rating']]; }
     if (! empty($f['pool'])) { $chips[] = ['Бассейн', ['pool']]; }
@@ -94,6 +96,20 @@
                             <input type="range" min="{{ $pMin }}" max="{{ $pMax }}" step="1" value="{{ $curMin }}" name="budget_min" aria-label="Цена от" data-gs-lo>
                             <input type="range" min="{{ $pMin }}" max="{{ $pMax }}" step="1" value="{{ $curMax }}" name="budget_max" aria-label="Цена до" data-gs-hi>
                         </div>
+                    </div>
+                </div>
+            @endif
+
+            @if (count($options['segments'] ?? []) > 1 || ($f['segment'] ?? '') !== '')
+                <div class="gs-cat__group">
+                    <span class="gs-cat__label">Сегмент</span>
+                    <div class="gs-cat__chips">
+                        <label class="gs-cat__chip"><input type="radio" name="segment" value="" @checked(($f['segment'] ?? '') === '')><span>Все</span></label>
+                        @foreach (\App\Support\PriceSegment::labels() as $segKey => $segLabel)
+                            @if (isset($options['segments'][$segKey]) || ($f['segment'] ?? '') === $segKey)
+                                <label class="gs-cat__chip" title="{{ \App\Support\PriceSegment::rangeText($segKey) }} с человека за ночь"><input type="radio" name="segment" value="{{ $segKey }}" @checked(($f['segment'] ?? '') === $segKey)><span>{{ $segLabel }}</span></label>
+                            @endif
+                        @endforeach
                     </div>
                 </div>
             @endif
