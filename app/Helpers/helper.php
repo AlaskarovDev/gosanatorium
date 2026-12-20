@@ -473,6 +473,93 @@ function sanatoriumPriorityRank($service): int
     return $i === false ? PHP_INT_MAX : (int) $i;
 }
 
+/**
+ * Country whose sanatoriums are shown first (homepage cards, resorts, menu, search filters, footer).
+ * Admin → Website Setup → Company facts → «Приоритетная страна». '' = no priority.
+ */
+function priorityCountry(): string
+{
+    $value = company_fact('priority_country');
+
+    return in_array($value, ['', 'none', '—'], true) ? '' : $value;
+}
+
+/** Is the text (a destination country / name, e.g. «Боржоми | Грузия») about the priority country? */
+function isPriorityCountryText(?string $text): bool
+{
+    $country = priorityCountry();
+    if ($country === '' || trim((string) $text) === '') {
+        return false;
+    }
+    if ($country === 'Грузия') {
+        return \App\Support\GeorgiaInfo::isGeorgianText($text);
+    }
+
+    return mb_stripos((string) $text, $country) !== false;
+}
+
+function isPriorityCountryDestination($destination): bool
+{
+    return $destination !== null && isPriorityCountryText(trim(($destination->country ?? '') . ' ' . ($destination->name ?? '')));
+}
+
+/**
+ * «Все санатории Грузии →» target: the Georgia page once it exists (route front.tourbooking.hotels.georgia),
+ * until then the catalog filtered by country.
+ */
+function georgiaHubUrl(): string
+{
+    if (\Illuminate\Support\Facades\Route::has('front.tourbooking.hotels.georgia')) {
+        return route('front.tourbooking.hotels.georgia', [], false);
+    }
+
+    return '/sanatoriyi?country=' . rawurlencode('Грузия');
+}
+
+/**
+ * Is the current page about Georgia? (Georgia page, Georgian resort pages, Georgian sanatorium pages.)
+ * Used to put the Tbilisi phone first in the header.
+ */
+function isGeorgianPage(): bool
+{
+    $path = '/' . trim((string) request()->getPathInfo(), '/');
+    if (preg_match('#(^|/|-)gruziya(/|$)#u', $path)) {
+        return true;
+    }
+    $slug = (string) (request()->route('slug') ?? '');
+    if ($slug === '' || request()->route()?->getName() !== 'front.tourbooking.services.show') {
+        return false;
+    }
+    $georgian = \Illuminate\Support\Facades\Cache::remember('georgian_service_slugs', 600, function () {
+        return Service::where('status', true)->with('destination:id,name,country')->get(['id', 'slug', 'destination_id'])
+            ->filter(fn ($s) => \App\Support\GeorgiaInfo::isGeorgianService($s))
+            ->pluck('slug')->all();
+    });
+
+    return in_array($slug, $georgian, true);
+}
+
+/**
+ * Header phones: Baku and Tbilisi (Company facts), Tbilisi first on Georgian pages.
+ *
+ * @return list<array{text: string, tel: string, city: string}>
+ */
+function headerPhones(): array
+{
+    $ru = app()->getLocale() !== 'en';
+    $phones = [['text' => company_fact('phone_main'), 'tel' => company_fact('phone_main_tel'), 'city' => $ru ? 'Баку' : 'Baku']];
+    if (company_fact('phone_second') !== '') {
+        $tbilisi = ['text' => company_fact('phone_second'), 'tel' => company_fact('phone_second_tel'), 'city' => $ru ? 'Тбилиси' : 'Tbilisi'];
+        if (isGeorgianPage()) {
+            array_unshift($phones, $tbilisi);
+        } else {
+            $phones[] = $tbilisi;
+        }
+    }
+
+    return $phones;
+}
+
 function popularServices($count = 16, $isPagination = false)
 {
     $pinned = homePinnedServiceSlugs();
@@ -505,11 +592,15 @@ function popularServices($count = 16, $isPagination = false)
         ->values()
         ->each(fn ($s) => $s->setAttribute('is_home_pinned', true));
 
-    $rest = $query->whereNotIn('slug', $pinned)
-        ->take(max(0, $count - $pinnedServices->count()))
-        ->get();
+    // Priority country (admin: Company facts → «Приоритетная страна»): its sanatoriums go first,
+    // so new ones appear at the top automatically; the order inside each group is kept.
+    $rest = $query->whereNotIn('slug', $pinned)->get()
+        ->sortBy(fn ($s) => isPriorityCountryDestination($s->destination) ? 0 : 1)
+        ->take(max(0, $count - $pinnedServices->count()));
 
-    return $pinnedServices->concat($rest)->values();
+    return $pinnedServices->concat($rest)
+        ->sortBy(fn ($s) => isPriorityCountryDestination($s->destination) ? 0 : 1)
+        ->values();
 }
 
 /**
@@ -531,7 +622,15 @@ function popularDestinations($count = 4, $isPagination = false)
         }])
         ->latest();
 
-    return $isPagination ? $query->paginate($count) : $query->take($count)->get();
+    if ($isPagination) {
+        return $query->paginate($count);
+    }
+
+    // Priority country first (e.g. Georgian resorts before Azerbaijani ones), then the usual order.
+    return $query->get()
+        ->sortBy(fn ($d) => isPriorityCountryDestination($d) ? 0 : 1)
+        ->take($count)
+        ->values();
 }
 
 /**

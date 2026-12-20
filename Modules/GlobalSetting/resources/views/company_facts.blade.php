@@ -34,6 +34,12 @@
                                                             <label class="crancy__item-label" for="cf-{{ $key }}">{{ $label }}</label>
                                                             @if ($type === 'textarea')
                                                                 <textarea class="crancy__item-input crancy__item-textarea" id="cf-{{ $key }}" name="{{ $key }}" rows="4">{{ old($key, $values[$key]) }}</textarea>
+                                                            @elseif ($type === 'select')
+                                                                <select class="crancy__item-input" id="cf-{{ $key }}" name="{{ $key }}">
+                                                                    @foreach ($fields[$key][3] ?? [] as $optValue => $optLabel)
+                                                                        <option value="{{ $optValue }}" @selected((string) old($key, $values[$key]) === (string) $optValue)>{{ $optLabel }}</option>
+                                                                    @endforeach
+                                                                </select>
                                                             @else
                                                                 <input class="crancy__item-input" type="{{ $type === 'number' ? 'number' : 'text' }}" id="cf-{{ $key }}" name="{{ $key }}" value="{{ old($key, $values[$key]) }}">
                                                             @endif

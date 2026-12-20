@@ -22,7 +22,7 @@
                         {{ getTranslatedValue($theme1_tour_package, 'sub_title') }}
                     </div>
                     <h2 class="mb-15 gscard-heading wow fadeInUp" data-wow-delay=".4s" data-wow-duration=".6s">
-                        {{ app()->getLocale() === 'ru' ? 'Санатории Азербайджана и Грузии' : 'Sanatoriums of Azerbaijan and Georgia' }}
+                        {{ app()->getLocale() === 'ru' ? 'Санатории Грузии и Азербайджана' : 'Sanatoriums of Georgia and Azerbaijan' }}
                     </h2>
                 </div>
             </div>

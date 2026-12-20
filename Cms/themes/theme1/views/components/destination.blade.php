@@ -8,7 +8,8 @@
     <div class="container">
         <div class="gsdest-underline"></div>
         <h2 class="gsdest-title">
-            {!! strip_tags(clean(getTranslatedValue($theme1_destination, 'title')), '<br>') !!}
+            {{-- 20.12.2026: Georgia first in the heading (old admin text is swapped; any other text typed in admin is shown as is) --}}
+            {!! str_replace('Лучшие санатории Азербайджана и Грузии', 'Лучшие санатории Грузии и Азербайджана', strip_tags(clean(getTranslatedValue($theme1_destination, 'title')), '<br>')) !!}
         </h2>
         <p class="gsdest-subtitle">
             {!! strip_tags(clean(getTranslatedValue($theme1_destination, 'description')), '<br>') !!}

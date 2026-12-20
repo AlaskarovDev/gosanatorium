@@ -28,8 +28,9 @@
                     </li>
                 @endforeach
             </ol>
-            <h1 class="hero-title">{{ $hero_ru ? 'Забронируйте санаторий — оплата при заселении' : 'Book a sanatorium — pay at check-in' }}</h1>
-            <p class="hero-subtitle">{{ $hero_ru ? 'Нафталан · Боржоми · Цхалтубо · Саирме' : 'Naftalan · Borjomi · Tskaltubo · Sairme' }}<span class="hero-subtitle__more"> — {{ $hero_ru ? 'бронирование и подбор санатория бесплатно' : 'free booking and free help choosing a sanatorium' }}</span></p>
+            {{-- 20.12.2026: Georgia is the main direction — Georgian resorts first --}}
+            <h1 class="hero-title">{{ $hero_ru ? 'Санатории Грузии и Азербайджана — оплата при заселении' : 'Sanatoriums of Georgia and Azerbaijan — pay at check-in' }}</h1>
+            <p class="hero-subtitle">{{ $hero_ru ? 'Боржоми · Цхалтубо · Саирме · Нафталан' : 'Borjomi · Tskaltubo · Sairme · Naftalan' }}<span class="hero-subtitle__more"> — {{ $hero_ru ? 'бесплатный подбор и бронирование без предоплаты' : 'free help choosing and booking without prepayment' }}</span></p>
             {{-- Mobil (≤767px): şərtlər qısa çiplər kimi başlığın altında, ilk ekranda görünsün;
                  formanın altında olanda üzən WhatsApp və alt menyu ilə üst-üstə düşürdü (QA #2059) --}}
             <ul class="hero-trust hero-trust--mobile" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
@@ -44,6 +45,7 @@
         <div class="tg-hero-static-form p-relative z-index-1">
             @include('theme::components.booking-form')
         </div>
+        <a class="hero-georgia-link p-relative z-index-1" href="{{ localize_front_url(georgiaHubUrl()) }}">{{ $hero_ru ? 'Все санатории Грузии' : 'All sanatoriums in Georgia' }} <span aria-hidden="true">→</span></a>
 
         {{-- Rəqib analizi (29.11.2026): şərtlər axtarışın yanında açıq görünsün --}}
         <ul class="hero-trust hero-trust--desktop p-relative z-index-1" aria-label="{{ $hero_ru ? 'Условия бронирования' : 'Booking terms' }}">
@@ -90,6 +92,8 @@
     .tg-hero-static .hero-title { display: block; font-size: 36px !important; font-weight: 800; line-height: 1.25; margin-bottom: 14px; color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.18); }
     .tg-hero-static .hero-subtitle { display: block; font-size: 17px; font-weight: 700; line-height: 1.6; color: #ffffff; margin-bottom: 0; text-shadow: 0 1px 6px rgba(0,0,0,0.15); }
     .hero-trust { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+    .tg-hero-static .hero-georgia-link { display: inline-flex; align-items: center; gap: 6px; margin: 14px auto 0; padding: 8px 18px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.45); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; transition: background .2s ease; }
+    .tg-hero-static .hero-georgia-link:hover, .tg-hero-static .hero-georgia-link:focus-visible { background: rgba(255,255,255,0.28); color: #fff; }
     .hero-trust span { font-size: 14px; color: rgba(255,255,255,0.9); font-weight: 500; }
     @media (max-width: 768px) {
         .tg-hero-static .hero-title { font-size: 24px !important; }

@@ -14,7 +14,9 @@
             </div>
             <div class="contact-list mb-30">
                 <p class="contact-list__label">{{ __('translate.Phone Number') }}</p>
-                <p>{{ $footer->phone }}</p>
+                @foreach (headerPhones() as $hp)
+                    <p><a href="tel:{{ $hp['tel'] }}">{{ $hp['text'] }} ({{ $hp['city'] }})</a></p>
+                @endforeach
             </div>
             <div class="contact-list mb-30">
                 <p class="contact-list__label">{{ __('translate.Email Address') }}</p>

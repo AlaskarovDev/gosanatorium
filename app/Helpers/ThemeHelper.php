@@ -307,14 +307,27 @@ if (!function_exists('render_sanatorium_nav_items')) {
         $hasDisease = request()->query('disease') !== null && request()->query('disease') !== '';
         $onDiseases = $hasDisease || preg_match('#^/(diseases|bolezni|napravleniya-lecheniya)(/|$)#', $path) === 1;
 
-        // Sanatoriums (alphabetical)
-        $sanatoriums = \Illuminate\Support\Facades\Cache::remember('nav_sanatoriums_' . app()->getLocale(), 600, function () {
+        // Sanatoriums with their resort (region) and country
+        $sanatoriums = \Illuminate\Support\Facades\Cache::remember('nav_sanatoriums_v2_' . app()->getLocale(), 600, function () {
             return \Modules\TourBooking\App\Models\Service::where('status', true)
-                ->with('translation')
+                ->with(['translation', 'destination:id,name,country,slug'])
                 ->get()
-                ->map(fn ($s) => ['title' => trim((string) ($s->translation->title ?? '')) ?: (string) $s->title, 'slug' => $s->slug])
+                ->map(function ($s) {
+                    $d = $s->destination;
+                    $parts = preg_split('/\s+[-–—|]\s+|\s*\|\s*/u', trim(preg_replace('/\s+/u', ' ', (string) ($d->name ?? ''))));
+                    $country = \App\Services\CompanyFacts::countryName((string) (($d->country ?? '') ?: ($d->name ?? '')));
+
+                    return [
+                        'title' => trim((string) ($s->translation->title ?? '')) ?: (string) $s->title,
+                        'slug' => $s->slug,
+                        'rank' => sanatoriumPriorityRank($s),
+                        'region' => trim((string) ($parts[0] ?? '')),
+                        'region_slug' => (string) ($d->slug ?? ''),
+                        'country' => $country,
+                        'country_text' => trim(($d->country ?? '') . ' ' . ($d->name ?? '')),
+                    ];
+                })
                 ->filter(fn ($s) => $s['title'] !== '' && !empty($s['slug']))
-                ->sortBy(fn ($s) => mb_strtolower($s['title']))
                 ->values()
                 ->all();
         });
@@ -323,10 +336,28 @@ if (!function_exists('render_sanatorium_nav_items')) {
             if (str_ends_with($path, '/' . $s['slug'])) { $onSanatorium = true; break; }
         }
 
-        $children = [['title' => $ru ? 'Все санатории' : 'All sanatoriums', 'url' => '/sanatoriyi', 'all' => true]];
+        // 20.12.2026: grouped by country → resort; priority country (admin «Приоритетная страна», default Грузия) first
+        $children = [['title' => $ru ? 'Все санатории Грузии' : 'All sanatoriums in Georgia', 'url' => georgiaHubUrl(), 'all' => true]];
+        $children[] = ['title' => $ru ? 'Все санатории' : 'All sanatoriums', 'url' => '/sanatoriyi', 'all' => true];
         $children[] = ['divider' => true];
-        foreach ($sanatoriums as $s) {
-            $children[] = ['title' => $s['title'], 'url' => route('front.tourbooking.services.show', ['slug' => $s['slug']], false)];
+        foreach (nav_sanatorium_groups($sanatoriums) as $country => $regions) {
+            $isGeorgia = \App\Support\GeorgiaInfo::isGeorgianText($country);
+            $children[] = [
+                'group' => 'country',
+                'title' => ($isGeorgia ? '🇬🇪 ' : (preg_match('/азерб|azerb/iu', $country) ? '🇦🇿 ' : '')) . $country,
+                'url' => $isGeorgia ? georgiaHubUrl() : '/sanatoriyi?country=' . rawurlencode($country),
+            ];
+            foreach ($regions as $region => $items) {
+                $regionSlug = $items[0]['region_slug'] ?? '';
+                $children[] = [
+                    'group' => 'region',
+                    'title' => $region,
+                    'url' => $regionSlug !== '' ? route('front.tourbooking.hotels.destination', ['slug' => $regionSlug], false) : '/sanatoriyi',
+                ];
+                foreach ($items as $s) {
+                    $children[] = ['title' => $s['title'], 'url' => route('front.tourbooking.services.show', ['slug' => $s['slug']], false)];
+                }
+            }
         }
 
         $diseases = $ru ? [
@@ -353,6 +384,45 @@ if (!function_exists('render_sanatorium_nav_items')) {
 
         return render_nav_dropdown($ru ? 'Санатории' : 'Sanatoriums', '/sanatoriyi', $children, $onSanatorium, 'nav-sanatoriums', true)
             . render_nav_dropdown($ru ? 'Направления лечения' : 'Treatment directions', '/napravleniya-lecheniya', $dChildren, $onDiseases, 'nav-treatments', false);
+    }
+}
+
+/**
+ * «Санатории» menu groups: [country => [resort => [sanatorium, …]]].
+ * Countries: priority country first (admin «Приоритетная страна»), then A→Z.
+ * Resorts: Georgian A→Z (Боржоми, Саирме, Цхалтубо); Azerbaijani Нафталан, Баку, Лянкяран first; others A→Z.
+ * Sanatoriums: promoted ones (prioritySanatoriumSlugs) first, then A→Z.
+ */
+if (!function_exists('nav_sanatorium_groups')) {
+    function nav_sanatorium_groups(array $sanatoriums): array
+    {
+        $regionOrder = ['нафталан' => 1, 'баку' => 2, 'ленкорань' => 3, 'лянкяран' => 3, 'лянкаран' => 3];
+        $groups = [];
+        foreach ($sanatoriums as $s) {
+            $country = $s['country'] !== '' ? $s['country'] : '—';
+            $groups[$country][$s['region'] !== '' ? $s['region'] : $country][] = $s;
+        }
+        uksort($groups, function ($a, $b) use ($groups) {
+            $pa = isPriorityCountryText($a) ? 0 : 1;
+            $pb = isPriorityCountryText($b) ? 0 : 1;
+
+            return $pa <=> $pb ?: strcmp(mb_strtolower($a), mb_strtolower($b));
+        });
+        foreach ($groups as $country => &$regions) {
+            uksort($regions, function ($a, $b) use ($regionOrder) {
+                $ra = $regionOrder[mb_strtolower($a)] ?? 99;
+                $rb = $regionOrder[mb_strtolower($b)] ?? 99;
+
+                return $ra <=> $rb ?: strcmp(mb_strtolower($a), mb_strtolower($b));
+            });
+            foreach ($regions as &$items) {
+                usort($items, fn ($x, $y) => $x['rank'] <=> $y['rank'] ?: strcmp(mb_strtolower($x['title']), mb_strtolower($y['title'])));
+            }
+            unset($items);
+        }
+        unset($regions);
+
+        return $groups;
     }
 }
 
@@ -387,6 +457,10 @@ if (!function_exists('render_nav_dropdown')) {
         foreach ($children as $c) {
             if (!empty($c['divider'])) {
                 $out .= '<li class="nav-divider" role="separator"></li>';
+                continue;
+            }
+            if (!empty($c['group'])) {
+                $out .= '<li role="none" class="nav-dd__' . $c['group'] . '"><a role="menuitem" href="' . esc_attr(localize_front_url($c['url'])) . '"><span class="nav-dd__t">' . e($c['title']) . '</span></a></li>';
                 continue;
             }
             [$main, $sub] = nav_dropdown_label($c['title']);

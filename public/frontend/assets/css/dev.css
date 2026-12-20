@@ -1856,3 +1856,19 @@ html body .bl-page .tg-blog-post-item { margin-bottom: 18px !important; }
 /* Free transfer note on the sanatorium page */
 .gs-transfer-notice { display:flex; align-items:flex-start; gap:10px; background:#ecfdf5; border:1px solid #a7f3d0; border-left:4px solid #059669; color:#065f46; border-radius:8px; padding:12px 14px; margin:0 0 16px; font-size:14px; line-height:1.5; }
 .gs-transfer-notice__icon { font-size:18px; line-height:1.2; flex-shrink:0; }
+
+/* ===== «Санатории» menu grouped by country → resort (20.12.2026) ===== */
+.tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown.nav-sanatoriums > .sub-menu > li.nav-dd__country,
+.tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown.nav-sanatoriums > .sub-menu > li.nav-dd__region { grid-column: 1 / -1; }
+.tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown > .sub-menu li.nav-dd__country > a {
+  min-height: 0; padding: 12px 12px 4px !important; margin-top: 4px;
+  font-size: 13px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #0f5c46;
+}
+.tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown > .sub-menu li.nav-dd__country:not(:nth-child(4)) > a { border-top: 1px solid #e9eeeb; border-radius: 0; padding-top: 14px !important; }
+.tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown > .sub-menu li.nav-dd__region > a {
+  min-height: 0; padding: 6px 12px 2px !important;
+  font-size: 12.5px !important; font-weight: 700; color: #6b7a73;
+}
+.tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown > .sub-menu li.nav-dd__region > a::after { content: ' →'; font-weight: 400; }
+.tgmobile__menu .navigation li.nav-sanatorium-dropdown li.nav-dd__country > a { font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: 13px; color: #0f5c46; }
+.tgmobile__menu .navigation li.nav-sanatorium-dropdown li.nav-dd__region > a { font-weight: 700; font-size: 13px; opacity: .75; }
