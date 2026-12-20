@@ -1886,3 +1886,21 @@ html body .bl-page .tg-blog-post-item { margin-bottom: 18px !important; }
 .gs-seg--comfort { background: #dcfce7; color: #166534; }
 .gs-seg--premium { background: #fef3c7; color: #92400e; }
 .gscard-rating .gs-seg { margin-left: auto; }
+
+/* Header: larger, easier-to-read text (menu, phones, callback link) — 20.12.2026 */
+@media (min-width: 1800px) {
+  .tg-header__area #main-nav > li > a { font-size: 17px !important; }
+  .tg-header__area .tg-header-contact-number a.gs-hphone { font-size: 18px !important; }
+  .tg-header__area .tg-header-contact-number .gs-hphone .gs-hphone__city { font-size: 14px !important; }
+  .tg-header__area .tg-header-contact-number .gs-cb-link { font-size: 15px !important; }
+}
+@media (min-width: 1600px) and (max-width: 1799.98px) {
+  .tg-header__area #main-nav > li > a { font-size: 16px !important; padding-left: 10px !important; padding-right: 10px !important; }
+  .tg-header__area .tg-header-contact-number a.gs-hphone { font-size: 16px !important; }
+  .tg-header__area .tg-header-contact-number .gs-hphone .gs-hphone__city { font-size: 13px !important; }
+  .tg-header__area .tg-header-contact-number .gs-cb-link { font-size: 14px !important; }
+}
+@media (min-width: 1200px) and (max-width: 1599.98px) {
+  .tg-header__area .tg-header-contact-number a.gs-hphone { font-size: 14px !important; }
+  .tg-header__area .tg-header-contact-number .gs-cb-link { font-size: 13px !important; }
+}
