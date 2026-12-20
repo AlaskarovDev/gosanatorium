@@ -184,7 +184,7 @@ final class GeorgiaHub
             ->keys()
             ->take($limit);
 
-        return $names->isEmpty() ? '' : 'Лечение: ' . mb_strtolower($names->implode(', '));
+        return $names->isEmpty() ? '' : 'Лечение: ' . $names->implode(', ');
     }
 
     /** Treatment profile of one sanatorium (first directions). */
