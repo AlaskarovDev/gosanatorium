@@ -524,9 +524,6 @@
         border-color: #1648c0;
     }
 
-    .tg-header-contact-number .gs-hphones { display: flex; flex-direction: column; gap: 1px; }
-    .tg-header-contact-number .gs-hphone { white-space: nowrap; line-height: 1.25; }
-    .tg-header-contact-number .gs-hphone .gs-hphone__city { font-size: .82em; font-weight: 400; opacity: .8; }
     .tg-language-select:focus {
         background: #1648c0;
         border-color: #1648c0;

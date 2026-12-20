@@ -249,8 +249,10 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="tg-header-top-info d-flex align-items-center justify-content-end">
-                                <a href="tel:{{ $footer->phone }}"><i class="fa-sharp fa-regular fa-phone"></i>
-                                    {{ $footer->phone }}</a>
+                                @foreach (headerPhones() as $hp)
+                                    <a href="tel:{{ $hp['tel'] }}"><i class="fa-sharp fa-regular fa-phone"></i>
+                                        {{ $hp['text'] }} ({{ $hp['city'] }})</a>
+                                @endforeach
                                 @auth('web')
                                     <a
                                         href="{{ Auth::guard('web')->user()->is_seller == 1 ? route('agency.dashboard') : route('user.dashboard') }}">

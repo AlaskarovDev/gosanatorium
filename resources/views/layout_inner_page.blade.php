@@ -442,8 +442,12 @@
                                     @include('svg.search_phone')
                                 </span>
                                 <div class="tg-header-contact-number d-none d-xl-block">
-                                    <span>{{ __('translate.Call Us') }}:</span>
-                                    <a href="tel:{{ $footer->phone }}">{{ $footer->phone }}</a>
+                                    {{-- 20.12.2026: both offices; Tbilisi first on Georgian pages --}}
+                                    <div class="gs-hphones">
+                                        @foreach (headerPhones() as $hp)
+                                            <a class="gs-hphone" href="tel:{{ $hp['tel'] }}">{{ $hp['text'] }} <span class="gs-hphone__city">({{ $hp['city'] }})</span></a>
+                                        @endforeach
+                                    </div>
                                     <button type="button" class="gs-cb-link" data-gs-callback>Заказать звонок</button>
                                 </div>
                             </div>
