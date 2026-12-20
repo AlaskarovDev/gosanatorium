@@ -240,6 +240,8 @@
 
     <button type="submit" class="gstrf-submit" :class="{'gstrf-wa': !matchedRoute() && leftValue && rightValue}"
             x-text="(!matchedRoute() && leftValue && rightValue) ? 'Запросить трансфер в WhatsApp →' : 'Подобрать трансфер →'">Подобрать трансфер →</button>
+    {{-- Georgian airport routes: fixed prices or «Рассчитать трансфер» → GoTrip --}}
+    @include('partials.georgia-transfers', ['gtClass' => 'gs-gt--home', 'gtTitle' => 'Трансферы в Грузии'])
 </div>
 </form>
                                             {{-- ==================== TRANSFER FORM END ==================== --}}

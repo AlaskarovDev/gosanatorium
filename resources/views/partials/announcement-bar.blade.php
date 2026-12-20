@@ -1,13 +1,19 @@
 @php
     // Same data source as /akcii and the homepage cards: only active, started, not expired offers.
+    // Country-aware: Georgian pages — only Georgian offers, Azerbaijani pages — only Azerbaijani,
+    // other pages (home, /akcii …) — Georgian offers first.
     try {
-        $gsAnnItems = \Illuminate\Support\Facades\Cache::remember('announcement_bar_' . \App\Models\Akcii::today()->toDateString(), 600, function () {
-            return \App\Models\Akcii::visible()->with('service.translation')->get()
-                ->sortByDesc('is_hot')->take(4)->map(fn ($a) => $a->banner_label)->filter()->values()->all();
+        $gsAnnCountry = function_exists('pageCountry') ? pageCountry() : null;
+        $gsAnnItems = \Illuminate\Support\Facades\Cache::remember('announcement_bar_' . \App\Models\Akcii::today()->toDateString() . '_' . ($gsAnnCountry ?? 'home'), 600, function () use ($gsAnnCountry) {
+            $all = \App\Models\Akcii::visible()->with('service.translation', 'service.destination')->get()->sortByDesc('is_hot');
+
+            return \App\Models\Akcii::forCountry($all, $gsAnnCountry)
+                ->take(4)->map(fn ($a) => $a->banner_label)->filter()->values()->all();
         });
     } catch (\Throwable $e) {
         $gsAnnItems = [];
     }
+    $gsAnnLink = url('/akcii') . (($gsAnnCountry ?? null) ? '?country=' . $gsAnnCountry : '');
 @endphp
 @if (!empty($gsAnnItems))
 <style>
@@ -26,7 +32,7 @@
   <div class="announcement-bar__content">
     <span class="announcement-bar__fire">🔥</span>
     <span class="announcement-bar__text">Специальные акции: {{ implode(' · ', $gsAnnItems) }}</span>
-    <a href="{{ url('/akcii') }}" class="announcement-bar__link">Смотреть все акции →</a>
+    <a href="{{ $gsAnnLink }}" class="announcement-bar__link">Смотреть все акции →</a>
   </div>
   <button type="button" class="announcement-bar__close" onclick="closeAnnouncementBar()" aria-label="Закрыть">✕</button>
 </div>

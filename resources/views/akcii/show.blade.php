@@ -62,6 +62,8 @@
                         @if ($countdown) · <b>{{ $countdown }}</b>@endif
                     @endif
                 </div>
+            @else
+                <div class="akcia-meta">Постоянное предложение санатория, без даты окончания</div>
             @endif
             @if ($sanName)
                 <div class="akcia-meta">Санаторий:

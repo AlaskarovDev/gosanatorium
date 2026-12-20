@@ -1,5 +1,8 @@
 @php
-    $homeAkcii = collect($latestAkcii ?? [])->filter(fn ($i) => !empty($i->image ?: ($i->service?->thumbnail?->file_path)))->take(6);
+    // Georgian offers first (placeholders stay at the end)
+    $homeAkcii = collect($latestAkcii ?? [])->filter(fn ($i) => !empty($i->image ?: ($i->service?->thumbnail?->file_path)));
+    $homeAkcii = \App\Models\Akcii::forCountry($homeAkcii->reject(fn ($i) => !empty($i->is_placeholder)), null)
+        ->concat($homeAkcii->filter(fn ($i) => !empty($i->is_placeholder)))->take(6);
 @endphp
 @if ($homeAkcii->count() > 0)
 

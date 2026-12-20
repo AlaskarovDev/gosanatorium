@@ -540,6 +540,25 @@ function isGeorgianPage(): bool
 }
 
 /**
+ * Country of the current page for country-aware blocks (promo strip, «Акции»):
+ * 'ge' — Georgian resort / sanatorium pages, 'az' — other resort and sanatorium pages,
+ * null — everything else (home page, /akcii, blog …).
+ */
+function pageCountry(): ?string
+{
+    if (isGeorgianPage()) {
+        return 'ge';
+    }
+    $name = (string) request()->route()?->getName();
+    if (in_array($name, ['front.tourbooking.services.show', 'front.tourbooking.hotels.destination', 'front.tourbooking.hotels.destination.facet'], true)
+        && (string) (request()->route('slug') ?? '') !== '') {
+        return 'az';
+    }
+
+    return null;
+}
+
+/**
  * Header phones: Baku and Tbilisi (Company facts), Tbilisi first on Georgian pages.
  *
  * @return list<array{text: string, tel: string, city: string}>

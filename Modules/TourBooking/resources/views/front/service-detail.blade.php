@@ -3501,7 +3501,7 @@
             <a href="#section-itinerary" class="mobile-tabs__item">FAQ</a>
         @endif
         @if($service?->google_map_url)
-            <a href="#section-map" class="mobile-tabs__item">Как добраться</a>
+            <a href="#{{ \App\Support\GeorgiaInfo::isGeorgianService($service) ? \App\Support\GeorgiaTransfers::ANCHOR : 'section-map' }}" class="mobile-tabs__item">Как добраться</a>
         @endif
     </nav>
 
@@ -3671,6 +3671,8 @@
                     {{-- «Поездка в Грузию: важно знать» above the FAQ (Georgian sanatoriums) --}}
                     @if(\App\Support\GeorgiaInfo::isGeorgianService($service))
                         @include('partials.georgia-info-block', ['gsGeoClass' => 'gs-geo--card'])
+                        {{-- «Как добраться»: airport transfers to this resort --}}
+                        @include('partials.georgia-transfers', ['gtResort' => \App\Support\GeorgiaTransfers::resortOfService($service), 'gtClass' => 'gs-gt--card'])
                     @endif
 
                     {{-- Itinerary --}}

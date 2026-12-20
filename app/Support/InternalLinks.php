@@ -26,7 +26,8 @@ class InternalLinks
 
     public static function normalize(?string $html): string
     {
-        $html = (string) $html;
+        // GoTrip partner links: no fixed past date, always p=gosanatorium
+        $html = GeorgiaTransfers::fixHtml((string) $html);
         if ($html === '' || stripos($html, 'href') === false) {
             return $html;
         }

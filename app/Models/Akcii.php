@@ -39,9 +39,43 @@ class Akcii extends Model
 
     protected static function booted(): void
     {
-        $forget = fn () => \Illuminate\Support\Facades\Cache::forget('announcement_bar_' . static::today()->toDateString());
+        $forget = function () {
+            foreach (['', '_ge', '_az', '_home'] as $suffix) {
+                \Illuminate\Support\Facades\Cache::forget('announcement_bar_' . static::today()->toDateString() . $suffix);
+            }
+        };
         static::saved($forget);
         static::deleted($forget);
+    }
+
+    /**
+     * Country of the promotion: 'ge' (Georgia) or 'az' (Azerbaijan), from the sanatorium's resort;
+     * without a linked sanatorium — from the sanatorium name / title.
+     */
+    public function getCountryAttribute(): string
+    {
+        $svc = $this->service;
+        if ($svc && $svc->destination) {
+            return \App\Support\GeorgiaInfo::isGeorgianService($svc) ? 'ge' : 'az';
+        }
+        $text = trim($this->sanatorium_name . ' ' . $this->title . ' ' . ($svc->slug ?? ''));
+
+        return \App\Support\GeorgiaInfo::isGeorgianText($text)
+            || \App\Support\GeorgiaTransfers::resortOf($text) !== null ? 'ge' : 'az';
+    }
+
+    /**
+     * Promotions for a page: 'ge' — only Georgian, 'az' — only Azerbaijani,
+     * null — all, Georgian first (order inside each country is kept).
+     */
+    public static function forCountry($items, ?string $country)
+    {
+        $items = collect($items)->values();
+        if ($country === 'ge' || $country === 'az') {
+            return $items->filter(fn ($a) => !empty($a->is_placeholder) || $a->country === $country)->values();
+        }
+
+        return $items->sortBy(fn ($a, $i) => [$a->country === 'ge' ? 0 : 1, $i])->values();
     }
 
     public function scopeActive($query)
@@ -147,11 +181,23 @@ class Akcii extends Model
     {
         $name = trim(preg_replace('/\s*\(.*?\)\s*/u', ' ', (string) ($this->sanatorium_name ?: $this->service?->translation?->title)));
         $pct = $this->discount_label;
+        $badge = trim((string) $this->badge_text);
+        $ranged = preg_match_all('/\d+\s*%/u', $badge) > 1 || preg_match('/^до\s/u', $badge);
+        if ($name !== '' && str_contains($badge, '%') && $ranged) {
+            // «до −15%» → «скидка до 15%», «−5% / −10% / −15%» → «скидка 5% / 10% / 15%»
+            return $name . ' — скидка ' . trim(preg_replace('/[−-](?=\s*\d)/u', '', $badge));
+        }
         if ($name !== '' && $pct) {
             return $name . ' — скидка ' . $pct . '%';
         }
 
         return (string) $this->title;
+    }
+
+    /** «до 31.01.2027» (end date with the year), null without an end date. */
+    public function getValidUntilLabelAttribute(): ?string
+    {
+        return $this->valid_until ? $this->valid_until->format('d.m.Y') : null;
     }
 
     public function getDiscountLabelAttribute(): ?int
