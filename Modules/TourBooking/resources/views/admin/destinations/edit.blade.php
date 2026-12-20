@@ -325,6 +325,22 @@
                                                     </div>
                                                 </div>
 
+                                                @if (\Illuminate\Support\Facades\Schema::hasColumn('destinations', 'text_treatment'))
+                                                    @foreach ([
+                                                        'text_treatment' => 'Раздел «Чем лечат в …» (вода, показания, противопоказания)',
+                                                        'text_travel' => 'Раздел «Как добраться» (аэропорты, время в пути; список трансферов добавляется автоматически)',
+                                                        'text_season' => 'Раздел «Когда ехать»',
+                                                    ] as $gsField => $gsLabel)
+                                                        <div class="col-12">
+                                                            <div class="crancy__item-form--group mg-top-form-20">
+                                                                <label class="crancy__item-label">{{ $gsLabel }}</label>
+                                                                <textarea class="crancy__item-input summernote" name="{{ $gsField }}" rows="6">{{ old($gsField, $destination->{$gsField}) }}</textarea>
+                                                                <small class="text-muted">Заголовок раздела на сайте ставится автоматически. Пустой раздел не показывается.</small>
+                                                            </div>
+                                                        </div>
+                                                    @endforeach
+                                                @endif
+
                                                 <div class="col-12">
                                                     <div class="crancy__item-form--group mg-top-form-20">
                                                         <label class="crancy__item-label">{{ __('translate.Hero image') }}</label>

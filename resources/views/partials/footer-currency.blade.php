@@ -53,10 +53,12 @@
   function load(){
     if(loaded)return;loaded=true;
     fetch('/api/exchange-rates',{headers:{'Accept':'application/json'}})
-      .then(function(r){return r.json();})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
       .then(function(data){
         var d=data._date||'';delete data._date;delete data._source;
-        rates=data;calc();
+        rates=data;
+        if(!rates[fromEl.value]){table.innerHTML='<div class="gsfcur-msg">Не удалось загрузить курсы</div>';return;}
+        calc();
         var p=d.split('-');
         document.getElementById('gsfcUpdated').textContent=p.length===3?('Курс ЦБ Азербайджана на '+p[2]+'.'+p[1]+'.'+p[0]+', ориентировочно'):'';
       })
@@ -68,5 +70,7 @@
     var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();load();}},{rootMargin:'400px'});
     io.observe(box);
   }else{load();}
+  // Do not leave «Загрузка...» when the footer is reached without scrolling (anchor links, print, screenshots).
+  window.addEventListener('load',function(){setTimeout(load,3000);});
 })();
 </script>
