@@ -1866,14 +1866,16 @@ html body .bl-page .tg-blog-post-item { margin-bottom: 18px !important; }
 }
 .tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown > .sub-menu li.nav-dd__country:not(:nth-child(4)) > a { border-top: 1px solid #e9eeeb; border-radius: 0; padding-top: 14px !important; }
 .tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown > .sub-menu li.nav-dd__region > a {
+  flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 4px !important;
   min-height: 0; padding: 6px 12px 2px !important;
   font-size: 12.5px !important; font-weight: 700; color: #6b7a73;
 }
-.tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown > .sub-menu li.nav-dd__region > a::after { content: ' →'; font-weight: 400; }
+.tgmenu__navbar-wrap ul li.nav-sanatorium-dropdown > .sub-menu li.nav-dd__region > a::after { content: '→'; font-weight: 400; }
 .tgmobile__menu .navigation li.nav-sanatorium-dropdown li.nav-dd__country > a { font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: 13px; color: #0f5c46; }
 .tgmobile__menu .navigation li.nav-sanatorium-dropdown li.nav-dd__region > a { font-weight: 700; font-size: 13px; opacity: .75; }
 
 /* Header: two phones (Баку, Тбилиси) — 20.12.2026 */
-.tg-header-contact-number .gs-hphones { display: flex; flex-direction: column; gap: 1px; }
-.tg-header-contact-number .gs-hphone { white-space: nowrap; line-height: 1.25; }
-.tg-header-contact-number .gs-hphone .gs-hphone__city { font-size: .82em; font-weight: 400; opacity: .8; }
+.tg-header-contact-number .gs-hphones { display: flex; flex-direction: column; gap: 2px; }
+.tg-header__area .tg-header-contact-number a.gs-hphone { display: block; white-space: nowrap; line-height: 1.2; font-size: 15px !important; }
+.tg-header__area .tg-header-contact-number .gs-hphone .gs-hphone__city { display: inline !important; font-size: 12px !important; font-weight: 400; line-height: inherit; opacity: .85; letter-spacing: 0; }
+@media (max-width: 1499px) { .tg-header__area .tg-header-contact-number a.gs-hphone { font-size: 13px !important; } .tg-header__area .tg-header-contact-number .gs-hphone .gs-hphone__city { font-size: 11px !important; } }
