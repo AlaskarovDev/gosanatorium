@@ -15,6 +15,9 @@
     {{-- package section --}}
     @include('theme::components.package')
 
+    {{-- ready-made collections (quick filters) --}}
+    @include('components.home-collections-section')
+
     {{-- booking steps (how it works) --}}
     @include('components.home-steps-section')
 
