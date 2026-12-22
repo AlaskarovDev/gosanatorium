@@ -18,9 +18,6 @@
     {{-- ready-made collections (quick filters) --}}
     @include('components.home-collections-section')
 
-    {{-- booking steps (how it works) --}}
-    @include('components.home-steps-section')
-
     {{-- excursions section --}}
     @include('components.home-excursions-section')
 
