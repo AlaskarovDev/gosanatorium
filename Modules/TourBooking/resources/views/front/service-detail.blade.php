@@ -1454,48 +1454,55 @@
         ═══════════════════════════════════════════════════════════════ */
         .treatment-gallery {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 24px;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 28px 20px;
+            align-items: start;
             margin-top: 24px;
         }
 
         .treatment-gallery__item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
+            min-width: 0;
             transition: transform 0.3s ease;
         }
 
-        .treatment-gallery__item:hover { transform: translateY(-6px); }
+        .treatment-gallery__item:hover { transform: translateY(-4px); }
 
         .treatment-gallery__circle {
-            width: 130px;
-            height: 130px;
+            width: 128px;
+            height: 128px;
             border-radius: 50%;
             overflow: hidden;
             margin: 0 auto 12px;
-            border: 4px solid var(--border);
+            border: 3px solid var(--bg-primary);
+            box-shadow: 0 0 0 1px var(--border), 0 6px 18px rgba(16, 24, 40, 0.08);
+            background: var(--bg-tertiary);
             position: relative;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: box-shadow 0.3s ease;
             cursor: pointer;
         }
 
         .treatment-gallery__item:hover .treatment-gallery__circle {
-            border-color: var(--accent);
-            box-shadow: 0 8px 25px rgba(63, 200, 195, 0.25);
+            box-shadow: 0 0 0 2px var(--accent), 0 10px 24px rgba(63, 200, 195, 0.22);
         }
 
         .treatment-gallery__circle img {
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
             transition: transform 0.5s ease;
         }
 
-        .treatment-gallery__item:hover .treatment-gallery__circle img { transform: scale(1.1); }
+        .treatment-gallery__item:hover .treatment-gallery__circle img { transform: scale(1.08); }
 
         .treatment-gallery__overlay {
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.4);
+            background: rgba(0, 0, 0, 0.35);
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -1504,25 +1511,42 @@
             transition: opacity 0.3s ease;
         }
 
-        .treatment-gallery__overlay i { color: #fff; font-size: 22px; }
+        .treatment-gallery__overlay i { color: #fff; font-size: 20px; }
         .treatment-gallery__item:hover .treatment-gallery__overlay { opacity: 1; }
 
         .treatment-gallery__circle--empty {
-            background: var(--bg-tertiary);
             display: flex;
             align-items: center;
             justify-content: center;
+            cursor: default;
         }
 
-        .treatment-gallery__circle--empty i { font-size: 36px; color: var(--text-muted); }
+        .treatment-gallery__circle--empty i { font-size: 34px; color: var(--accent); opacity: .55; }
 
         .treatment-gallery__name {
             font-family: 'DM Sans', sans-serif;
             font-size: 14px;
             font-weight: 600;
             color: var(--text-primary);
-            line-height: 1.3;
+            line-height: 1.35;
             margin: 0;
+            max-width: 160px;
+            text-wrap: balance;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .treatment-gallery:not(.is-all) > .gs-treat-extra { display: none; }
+        .gs-treat-more-wrap { text-align: center; margin-top: 8px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .treatment-gallery__item,
+            .treatment-gallery__circle img { transition: none; }
+            .treatment-gallery__item:hover { transform: none; }
+            .treatment-gallery__item:hover .treatment-gallery__circle img { transform: none; }
         }
 
         .treatment-gallery__link { text-decoration: none; }
@@ -1532,7 +1556,7 @@
             .treatment-gallery {
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
-                gap: 16px;
+                gap: 20px 12px;
                 overflow-x: visible;
                 scroll-snap-type: none;
                 padding-bottom: 0;
@@ -1556,7 +1580,7 @@
                 border-width: 3px;
             }
 
-            .treatment-gallery__name { font-size: 12px; }
+            .treatment-gallery__name { font-size: 12.5px; line-height: 1.3; }
 
             .treatment-gallery__overlay { display: none; }
         }
@@ -3641,9 +3665,14 @@
                             <div class="card__icon"><i class="fa-regular fa-spa"></i></div>
                             <h2 class="card__title">{{ $treatmentSectionTitle }}</h2>
 
-                            <div class="treatment-gallery">
+                            @php
+                                // long lists: first procedures visible, the rest behind «Показать все процедуры»
+                                $gsTreatTotal = $treatmentItems->count();
+                                $gsTreatShow = $gsTreatTotal > 15 ? 12 : $gsTreatTotal;
+                            @endphp
+                            <div class="treatment-gallery" id="gsTreatList">
                                 @foreach($treatmentItems as $item)
-                                    <div class="treatment-gallery__item" data-aos="zoom-in" data-aos-delay="{{ $loop->index * 80 }}">
+                                    <div class="treatment-gallery__item @if($loop->index >= $gsTreatShow) gs-treat-extra @endif" @if($loop->index < $gsTreatShow) data-aos="zoom-in" data-aos-delay="{{ ($loop->index % 4) * 60 }}" @endif>
                                         @if($item->image)
                                             <a href="{{ asset($item->image) }}" class="treatment-gallery__link glightbox" data-gallery="treatments" data-glightbox="title: {{ $item->title }}">
                                                 <div class="treatment-gallery__circle">
@@ -3658,10 +3687,18 @@
                                                 <i class="fa-solid fa-spa"></i>
                                             </div>
                                         @endif
-                                        <p class="treatment-gallery__name">{{ $item->title }}</p>
+                                        <p class="treatment-gallery__name" title="{{ $item->title }}">{{ $item->title }}</p>
                                     </div>
                                 @endforeach
                             </div>
+                            @if($gsTreatTotal > $gsTreatShow)
+                                <div class="gs-treat-more-wrap">
+                                    <button type="button" class="gs-more-btn" data-gs-treat-more aria-controls="gsTreatList" aria-expanded="false">
+                                        <span data-gs-treat-label>Показать все процедуры ({{ $gsTreatTotal }})</span>
+                                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            @endif
                         </div>
                     @endif
 
@@ -4890,6 +4927,21 @@
                     moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
                     label.textContent = open ? 'Свернуть вопросы' : moreText;
                     if (!open) scrollBackTo(list);
+                    aosRefresh();
+                });
+            }
+
+            var treatList = document.getElementById('gsTreatList');
+            var treatBtn = document.querySelector('[data-gs-treat-more]');
+            if (treatList && treatBtn) {
+                var treatLabel = treatBtn.querySelector('[data-gs-treat-label]');
+                var treatText = treatLabel.textContent.trim();
+                treatBtn.addEventListener('click', function () {
+                    var open = !treatList.classList.contains('is-all');
+                    treatList.classList.toggle('is-all', open);
+                    treatBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    treatLabel.textContent = open ? 'Свернуть процедуры' : treatText;
+                    if (!open) scrollBackTo(treatList);
                     aosRefresh();
                 });
             }
