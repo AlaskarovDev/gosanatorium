@@ -62,10 +62,12 @@ class SetLocaleFromUrl
             }
 
             // Seçilmiş dil yadda qalsın: müştəri /az-da gəzərkən köhnə /ru linkinə (DB məzmunu, JS)
-            // düşsə, eyni səhifənin seçdiyi dildəki versiyasına qaytarılır.
+            // düşsə və ya saytı birbaşa açsa (referer yoxdur, məs. keşlənmiş / → /ru 301),
+            // eyni səhifənin seçdiyi dildəki versiyasına qaytarılır. Kənar saytdan gələn /ru linki ru qalır.
             if ($code === \App\Support\SiteLanguages::default() && in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
                 $pref = self::preferredLang($request);
-                if ($pref && $pref !== $code && self::refererLang($request, $pattern) === $pref) {
+                $hasReferer = (string) $request->headers->get('referer', '') !== '';
+                if ($pref && $pref !== $code && (! $hasReferer || self::refererLang($request, $pattern) === $pref)) {
                     $qs = $request->server->get('QUERY_STRING', '');
 
                     return self::noStore(redirect()->away($request->getSchemeAndHttpHost() . '/' . $pref . ($newPath === '/' ? '' : $newPath) . ($qs !== '' ? '?' . $qs : ''), 302));
