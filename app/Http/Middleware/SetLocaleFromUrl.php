@@ -61,6 +61,17 @@ class SetLocaleFromUrl
                 $code = $default;
             }
 
+            // Seçilmiş dil yadda qalsın: müştəri /az-da gəzərkən köhnə /ru linkinə (DB məzmunu, JS)
+            // düşsə, eyni səhifənin seçdiyi dildəki versiyasına qaytarılır.
+            if ($code === \App\Support\SiteLanguages::default() && in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
+                $pref = self::preferredLang($request);
+                if ($pref && $pref !== $code && self::refererLang($request, $pattern) === $pref) {
+                    $qs = $request->server->get('QUERY_STRING', '');
+
+                    return self::noStore(redirect()->away($request->getSchemeAndHttpHost() . '/' . $pref . ($newPath === '/' ? '' : $newPath) . ($qs !== '' ? '?' . $qs : ''), 302));
+                }
+            }
+
             $qs = $request->server->get('QUERY_STRING', '');
             $newRequestUri = $newPath . ($qs ? '?' . $qs : '');
 
@@ -125,8 +136,15 @@ class SetLocaleFromUrl
             $isFile = preg_match('#\.[a-zA-Z0-9]{2,5}$#', $path);
 
             if ($isSafeMethod && !$isExcluded && !$isFile) {
-                $target = '/' . $defaultCode . ($path === '/' ? '' : $path);
                 $qs = $request->getQueryString();
+
+                // Müştəri dili əvvəl dəyişibsə (gs_lang cookie), ana səhifə həmin dildə açılır.
+                $pref = self::preferredLang($request);
+                if ($pref && $pref !== $defaultCode) {
+                    return self::noStore(redirect('/' . $pref . ($path === '/' ? '' : $path) . ($qs ? '?' . $qs : ''), 302));
+                }
+
+                $target = '/' . $defaultCode . ($path === '/' ? '' : $path);
 
                 return redirect($target . ($qs ? '?' . $qs : ''), 301);
             }
@@ -138,5 +156,37 @@ class SetLocaleFromUrl
         }
 
         return $next($request);
+    }
+
+    /** Müştərinin seçdiyi dil (gs_lang cookie, JS yazır), aktiv deyilsə null. */
+    private static function preferredLang(Request $request): ?string
+    {
+        $pref = (string) $request->cookies->get('gs_lang', '');
+
+        return $pref !== '' && \App\Support\SiteLanguages::isActive($pref) ? $pref : null;
+    }
+
+    /** Referer bizim saytdırsa, onun dil prefiksi. */
+    private static function refererLang(Request $request, string $pattern): ?string
+    {
+        $ref = (string) $request->headers->get('referer', '');
+        if ($ref === '') {
+            return null;
+        }
+        $host = parse_url($ref, PHP_URL_HOST);
+        if (! $host || preg_replace('/^www\./i', '', $host) !== preg_replace('/^www\./i', '', $request->getHost())) {
+            return null;
+        }
+        $path = parse_url($ref, PHP_URL_PATH) ?: '/';
+
+        return preg_match('#^/(' . $pattern . ')(?=/|$)#', $path, $m) ? $m[1] : null;
+    }
+
+    private static function noStore(Response $response): Response
+    {
+        $response->headers->set('Cache-Control', 'no-store, private');
+        $response->headers->set('Vary', 'Cookie');
+
+        return $response;
     }
 }
