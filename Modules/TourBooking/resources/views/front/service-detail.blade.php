@@ -3328,7 +3328,7 @@
             .card__text table th,
             .card__text table td { padding: 8px 10px; }
             .card__text table tr > th:first-child,
-            .card__text table tr > td:first-child { min-width: 104px; }
+            .card__text table tr > td:first-child { min-width: 96px; }
             .card__text .gs-pl__row { padding: 8px 12px; gap: 12px; font-size: 14px; }
             .card__text .gs-pl__price { white-space: normal; }
         }
