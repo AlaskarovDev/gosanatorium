@@ -20,6 +20,7 @@ Route::group(['as'=> 'admin.', 'prefix' => 'admin', 'middleware' => ['auth:admin
     Route::get('contact-us', [ContactPageController::class, 'index'])->name('contact-us');
     Route::put('update-contact-us', [ContactPageController::class, 'update'])->name('update-contact-us');
     
+Route::post('custom-page-videos/upload-chunk', [CustomPageController::class, 'uploadVideoChunk']);
 Route::post('custom-page-videos', [CustomPageController::class, 'storeVideo']);
 Route::delete('custom-page-videos/{id}', [CustomPageController::class, 'destroyVideo']);
 Route::patch('custom-page-videos/{id}/status', [CustomPageController::class, 'updateVideoStatus']);

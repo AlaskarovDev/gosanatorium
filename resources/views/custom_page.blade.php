@@ -1681,7 +1681,7 @@
         .vg-modal__close { position: absolute; top: -44px; right: 0; width: 36px; height: 36px; background: rgba(255,255,255,0.1); border: none; border-radius: 50%; color: #fff; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; font-size: 16px; }
         .vg-modal__close:hover { background: rgba(255,255,255,0.2); transform: rotate(90deg); }
         .vg-modal__video { position: relative; padding-bottom: 56.25%; height: 0; }
-        .vg-modal__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .vg-modal__video iframe, .vg-modal__video video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
         .vg-empty { text-align: center; padding: 60px 20px; }
         .vg-empty i { font-size: 48px; color: var(--cp-cloud); margin-bottom: 16px; }
         .vg-empty p { font-family: var(--cp-font-body); font-size: 16px; color: var(--cp-silver); }
@@ -1698,7 +1698,7 @@
                 @if(isset($custom_page->videos) && $custom_page->videos->where('status', true)->count() > 0)
                     <div class="vg-grid">
                         @foreach($custom_page->videos->where('status', true)->sortBy('sort_order') as $video)
-                        <div class="vg-card" data-video-url="{{ $video->embed_url }}">
+                        <div class="vg-card" data-video-url="{{ $video->embed_url }}" data-video-type="{{ $video->is_file ? 'file' : 'embed' }}">
                             <div class="vg-card__thumb">
                                 <img src="{{ $video->thumbnail_url }}" alt="{{ $video->title }}">
                                 <div class="vg-card__play">
@@ -1728,6 +1728,7 @@
                     <div class="modal-body p-0">
                         <div class="vg-modal__video">
                             <iframe id="vgVideoIframe" src="" frameborder="0" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+                            <video id="vgVideoFile" controls playsinline preload="none" controlslist="nodownload" style="display:none"></video>
                         </div>
                     </div>
                 </div>
@@ -1739,18 +1740,31 @@
             var cards = document.querySelectorAll('.vg-card');
             var modal = document.getElementById('vgVideoModal');
             var iframe = document.getElementById('vgVideoIframe');
+            var player = document.getElementById('vgVideoFile');
             if (!modal || !iframe) return;
             cards.forEach(function(card) {
                 card.addEventListener('click', function() {
                     var url = this.getAttribute('data-video-url');
-                    if (url) {
+                    if (!url) return;
+                    if (this.getAttribute('data-video-type') === 'file' && player) {
+                        // uploaded video file: native player
+                        iframe.style.display = 'none';
+                        player.style.display = 'block';
+                        player.src = url;
+                        var p = player.play();
+                        if (p && p.catch) p.catch(function() {});
+                    } else {
+                        if (player) { player.style.display = 'none'; }
+                        iframe.style.display = 'block';
                         iframe.src = url + '?autoplay=1&rel=0';
-                        var bsModal = new bootstrap.Modal(modal);
-                        bsModal.show();
                     }
+                    bootstrap.Modal.getOrCreateInstance(modal).show();
                 });
             });
-            modal.addEventListener('hide.bs.modal', function() { iframe.src = ''; });
+            modal.addEventListener('hide.bs.modal', function() {
+                iframe.src = '';
+                if (player) { player.pause(); player.removeAttribute('src'); player.load(); }
+            });
         });
         </script>
 
