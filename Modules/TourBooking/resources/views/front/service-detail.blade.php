@@ -1150,11 +1150,7 @@
             display: block;
         }
 
-        .card__text table {
-            display: block;
-            max-width: 100%;
-            overflow-x: auto;
-        }
+        /* Cədvəllər .gs-tbl-wrap içində yana sürüşür (aşağıdakı "Təsvir mətni" bloku) */
 
         .card__text pre {
             max-width: 100%;
@@ -3223,6 +3219,120 @@
         .gs-desc-sec__body { padding: 0 20px 20px; }
         .gs-desc-sec__body > :first-child { margin-top: 0 !important; }
 
+        /* ── Təsvir mətni: başlıqlar, siyahılar, cədvəllər, qiymət sətirləri (bütün sanatoriyalar) ── */
+        .card__text h2, .card__text h3, .card__text h4, .card__text h5, .card__text h6 {
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.35;
+            margin: 26px 0 10px;
+        }
+        .card__text h2 { font-size: 22px; }
+        .card__text h3 { font-size: 19px; }
+        .card__text h4 { font-size: 17px; }
+        .card__text h5, .card__text h6 { font-size: 16px; }
+        .card__text > :first-child { margin-top: 0; }
+        .card__text ul, .card__text ol { margin: 0 0 16px; padding-left: 22px; }
+        .card__text li { margin-bottom: 6px; }
+        .card__text li:last-child { margin-bottom: 0; }
+
+        .card__text .gs-tbl-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 12px 0 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            max-width: 100%;
+        }
+        .card__text .gs-tbl-wrap:last-child { margin-bottom: 0; }
+        .card__text .gs-tbl-wrap > table,
+        .card__text table:not(.gs-price-table) {
+            display: table;
+            width: 100% !important;
+            height: auto !important;
+            max-width: none;
+            margin: 0;
+            border-collapse: collapse;
+            font-size: 15px;
+            line-height: 1.5;
+            background: #fff;
+        }
+        .card__text table th,
+        .card__text table td {
+            width: auto !important;
+            height: auto !important;
+            max-width: none;
+            padding: 10px 14px;
+            border: 0;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            word-break: normal;
+            overflow-wrap: normal;
+            word-wrap: normal;
+        }
+        .card__text table th {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .card__text table tr:nth-child(even) td { background: #fbfcfd; }
+        .card__text table tr:last-child > td { border-bottom: 0; }
+        .card__text table tr > th:first-child,
+        .card__text table tr > td:first-child {
+            text-align: left !important;
+            color: var(--text-primary);
+            min-width: 120px;
+        }
+        .card__text table td p { margin: 0; }
+        .card__text table [dir="ltr"] { white-space: nowrap; }
+
+        /* "Ad — qiymət" sətirləri (JS .gs-pl-ə çevirir): sol ad, sağ qiymət, cədvəl kimi */
+        .card__text .gs-pl {
+            list-style: none;
+            margin: 12px 0 20px;
+            padding: 0;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .card__text .gs-pl:last-child { margin-bottom: 0; }
+        .card__text .gs-pl__row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 !important;
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--border);
+            line-height: 1.5;
+        }
+        .card__text .gs-pl__row:nth-child(even) { background: #fbfcfd; }
+        .card__text .gs-pl__row:last-child { border-bottom: 0; }
+        .card__text .gs-pl__name { flex: 1 1 auto; min-width: 0; color: var(--text-secondary); }
+        .card__text .gs-pl__price {
+            flex: 0 0 auto;
+            max-width: 50%;
+            text-align: right;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        @media (max-width: 575px) {
+            .card__text h2 { font-size: 19px; }
+            .card__text h3 { font-size: 17px; }
+            .card__text h4 { font-size: 16px; }
+            .card__text .gs-tbl-wrap > table,
+            .card__text table:not(.gs-price-table) { font-size: 14px; }
+            .card__text table th,
+            .card__text table td { padding: 8px 10px; }
+            .card__text table tr > th:first-child,
+            .card__text table tr > td:first-child { min-width: 104px; }
+            .card__text .gs-pl__row { padding: 8px 12px; gap: 12px; font-size: 14px; }
+            .card__text .gs-pl__price { white-space: normal; }
+        }
+
         .gs-desc-clamp { position: relative; max-height: 560px; overflow: hidden; }
         .gs-desc-clamp--intro { max-height: 440px; }
         .gs-desc-clamp.is-open { max-height: none; }
@@ -4858,6 +4968,76 @@
     <script src="{{ asset('global/vendor/flatpickr/flatpickr.min.js') }}"></script>
     <script src="{{ asset('global/vendor/flatpickr/l10n/ru.js') }}"></script>
     <script defer src="{{ asset('global/vendor/alpinejs/alpine.min.js') }}"></script>
+    <script>
+    // Təsvir mətni: cədvəlləri sürüşən çərçivəyə sal, "Ad — 10 AZN" sətirlərini qiymət cədvəlinə çevir
+    (function () {
+        var PRICE = /^(?:от|from|dan)?\s*(?:[$€₼]\s?)?\d[\d\s.,]*\s?(?:AZN|GEL|USD|EUR|₼|\$|€|ман\.?|манат\w*|лари|manat)?(?:\s*\(.*\))?(?:\s.{0,30})?$/i;
+        var CUR = /AZN|GEL|USD|EUR|₼|\$|€|ман|лари|manat/i;
+        function split(el) {
+            if (el.querySelector('a, img, br, ul, ol, table, iframe, video')) return null;
+            var t = (el.textContent || '').replace(/\s+/g, ' ').trim().replace(/[;.,]$/, '');
+            if (!t || t.length > 160) return null;
+            var m = t.match(/^(.*\S)\s+[—–]\s+(.+)$/);
+            if (!m || m[1].length < 2 || /:$/.test(m[1])) return null;
+            var price = m[2].trim();
+            if (price.length > 45 || !PRICE.test(price) || !CUR.test(price)) return null;
+            return { name: m[1], price: price };
+        }
+        function row(el, parts, tag) {
+            var r = document.createElement(tag);
+            r.className = 'gs-pl__row';
+            var n = document.createElement('span'); n.className = 'gs-pl__name'; n.textContent = parts.name;
+            var p = document.createElement('span'); p.className = 'gs-pl__price'; p.textContent = parts.price;
+            if (el.querySelector('strong, b') && (el.querySelector('strong, b').textContent.trim() === (el.textContent || '').trim())) n.style.fontWeight = '600';
+            r.appendChild(n); r.appendChild(p);
+            return r;
+        }
+        function priceLists(box) {
+            // <ul>/<ol>: bütün bəndlər "ad — qiymət"dirsə siyahını cədvəl görünüşünə sal
+            box.querySelectorAll('ul, ol').forEach(function (list) {
+                if (list.closest('.gs-pl, table')) return;
+                var items = Array.prototype.filter.call(list.children, function (c) { return c.tagName === 'LI'; });
+                if (items.length < 2 || items.length !== list.children.length) return;
+                var parts = items.map(split);
+                if (parts.some(function (x) { return !x; })) return;
+                list.classList.add('gs-pl');
+                items.forEach(function (li, i) { list.replaceChild(row(li, parts[i], 'li'), li); });
+            });
+            // Ardıcıl <p> sətirləri (2+): bir qiymət blokuna yığ
+            var run = [];
+            function flush() {
+                if (run.length >= 2) {
+                    var wrap = document.createElement('div');
+                    wrap.className = 'gs-pl';
+                    run[0].el.parentNode.insertBefore(wrap, run[0].el);
+                    run.forEach(function (x) { wrap.appendChild(row(x.el, x.parts, 'div')); x.el.parentNode.removeChild(x.el); });
+                }
+                run = [];
+            }
+            Array.prototype.slice.call(box.children).forEach(function (el) {
+                var parts = el.tagName === 'P' ? split(el) : null;
+                if (parts) run.push({ el: el, parts: parts }); else flush();
+            });
+            flush();
+        }
+        function wrapTables(box) {
+            box.querySelectorAll('table').forEach(function (t) {
+                var p = t.parentElement;
+                if (!p || p.classList.contains('gs-tbl-wrap')) return;
+                if (p.tagName === 'DIV' && /overflow/.test(p.getAttribute('style') || '') && p.children.length === 1) {
+                    p.classList.add('gs-tbl-wrap'); p.removeAttribute('style'); return;
+                }
+                var w = document.createElement('div');
+                w.className = 'gs-tbl-wrap';
+                p.insertBefore(w, t);
+                w.appendChild(t);
+            });
+        }
+        document.querySelectorAll('#section-description .card__text, #section-about .card__text').forEach(function (box) {
+            try { wrapTables(box); priceLists(box); } catch (e) {}
+        });
+    })();
+    </script>
     <script>
     // Compact sections: description «Развернуть всё», «Читать полностью», FAQ «Показать все вопросы»
     (function () {
