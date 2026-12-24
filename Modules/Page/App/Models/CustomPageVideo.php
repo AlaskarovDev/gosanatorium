@@ -27,9 +27,26 @@ class CustomPageVideo extends Model
     /**
      * Get embed URL from video link (YouTube, Vimeo)
      */
+    /**
+     * 24.12.2026: true when the video is a file uploaded to the site (not a YouTube/Vimeo link)
+     */
+    public function getIsFileAttribute(): bool
+    {
+        return (bool) preg_match('#^uploads/custom-videos/#', (string) $this->video_url);
+    }
+
+    public function getFileUrlAttribute(): string
+    {
+        return $this->is_file ? asset($this->video_url) : '';
+    }
+
     public function getEmbedUrlAttribute(): string
     {
         $url = $this->video_url;
+
+        if ($this->is_file) {
+            return asset($url);
+        }
 
         // YouTube
         if (str_contains($url, 'youtube.com/watch')) {

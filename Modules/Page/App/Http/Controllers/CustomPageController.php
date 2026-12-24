@@ -287,7 +287,21 @@ public function storeVideo(Request $request)
             $video = new CustomPageVideo();
             $video->custom_page_id = $request->custom_page_id;
             $video->title = $request->title;
-            $video->video_url = $request->video_url;
+
+            // 24.12.2026: a video can be a YouTube/Vimeo link OR a file uploaded by uploadVideoChunk()
+            $uploaded = (string) $request->input('video_file');
+            if ($uploaded !== '') {
+                if (!preg_match('#^uploads/custom-videos/[A-Za-z0-9\-]+\.(mp4|webm|mov|m4v)$#', $uploaded) || !is_file(public_path($uploaded))) {
+                    return response()->json(['success' => false, 'message' => 'Видеофайл не найден, загрузите его заново'], 422);
+                }
+                $video->video_url = $uploaded;
+            } else {
+                $video->video_url = $request->video_url;
+            }
+            if (!$video->video_url) {
+                return response()->json(['success' => false, 'message' => 'Укажите ссылку или выберите видеофайл'], 422);
+            }
+
             $video->status = 1;
             $video->sort_order = CustomPageVideo::where('custom_page_id', $request->custom_page_id)->count();
 
@@ -314,11 +328,69 @@ public function storeVideo(Request $request)
             if ($video->thumbnail && file_exists(public_path($video->thumbnail))) {
                 @unlink(public_path($video->thumbnail));
             }
+            if ($video->is_file && is_file(public_path($video->video_url))) {
+                @unlink(public_path($video->video_url));
+            }
             $video->delete();
             return response()->json(['success' => true]);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * 24.12.2026: chunked upload of a video file (raw body, ~2 MB per request) so large
+     * videos pass the server's upload_max_filesize / post_max_size limits.
+     * Headers: X-Upload-Id, X-Chunk-Index, X-Chunk-Total, X-File-Ext.
+     */
+    public function uploadVideoChunk(Request $request)
+    {
+        $uploadId = (string) $request->header('X-Upload-Id');
+        $index = (int) $request->header('X-Chunk-Index');
+        $total = (int) $request->header('X-Chunk-Total');
+        $ext = strtolower((string) $request->header('X-File-Ext'));
+
+        if (!preg_match('/^[a-f0-9]{16,64}$/', $uploadId) || $total < 1 || $total > 2000 || $index < 0 || $index >= $total
+            || !in_array($ext, ['mp4', 'webm', 'mov', 'm4v'], true)) {
+            return response()->json(['success' => false, 'message' => 'Неверный запрос загрузки'], 422);
+        }
+
+        $dir = storage_path('app/video-chunks');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        $part = $dir . '/' . $uploadId . '.part';
+
+        $in = fopen('php://input', 'rb');
+        $out = fopen($part, $index === 0 ? 'wb' : 'ab');
+        if (!$in || !$out) {
+            return response()->json(['success' => false, 'message' => 'Не удалось сохранить файл'], 500);
+        }
+        stream_copy_to_stream($in, $out);
+        fclose($in);
+        fclose($out);
+
+        if ($index < $total - 1) {
+            return response()->json(['success' => true, 'done' => false]);
+        }
+
+        $mime = function_exists('mime_content_type') ? (string) @mime_content_type($part) : '';
+        if ($mime !== '' && !str_starts_with($mime, 'video/') && $mime !== 'application/octet-stream') {
+            @unlink($part);
+            return response()->json(['success' => false, 'message' => 'Файл не является видео'], 422);
+        }
+
+        $targetDir = public_path('uploads/custom-videos');
+        if (!is_dir($targetDir)) {
+            @mkdir($targetDir, 0775, true);
+        }
+        $name = 'video-' . date('Y-m-d-His') . '-' . substr($uploadId, 0, 8) . '.' . $ext;
+        if (!@rename($part, $targetDir . '/' . $name)) {
+            @unlink($part);
+            return response()->json(['success' => false, 'message' => 'Не удалось сохранить файл'], 500);
+        }
+
+        return response()->json(['success' => true, 'done' => true, 'path' => 'uploads/custom-videos/' . $name]);
     }
 
     public function updateVideoStatus(Request $request, $id)
