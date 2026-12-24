@@ -15,7 +15,9 @@
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # Default language: redirect root "/" to "/ru"
+    # (visitor who picked a language has the gs_lang cookie: Laravel opens / in that language)
     RewriteCond %{REQUEST_URI} ^/?$
+    RewriteCond %{HTTP_COOKIE} !gs_lang=[a-z]
     RewriteRule ^$ /ru [L,R=301]
 
     # Permanent redirect of duplicated language prefix: /ru/ru/xxx -> /ru/xxx (same for az, en)

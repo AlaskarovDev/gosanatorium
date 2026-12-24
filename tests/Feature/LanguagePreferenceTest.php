@@ -30,4 +30,14 @@ class LanguagePreferenceTest extends TestCase
     {
         $this->withUnencryptedCookie('gs_lang', 'xx')->get('/')->assertStatus(301)->assertRedirect('/ru');
     }
+
+    public function test_direct_open_of_ru_with_chosen_language_returns_to_it(): void
+    {
+        $this->withUnencryptedCookie('gs_lang', 'az')->get('/ru')->assertStatus(302)->assertRedirect(url('/az'));
+    }
+
+    public function test_chosen_ru_stays_ru(): void
+    {
+        $this->withUnencryptedCookie('gs_lang', 'ru')->get('/')->assertStatus(301)->assertRedirect('/ru');
+    }
 }
