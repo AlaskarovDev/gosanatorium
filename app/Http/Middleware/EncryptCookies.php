@@ -15,5 +15,7 @@ class EncryptCookies extends Middleware
         // «Приведи друга»: the referral code is public and read by the booking form script
         'gs_ref',
         'gs_ref_visit',
+        // Saytın dil seçimi (JS yazır, SetLocaleFromUrl oxuyur)
+        'gs_lang',
     ];
 }

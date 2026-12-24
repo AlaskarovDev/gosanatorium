@@ -38,6 +38,7 @@ class InjectGoogleTranslate
             $content = preg_replace('#</head>#i', $head . '</head>', $content, 1);
         }
 
+        $content = $this->localizeLinks($request, $content);
         $content = preg_replace('#</body>#i', $this->widget($request) . '</body>', $content, 1);
         $response->setContent($content);
 
@@ -92,6 +93,30 @@ JS;
 (function(){var d=document,host=location.hostname.replace(/^www\./,''),ex=';expires=Thu, 01 Jan 1970 00:00:01 GMT';d.cookie='googtrans=;path=/'+ex;d.cookie='googtrans=;path=/;domain=.'+host+ex;})();
 </script>
 JS;
+    }
+
+    /**
+     * Tərcümə dilində (/az, /en ...) səhifədəki daxili /ru linklərini (<a href>, <form action>)
+     * cari dilə çevirir: DB məzmununda və şablonlarda yazılmış /ru/... linkləri müştərini
+     * rus dilinə atmasın. <link>/<meta> (canonical, hreflang) toxunulmur.
+     */
+    private function localizeLinks(Request $request, string $content): string
+    {
+        $current = (string) $request->attributes->get('display_lang', '');
+        $default = \App\Support\SiteLanguages::default();
+        if ($current === '' || $current === $default || ! \App\Support\SiteLanguages::isActive($current)) {
+            return $content;
+        }
+
+        $host = preg_quote(preg_replace('/^www\./i', '', $request->getHost()), '#');
+        $def = preg_quote($default, '#');
+        $attr = '#(\s(?:href|action)\s*=\s*["\'])((?:https?:)?//(?:www\.)?' . $host . ')?/' . $def . '(?=[/?\#"\']|$)#i';
+
+        $result = preg_replace_callback('#<(?:a|form)\b[^>]*>#i', function ($m) use ($attr, $current) {
+            return preg_replace($attr, '$1$2/' . $current, $m[0]);
+        }, $content);
+
+        return is_string($result) ? $result : $content;
     }
 
     private function shouldInject(Request $request, Response $response): bool
@@ -241,9 +266,17 @@ HTML;
   // Yüklənmədə: cookie cari dilə uyğun olsun (Google element bunu oxuyub çevirir)
   if (S.gt) { setCk(S.gt); } else { clrCk(); }
 
+  // Seçilmiş dil (server /-i və köhnə /ru linklərini buna görə yönləndirir), 1 il
+  function setPref(code) {
+    document.cookie = 'gs_lang=' + code + ';path=/;max-age=31536000;samesite=lax';
+  }
+  // Birbaşa /az linki ilə gələn və hələ seçim etməyən müştəri üçün həmin dil yadda qalır
+  if (!/(?:^|;\s*)gs_lang=/.test(document.cookie) && !S.list[S.current].native) { setPref(S.current); }
+
   window.siteSelectLang = function (code) {
     var info = S.list[code];
     if (!info) return;
+    setPref(code);
     if (info.native) { clrCk(); } else { setCk(info.gt); }
     var re = new RegExp('^/(' + S.codes.join('|') + ')(?=/|$)');
     var p = location.pathname.replace(re, '');
