@@ -342,6 +342,12 @@ class LoginController extends Controller
         return $user;
     }
 
-
-
+    /**
+     * Default Laravel /login (Auth::routes) has no own view data and returned 500.
+     * Send visitors to the real login page.
+     */
+    public function showLoginForm()
+    {
+        return redirect()->route('user.login', [], 301);
+    }
 }

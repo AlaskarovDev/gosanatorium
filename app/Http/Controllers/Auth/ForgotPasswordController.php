@@ -19,4 +19,12 @@ class ForgotPasswordController extends Controller
     */
 
     use SendsPasswordResetEmails;
+
+    /**
+     * Default Laravel /password/reset returned 500; use the real page.
+     */
+    public function showLinkRequestForm()
+    {
+        return redirect()->route('user.forget-password', [], 301);
+    }
 }
