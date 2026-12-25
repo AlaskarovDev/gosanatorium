@@ -443,7 +443,7 @@ function destinations()
  */
 function homePinnedServiceSlugs(): array
 {
-    // Homepage «Санатории» block: fixed default list in this exact order (site owner, 25.12.2026).
+    // Homepage «Санатории» block: fixed default list, shown in exactly this order (site owner, 25.12.2026).
     return [
         'ensana-sairme-north-5-sanatoriy-sairme-gruziya-2026', // Sairme North
         'sairme-hotels-and-resorts-2026',                      // Sairme South
