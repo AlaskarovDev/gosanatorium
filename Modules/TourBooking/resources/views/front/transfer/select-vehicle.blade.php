@@ -412,8 +412,7 @@
 
 @section('front-content')
     {{-- Breadcrumb --}}
-    <div class="tg-breadcrumb-spacing-3 include-bg p-relative fix"
-        data-background="{{ asset($general_setting->secondary_breadcrumb_image ?? $general_setting->breadcrumb_image) }}">
+    <div class="tg-breadcrumb-spacing-3 gs-bc-plain p-relative fix">
         <div class="tg-hero-top-shadow"></div>
     </div>
     <div class="tg-breadcrumb-list-2-wrap">

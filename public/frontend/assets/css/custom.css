@@ -934,6 +934,7 @@ body{background-color:#f8fffe}
 
 /* Blog post: plain hero without background photo */
 .tg-breadcrumb-area.gs-bc-plain{background:linear-gradient(135deg,#0f6b5c 0%,#1a9e87 100%);padding-top:175px;padding-bottom:36px}
+.tg-breadcrumb-spacing-3.gs-bc-plain{background:linear-gradient(135deg,#0f6b5c 0%,#1a9e87 100%)}
 .gs-bc-plain .tg-hero-top-shadow,.gs-bc-plain .tg-breadcrumb-shadow{display:none}
 .gs-bc-plain .tg-breadcrumb-title{font-size:32px}
 @media (max-width:575px){.tg-breadcrumb-area.gs-bc-plain{padding-top:150px;padding-bottom:28px}.gs-bc-plain .tg-breadcrumb-title{font-size:26px}}

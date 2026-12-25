@@ -1,4 +1,4 @@
-@php $gsBcPlain = ! empty($breadcrumb_plain); @endphp
+@php $gsBcPlain = $breadcrumb_plain ?? true; @endphp
 <div class="tg-breadcrumb-area tg-breadcrumb-spacing-5 fix p-relative z-index-1 {{ $gsBcPlain ? 'gs-bc-plain' : 'include-bg' }}"
     @unless ($gsBcPlain) data-background="{{ asset($general_setting->breadcrumb_image) }}" @endunless>
     <div class="tg-hero-top-shadow"></div>
