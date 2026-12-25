@@ -127,7 +127,7 @@ final class GeorgiaCatalogController extends Controller
 
         // Menu, Georgia page and search filter read the catalog: drop their caches
         foreach (['ru', 'en', 'az'] as $l) {
-            Cache::forget('nav_sanatoriums_v2_' . $l);
+            Cache::forget('nav_sanatoriums_v3_' . $l);
         }
         Cache::forget('nav_ge_empty_resorts');
         FromPrice::flush();
