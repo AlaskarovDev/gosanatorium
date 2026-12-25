@@ -5,7 +5,7 @@
 @endsection
 
 @section('front-content')
-    @include('breadcrumb', ['breadcrumb_title' => __('translate.Booking Checkout')])
+    @include('breadcrumb', ['breadcrumb_title' => __('translate.Booking Checkout'), 'breadcrumb_plain' => true])
 
     <!-- checkout area -->
     <section class="checkout-area pb-100 pt-125">

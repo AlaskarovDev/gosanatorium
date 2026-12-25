@@ -5,7 +5,7 @@
 @endsection
 
 @section('front-content')
-    @include('breadcrumb', ['breadcrumb_title' => 'Оформление заказа'])
+    @include('breadcrumb', ['breadcrumb_title' => 'Оформление заказа', 'breadcrumb_plain' => true])
 
 @php
     $roomImage = ($room && $room->thumbnail_url) ? $room->thumbnail_url : null;
