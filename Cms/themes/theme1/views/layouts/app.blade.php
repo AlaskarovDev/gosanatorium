@@ -23,8 +23,6 @@
     @include('partials.seo_head')
 
     {{-- Performance: preconnect / dns-prefetch external origins --}}
-    <link rel="dns-prefetch" href="https://widget.yourgood.app">
-    <link rel="preconnect" href="https://widget.yourgood.app" crossorigin>
     @if ($general_setting->google_analytic_status == 1)
         <link rel="dns-prefetch" href="https://www.googletagmanager.com">
         <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
@@ -365,31 +363,6 @@
     <!-- End Scroll Up Button -->
 
 
-    @if ($general_setting->tawk_status == 1)
-        <script type="text/javascript">
-            var Tawk_API = Tawk_API || {},
-                Tawk_LoadStart = new Date();
-            // Mobildə chat düyməsini alt menyunun üstünə qaldır (kompüterdə dəyişmir)
-            Tawk_API.customStyle = {
-                visibility: {
-                    mobile: {
-                        position: 'bl',
-                        xOffset: 12,
-                        yOffset: 74
-                    }
-                }
-            };
-            (function() {
-                var s1 = document.createElement("script"),
-                    s0 = document.getElementsByTagName("script")[0];
-                s1.async = true;
-                s1.src = '{{ $general_setting->tawk_chat_link }}';
-                s1.charset = 'UTF-8';
-                s1.setAttribute('crossorigin', '*');
-                s0.parentNode.insertBefore(s1, s0);
-            })();
-        </script>
-    @endif
 
 
 
@@ -509,16 +482,6 @@
     <script src="{{ asset('frontend/assets/js/gs-compare.js') }}?v={{ @filemtime(public_path('frontend/assets/js/gs-compare.js')) }}" defer></script>
     @stack('js_section')
 
-    {{-- Yourgood widget — moved out of <head> and deferred for fast first paint --}}
-    <script>
-        window.addEventListener('load', function () {
-            var w = document.createElement('script');
-            w.defer = true;
-            w.dataset.pfId = '8719c067-19f4-4029-b81e-a90b282e3a7f';
-            w.src = 'https://widget.yourgood.app/script/widget.js?id=8719c067-19f4-4029-b81e-a90b282e3a7f&now=' + Date.now();
-            document.body.appendChild(w);
-        });
-    </script>
 
 @include('partials.whatsapp-float')
 </body>
