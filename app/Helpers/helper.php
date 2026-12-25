@@ -443,10 +443,25 @@ function destinations()
  */
 function homePinnedServiceSlugs(): array
 {
-    return array_values(array_unique(array_merge(prioritySanatoriumSlugs(), [
+    // Homepage «Санатории» block: fixed default list in this exact order (site owner, 25.12.2026).
+    return [
+        'ensana-sairme-north-5-sanatoriy-sairme-gruziya-2026', // Sairme North
+        'sairme-hotels-and-resorts-2026',                      // Sairme South
+        'borjomi-palace-sanatoriy-2026',
+        'legends-tskaltubo-spa-resort',
+        'prometheus-tskaltubo-sanatoriy-2026',
+        'borjomi-likani-health-spa-centre',
         'gold-naftalan-hotel-spa-2026',
+        'chinar-hotel-spa-naftalan-2026',
         'gashalti-health-hotel-naftalan-2026',
-    ])));
+        'garabagh-resort-spa-naftalan-2026',
+        'lankaran-springs-wellness-resort-2026',
+        'naftalan-central-wellness-resort-2026',
+        'shikhovo-sanatoriy-baku-lechenie-2026',
+        'sanatoriy-bilgya-baku-lechenie-2026',
+        'nafta-sanatoriy-naftalan-2026',
+        'park-naftalan-sanatoriy-2026',
+    ];
 }
 
 /**
@@ -617,9 +632,8 @@ function popularServices($count = 16, $isPagination = false)
         ->sortBy(fn ($s) => isPriorityCountryDestination($s->destination) ? 0 : 1)
         ->take(max(0, $count - $pinnedServices->count()));
 
-    return $pinnedServices->concat($rest)
-        ->sortBy(fn ($s) => isPriorityCountryDestination($s->destination) ? 0 : 1)
-        ->values();
+    // Pinned keep their exact order; the priority-country sort applies only to the rest.
+    return $pinnedServices->concat($rest->values())->values();
 }
 
 /**
