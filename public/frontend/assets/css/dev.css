@@ -1904,3 +1904,29 @@ html body .bl-page .tg-blog-post-item { margin-bottom: 18px !important; }
   .tg-header__area .tg-header-contact-number a.gs-hphone { font-size: 14px !important; }
   .tg-header__area .tg-header-contact-number .gs-cb-link { font-size: 13px !important; }
 }
+
+/* Header looked too small (25.12.2026): logo-1 PNG has wide transparent padding,
+   so crop it with object-fit to show the mark ~2x larger; bigger menu text on 1200-1599px */
+.tg-header__area .logo .logo-1 img {
+  width: 210px !important;
+  height: 64px !important;
+  min-height: 0 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+@media (max-width: 991px) {
+  .tg-header__area .logo .logo-1 img { width: 160px !important; height: 50px !important; }
+}
+@media (max-width: 575px) {
+  .tg-header__area .logo .logo-1 img { width: 140px !important; height: 44px !important; }
+}
+@media (min-width: 1200px) and (max-width: 1599.98px) {
+  .tg-header__area .logo .logo-1 img { width: 180px !important; height: 56px !important; }
+  .tg-header__area .tgmenu__nav.tgmenu-1-space.ml-30 { margin-left: 8px !important; }
+  .tg-header__area #main-nav > li > a { font-size: 15px !important; padding-left: 7px !important; padding-right: 7px !important; }
+  .tg-header__area .tg-header-contact-number a.gs-hphone { font-size: 15px !important; }
+}
+@media (min-width: 1200px) and (max-width: 1499.98px) {
+  .tg-header__area .tg-header-contact-icon { display: none !important; }
+  .tg-header__area #main-nav > li > a { padding-left: 5px !important; padding-right: 5px !important; }
+}
