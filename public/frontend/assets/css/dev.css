@@ -1930,3 +1930,27 @@ html body .bl-page .tg-blog-post-item { margin-bottom: 18px !important; }
   .tg-header__area .tg-header-contact-icon { display: none !important; }
   .tg-header__area #main-nav > li > a { padding-left: 5px !important; padding-right: 5px !important; }
 }
+
+/* Header logo changed size on scroll (25.12.2026): top state shows logo-1 (266x155 PNG, mark at 17,44 218x50),
+   sticky state shows logo-2 (250x87 PNG, mark 222x52) at 64px/56px tall. Size logo-1 so its mark matches logo-2 exactly,
+   crop the transparent padding with an overflow box the same size as logo-2. */
+.tg-header__area .logo a.logo-1 {
+  width: 184px !important;
+  height: 64px !important;
+  overflow: hidden !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+}
+.tg-header__area .logo a.logo-1 img {
+  width: auto !important;
+  height: 116px !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  margin: -19px 0 0 -6px !important;
+  flex: 0 0 auto !important;
+}
+@media (max-width: 991px) {
+  .tg-header__area .logo a.logo-1 { width: 161px !important; height: 56px !important; }
+  .tg-header__area .logo a.logo-1 img { height: 102px !important; margin: -17px 0 0 -5px !important; }
+}
