@@ -1677,6 +1677,9 @@
         .vg-card__play-icon i { font-size: 18px; color: var(--cp-indigo); margin-left: 3px; }
         .vg-card__title { font-family: var(--cp-font-body); font-size: 15px; font-weight: 700; color: var(--cp-ink); line-height: 1.4; margin: 0; padding: 0 8px; transition: color 0.3s; }
         .vg-card:hover .vg-card__title { color: var(--cp-indigo); }
+        .vg-card__place { font-family: var(--cp-font-body); font-size: 13px; color: var(--cp-slate); margin: 4px 0 0; padding: 0 8px; }
+        .vg-modal--portrait .modal-dialog { max-width: min(420px, calc((100vh - 120px) * 9 / 16)); }
+        .vg-modal--portrait .vg-modal__video { padding-bottom: 177.78%; }
         .vg-modal .modal-content { background: #000; border: none; border-radius: 16px; overflow: hidden; }
         .vg-modal__close { position: absolute; top: -44px; right: 0; width: 36px; height: 36px; background: rgba(255,255,255,0.1); border: none; border-radius: 50%; color: #fff; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; font-size: 16px; }
         .vg-modal__close:hover { background: rgba(255,255,255,0.2); transform: rotate(90deg); }
@@ -1695,9 +1698,29 @@
             <div class="container">
                 <div class="vg-heading"><h1 class="vg-title">Видео о санаториях</h1></div>
 
-                @if(isset($custom_page->videos) && $custom_page->videos->where('status', true)->count() > 0)
+                @php
+                    // 25.12.2026: site videos kept in the repo (public/frontend/assets/video), each with its sanatorium's own caption
+                    $vgSiteVideos = [
+                        ['title' => 'Legends Tskaltubo SPA Resort', 'place' => 'Цхалтубо, Грузия', 'file' => 'frontend/assets/video/legends-tskaltubo.mp4', 'thumb' => 'frontend/assets/video/legends-tskaltubo.jpg'],
+                    ];
+                @endphp
+                @if(count($vgSiteVideos) > 0 || (isset($custom_page->videos) && $custom_page->videos->where('status', true)->count() > 0))
                     <div class="vg-grid">
-                        @foreach($custom_page->videos->where('status', true)->sortBy('sort_order') as $video)
+                        @foreach($vgSiteVideos as $sv)
+                        <div class="vg-card" data-video-url="{{ asset($sv['file']) }}" data-video-type="file" data-video-portrait="1">
+                            <div class="vg-card__thumb">
+                                <img src="{{ asset($sv['thumb']) }}" alt="{{ $sv['title'] }} — {{ $sv['place'] }}" loading="lazy">
+                                <div class="vg-card__play">
+                                    <div class="vg-card__play-icon">
+                                        <i class="fas fa-play"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="vg-card__title">{{ $sv['title'] }}</p>
+                            <p class="vg-card__place">{{ $sv['place'] }}</p>
+                        </div>
+                        @endforeach
+                        @foreach(($custom_page->videos ?? collect())->where('status', true)->sortBy('sort_order') as $video)
                         <div class="vg-card" data-video-url="{{ $video->embed_url }}" data-video-type="{{ $video->is_file ? 'file' : 'embed' }}">
                             <div class="vg-card__thumb">
                                 <img src="{{ $video->thumbnail_url }}" alt="{{ $video->title }}">
@@ -1746,6 +1769,7 @@
                 card.addEventListener('click', function() {
                     var url = this.getAttribute('data-video-url');
                     if (!url) return;
+                    modal.classList.toggle('vg-modal--portrait', this.getAttribute('data-video-portrait') === '1');
                     if (this.getAttribute('data-video-type') === 'file' && player) {
                         // uploaded video file: native player
                         iframe.style.display = 'none';
