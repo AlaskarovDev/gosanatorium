@@ -26,6 +26,7 @@ use Modules\TourBooking\App\Services\RoomPricing;
  *  - The new room types of the price list (quadruple with 2 bedrooms, apartments suite, Grand Family Suite) have
  *    no room on the site and are not added.
  * Old values → storage/app/backups/legends-tskaltubo-fh7-2027.json; down() restores them (backup file is removed).
+ * Applied on the server with php artisan migrate (deploy does not run migrations).
  */
 return new class extends Migration
 {
