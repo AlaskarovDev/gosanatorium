@@ -308,7 +308,7 @@ if (!function_exists('render_sanatorium_nav_items')) {
         $onDiseases = $hasDisease || preg_match('#^/(diseases|bolezni|napravleniya-lecheniya)(/|$)#', $path) === 1;
 
         // Sanatoriums with their resort (region) and country
-        $sanatoriums = \Illuminate\Support\Facades\Cache::remember('nav_sanatoriums_v2_' . app()->getLocale(), 600, function () {
+        $sanatoriums = \Illuminate\Support\Facades\Cache::remember('nav_sanatoriums_v3_' . app()->getLocale(), 600, function () {
             return \Modules\TourBooking\App\Models\Service::where('status', true)
                 ->with(['translation', 'destination:id,name,country,slug'])
                 ->get()
@@ -320,6 +320,7 @@ if (!function_exists('render_sanatorium_nav_items')) {
                     return [
                         'title' => trim((string) ($s->translation->title ?? '')) ?: (string) $s->title,
                         'slug' => $s->slug,
+                        'stars' => (int) ($s->stars ?? 0),
                         'rank' => sanatoriumPriorityRank($s),
                         'region' => trim((string) ($parts[0] ?? '')),
                         'region_slug' => (string) ($d->slug ?? ''),
@@ -366,7 +367,7 @@ if (!function_exists('render_sanatorium_nav_items')) {
                     'url' => $regionSlug !== '' ? route('front.tourbooking.hotels.destination', ['slug' => $regionSlug], false) : '/sanatoriyi',
                 ];
                 foreach ($items as $s) {
-                    $children[] = ['title' => $s['title'], 'url' => route('front.tourbooking.services.show', ['slug' => $s['slug']], false)];
+                    $children[] = ['title' => $s['title'], 'stars' => (int) ($s['stars'] ?? 0), 'url' => route('front.tourbooking.services.show', ['slug' => $s['slug']], false)];
                 }
             }
         }
@@ -503,6 +504,11 @@ if (!function_exists('render_nav_dropdown')) {
                 continue;
             }
             [$main, $sub] = nav_dropdown_label($c['title']);
+            // 25.12.2026: hotel class from admin «stars» field when the title has no ★ (e.g. Borjomi Likani 5★)
+            $stars = (int) ($c['stars'] ?? 0);
+            if ($stars > 0 && ! str_contains($main, '★')) {
+                $main .= ' ' . $stars . '★';
+            }
             $label = '<span class="nav-dd__t">' . e($main) . '</span>' . ($sub !== '' ? '<span class="nav-dd__s">' . e($sub) . '</span>' : '');
             $out .= '<li role="none"' . (!empty($c['all']) ? ' class="nav-dd__all"' : '') . '><a role="menuitem" href="' . esc_attr(localize_front_url($c['url'])) . '" title="' . e($c['title']) . '">' . $label . '</a></li>';
         }
