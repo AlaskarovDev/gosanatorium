@@ -164,4 +164,12 @@ class RegisterController extends Controller
             'password' => Hash::make($data['password']),
         ]);
     }
+
+    /**
+     * Default Laravel /register (Auth::routes) returned 500; use the real page.
+     */
+    public function showRegistrationForm()
+    {
+        return redirect()->route('user.register', [], 301);
+    }
 }

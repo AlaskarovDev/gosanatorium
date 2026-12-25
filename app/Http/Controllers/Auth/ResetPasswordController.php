@@ -26,4 +26,12 @@ class ResetPasswordController extends Controller
      * @var string
      */
     protected $redirectTo = '/home';
+
+    /**
+     * Default Laravel /password/reset/{token} returned 500; use the real page.
+     */
+    public function showResetForm(\Illuminate\Http\Request $request)
+    {
+        return redirect()->route('user.forget-password', [], 301);
+    }
 }
