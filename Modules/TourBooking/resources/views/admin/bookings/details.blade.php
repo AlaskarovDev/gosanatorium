@@ -9,382 +9,326 @@
 @endsection
 
 @section('body-content')
-    <!-- crancy Dashboard -->
+    @php
+        $statusClass = [
+            'pending' => 'is-pending',
+            'success' => 'is-success',
+            'confirmed' => 'is-confirmed',
+            'completed' => 'is-completed',
+            'cancelled' => 'is-cancelled',
+        ][$booking->booking_status] ?? '';
+        $statusLabel = [
+            'pending' => __('translate.Pending'),
+            'success' => __('translate.Success'),
+            'confirmed' => __('translate.Confirmed'),
+            'completed' => __('translate.Completed'),
+            'cancelled' => __('translate.Cancelled'),
+        ][$booking->booking_status] ?? ucfirst((string) $booking->booking_status);
+        $paymentLabel = in_array($booking->payment_status, ['completed', 'success'], true)
+            ? __('translate.Paid')
+            : ($booking->payment_status === 'pending' ? __('translate.Pending') : ucfirst((string) $booking->payment_status));
+        $paymentClass = in_array($booking->payment_status, ['completed', 'success'], true) ? 'is-confirmed' : 'is-pending';
+        $rrSentAt = ($booking->meta_data ?? [])['review_requested_at'] ?? null;
+        $rrCan = \Modules\TourBooking\App\Services\ReviewRequest::stayEnded($booking) && !$booking->is_reviewed;
+    @endphp
+    <style>
+        .gsd { --gsd-accent: #0f766e; --gsd-line: #e8eef4; --gsd-muted: #64748b; --gsd-ink: #1a2540; color: var(--gsd-ink); }
+        .gsd-card { background: #fff; border-radius: 16px; padding: 24px; border: 1px solid #eef2f6; }
+        .gsd-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
+        .gsd-back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--gsd-muted); margin-bottom: 6px; }
+        .gsd-back:hover { color: var(--gsd-accent); }
+        .gsd-code { margin: 0; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .gsd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 13px; color: var(--gsd-muted); }
+        .gsd-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; background: #f1f5f9; color: #475569; }
+        .gsd-badge.is-pending { background: #fef3c7; color: #92400e; }
+        .gsd-badge.is-success { background: #e0f2fe; color: #075985; }
+        .gsd-badge.is-confirmed { background: #dcfce7; color: #166534; }
+        .gsd-badge.is-completed { background: #ccfbf1; color: #115e59; }
+        .gsd-badge.is-cancelled { background: #fee2e2; color: #991b1b; }
+        .gsd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .gsd-actions form { display: contents; }
+        .gsd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--gsd-line); background: #fff; color: var(--gsd-ink); font-size: 14px; font-weight: 500; white-space: nowrap; transition: background-color .15s, color .15s, border-color .15s; }
+        .gsd-btn:hover { border-color: var(--gsd-accent); color: var(--gsd-accent); }
+        .gsd-btn--ok { background: var(--gsd-accent); border-color: var(--gsd-accent); color: #fff; }
+        .gsd-btn--ok:hover { background: #115e59; color: #fff; }
+        .gsd-btn--danger { color: #b91c1c; }
+        .gsd-btn--danger:hover { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+        .gsd-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+        .gsd-sum div { background: #f8fafc; border-radius: 12px; padding: 12px 14px; min-width: 0; }
+        .gsd-sum span { display: block; font-size: 12px; color: var(--gsd-muted); margin-bottom: 2px; }
+        .gsd-sum b { font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .gsd-sum .gsd-due b { color: #b45309; }
+        .gsd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+        .gsd-h { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+        .gsd-h i { color: var(--gsd-accent); width: 16px; text-align: center; }
+        .gsd-kv { margin: 0; }
+        .gsd-kv > div { display: grid; grid-template-columns: minmax(96px, 40%) minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid #f1f5f9; font-size: 14px; line-height: 1.45; }
+        .gsd-kv > div:first-child { border-top: 0; padding-top: 0; }
+        .gsd-kv dt { font-weight: 400; color: var(--gsd-muted); }
+        .gsd-kv dd { margin: 0; overflow-wrap: anywhere; }
+        .gsd-kv a { color: var(--gsd-ink); text-decoration: underline; text-decoration-color: #cbd5e1; text-underline-offset: 3px; }
+        .gsd-kv a:hover { color: var(--gsd-accent); }
+        .gsd-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fffbeb; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+        .gsd-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .gsd-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .gsd-table th, .gsd-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+        .gsd-table thead th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--gsd-muted); background: #f8fafc; }
+        .gsd-table tfoot th { font-size: 15px; border-bottom: 0; border-top: 2px solid var(--gsd-line); }
+        .gsd-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .gsd .card { border-radius: 16px; overflow: hidden; }
+        @media (max-width: 1199.98px) { .gsd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 767.98px) {
+            .gsd-card { padding: 16px; border-radius: 12px; }
+            .gsd-code { font-size: 20px; }
+            .gsd-actions { width: 100%; }
+            .gsd-actions .gsd-btn, .gsd-actions form .gsd-btn { flex: 1 1 calc(50% - 4px); padding: 0 10px; }
+            .gsd-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .gsd-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+
     <section class="crancy-adashboard crancy-show">
         <div class="container container__bscreen">
             <div class="row">
                 <div class="col-12">
                     <div class="crancy-body">
-                        <!-- Dashboard Inner -->
-                        <div class="crancy-dsinner">
+                        <div class="crancy-dsinner gsd mg-top-30">
 
-                            <div class="row justify-content-center">
-                                <div class="col-10 mg-top-30">
-                                    <div class="ed-invoice-page-wrapper">
-                                        <div class="ed-invoice-main-wrapper">
-
-                                            <div class="ed-invoice-page">
-                                                <div class="ed-inv-logo-area">
-                                                    <div class="ed-main-logo">
-                                                        <img src="{{ asset($general_setting->logo) }}" alt="logo"
-                                                            class="ed-logo">
-                                                    </div>
-                                                    <div>
-                                                        <a href="{{ route('admin.tourbooking.bookings.index') }}"
-                                                            class="crancy-btn"><i class="fa fa-arrow-left"></i>
-                                                            {{ __('translate.Back') }}</a>
-                                                        @if ($booking->booking_status == 'pending' || $booking->booking_status == 'success')
-                                                            <a href="#" class="crancy-btn crancy-btn__success"
-                                                                data-bs-toggle="modal" data-bs-target="#confirmModal">
-                                                                <i class="fa fa-check"></i>
-                                                                {{ __('translate.Confirm Booking') }}
-                                                            </a>
-                                                            <a href="#" class="crancy-btn crancy-btn__danger"
-                                                                data-bs-toggle="modal" data-bs-target="#cancelModal">
-                                                                <i class="fa fa-times"></i>
-                                                                {{ __('translate.Cancel Booking') }}
-                                                            </a>
-                                                        @endif
-                                                        @php
-                                                            $rrSentAt = ($booking->meta_data ?? [])['review_requested_at'] ?? null;
-                                                            $rrCan = \Modules\TourBooking\App\Services\ReviewRequest::stayEnded($booking) && !$booking->is_reviewed;
-                                                        @endphp
-                                                        @if ($rrCan)
-                                                            <form action="{{ route('admin.tourbooking.bookings.review-request', $booking->id) }}" method="POST" style="display:inline-block"
-                                                                @if ($rrSentAt) onsubmit="return confirm('Запрос уже отправлен {{ \Carbon\Carbon::parse($rrSentAt)->format('d.m.Y') }}. Отправить ещё раз?')" @endif>
-                                                                @csrf
-                                                                <button type="submit" class="crancy-btn" title="{{ $rrSentAt ? 'Отправлено ' . \Carbon\Carbon::parse($rrSentAt)->format('d.m.Y H:i') : 'Письмо гостю со ссылкой на форму отзыва' }}">
-                                                                    <i class="fa fa-star"></i>
-                                                                    {{ $rrSentAt ? 'Запросить отзыв повторно' : 'Запросить отзыв' }}
-                                                                </button>
-                                                            </form>
-                                                        @endif
-                                                        <a href="{{ route('admin.tourbooking.bookings.invoice', $booking->id) }}"
-                                                            class="crancy-btn" target="_blank">
-                                                            <i class="fa fa-file-invoice"></i>
-                                                            {{ __('translate.View Invoice') }}
-                                                        </a>
-                                                    </div>
-                                                </div>
-
-                                                <div class="ed-inv-billing-info">
-                                                    <div class="ed-inv-info">
-                                                        <p class="ed-inv-info-title">{{ __('translate.Billed To') }}
-                                                        </p>
-                                                        <table>
-                                                            <tr>
-                                                                <td>{{ __('translate.Name') }}:</td>
-                                                                <td> {{ $booking->customer_name ?? 'NA' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Phone') }}:</td>
-                                                                <td>{{ $booking?->customer_email }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Email') }}:</td>
-                                                                <td>{{ $booking?->customer_phone }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Address') }} : </td>
-                                                                <td> {{ $booking?->customer_address }}</td>
-                                                            </tr>
-                                                        </table>
-                                                    </div>
-                                                </div>
-
-                                                <div class="ed-inv-billing-info">
-                                                    <div class="ed-inv-info">
-                                                        <p class="ed-inv-info-title">
-                                                            {{ __('translate.Booking Information') }}
-                                                        </p>
-                                                        <table>
-                                                            <tr>
-                                                                <td>{{ __('translate.Invoice No') }}:</td>
-                                                                <td>#{{ $booking->booking_code }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Booking Status') }}:</td>
-                                                                <td>
-                                                                    <span
-                                                                        class="badge bg-{{ $booking->booking_status == 'confirmed' ? 'success' : ($booking->booking_status == 'pending' ? 'warning' : ($booking->booking_status == 'cancelled' ? 'danger' : 'info')) }}">
-                                                                        {{ ucfirst($booking->booking_status) }}
-                                                                    </span>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Payment Status') }} : </td>
-                                                                <td>
-                                                                    <span
-                                                                        class="badge bg-{{ $booking->payment_status == 'completed' ? 'success' : 'warning' }}">
-                                                                        {{ ucfirst($booking->payment_status) }}
-                                                                    </span>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Payment Method') }} : </td>
-                                                                <td>
-                                                                    {{ ucfirst($booking->payment_method) }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Total Amount') }} : </td>
-                                                                <td>
-                                                                    {{ currency($booking->total) }}
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Paid Amount') }} : </td>
-                                                                <td>
-                                                                    {{ currency($booking->paid_amount) }}
-                                                                </td>
-                                                            </tr>
-                                                            @if ($booking->due_amount > 0)
-                                                                <tr>
-                                                                    <td>{{ __('translate.Due Amount') }} : </td>
-                                                                    <td>
-                                                                        {{ currency($booking->due_amount) }}
-                                                                    </td>
-                                                                </tr>
-                                                            @endif
-                                                        </table>
-
-                                                    </div>
-                                                    <div class="ed-inv-info">
-                                                        <p class="ed-inv-info-title">
-                                                            {{ __('translate.Service Information') }}
-                                                        </p>
-                                                        <table>
-                                                            <tr>
-                                                                <td>{{ __('translate.Title') }}:</td>
-                                                                <td> {{ $booking->service->title ?? 'NA' }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Location') }} : </td>
-                                                                <td>{{ $booking?->service?->location }}</td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td>{{ __('translate.Check in Date') }}:</td>
-                                                                <td>{{ date('d M Y', strtotime($booking->check_in_date)) }}
-                                                                </td>
-                                                            </tr>
-                                                            @if ($booking->check_out_date)
-                                                                <tr>
-                                                                    <td>{{ __('translate.Check out Date') }}:</td>
-                                                                    <td>{{ date('d M Y', strtotime($booking->check_out_date)) }}
-                                                                    </td>
-                                                                </tr>
-                                                            @endif
-
-                                                            @if ($booking->check_in_time)
-                                                                <tr>
-                                                                    <td>{{ __('translate.Check in Time') }}:</td>
-                                                                    <td>{{ \Carbon\Carbon::parse($booking->check_in_time)->format('h:i A') }}
-                                                                    </td>
-                                                                </tr>
-                                                            @endif
-
-                                                            @if ($booking->check_out_time)
-                                                                <tr>
-                                                                    <td>{{ __('translate.Check out Time') }}:</td>
-                                                                    <td>{{ \Carbon\Carbon::parse($booking->check_out_time)->format('h:i A') }}
-                                                                    </td>
-                                                                </tr>
-                                                            @endif
-
-                                                            <tr>
-                                                                <td>{{ __('translate.Adults') }} : </td>
-                                                                <td> {{ $booking?->adults }}</td>
-                                                            </tr>
-
-                                                            <tr>
-                                                                <td>{{ __('translate.Children') }} : </td>
-                                                                <td> {{ $booking?->children }}</td>
-                                                            </tr>
-                                                        </table>
-                                                    </div>
-                                                </div>
-
-                                                @include('admin.referral._booking_block')
-
-                                                <div class="row mt-4">
-                                                    <div class="col-md-12">
-                                                        <div class="card">
-                                                            <div class="card-header">
-                                                                <h5 class="mb-0">
-                                                                    {{ __('translate.Price Details') }}</h5>
-                                                            </div>
-                                                            <div class="card-body">
-                                                                <table class="table">
-                                                                    <thead>
-                                                                        <tr>
-                                                                            <th>{{ __('translate.Description') }}</th>
-                                                                            <th class="text-right">
-                                                                                {{ __('translate.Amount') }}</th>
-                                                                        </tr>
-                                                                    </thead>
-                                                                    <tbody>
-
-                                                                        @if ($booking->is_per_person == 1)
-                                                                            <tr>
-                                                                                <td>{{ __('translate.Adult Price') }}
-                                                                                    ({{ $booking->adult_price }} X
-                                                                                    {{ $booking->adults }}
-                                                                                    {{ __('translate.Adults') }})</td>
-                                                                                <td class="text-right">
-                                                                                    {{ currency($booking->adult_price * $booking->adults) }}
-                                                                                </td>
-                                                                            </tr>
-
-                                                                            <tr>
-                                                                                <td>{{ __('translate.Child Price') }}
-                                                                                    ({{ $booking->child_price }} X
-                                                                                    {{ $booking->children }}
-                                                                                    {{ __('translate.Child') }})</td>
-                                                                                <td class="text-right">
-                                                                                    {{ currency($booking->child_price * $booking->children) }}
-                                                                                </td>
-                                                                            </tr>
-
-                                                                            <tr>
-                                                                                <td>{{ __('translate.Extra charges') }}
-                                                                                </td>
-                                                                                <td class="text-right">
-                                                                                    {{ currency($booking->extra_charges) }}
-                                                                                </td>
-                                                                            </tr>
-                                                                        @else
-                                                                            <tr>
-                                                                                <td>{{ __('translate.Service Price') }}
-                                                                                </td>
-                                                                                <td class="text-right">
-                                                                                    {{ currency($booking->service_price) }}
-                                                                                </td>
-                                                                            </tr>
-                                                                        @endif
-
-                                                                        @if ($booking->infants > 0 && $booking->service->infant_price > 0)
-                                                                            <tr>
-                                                                                <td>{{ __('translate.Infant Price') }} x
-                                                                                    {{ $booking->infants }}
-                                                                                    {{ __('translate.Infants') }}</td>
-                                                                                <td class="text-right">
-                                                                                    {{ currency($booking->service->infant_price * $booking->infants) }}
-                                                                                </td>
-                                                                            </tr>
-                                                                        @endif
-
-                                                                        @if ($booking->tax > 0)
-                                                                            <tr>
-                                                                                <td>{{ __('translate.Tax') }}
-                                                                                    ({{ $booking->tax_percentage }}%)</td>
-                                                                                <td class="text-right">
-                                                                                    {{ currency($booking->tax) }}
-                                                                                </td>
-                                                                            </tr>
-                                                                        @endif
-                                                                    </tbody>
-                                                                    <tfoot>
-                                                                        <tr>
-                                                                            <th>{{ __('translate.Total') }}</th>
-                                                                            <th class="text-right">
-                                                                                {{ currency($booking->total) }}
-                                                                            </th>
-                                                                        </tr>
-                                                                    </tfoot>
-                                                                </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                @if ($extra_services->count() > 0)
-                                                    <div class="ed-inv-billing-info mt-5">
-                                                        <div class="ed-inv-info">
-                                                            <p class="ed-inv-info-title">
-                                                                {{ __('translate.Extra Services List') }}
-                                                            </p>
-                                                            <table>
-                                                                @foreach ($extra_services as $key => $extra)
-                                                                    <tr>
-                                                                        <td class="mr-2">
-                                                                            {{ $extra->name }}
-                                                                            ({{ Str::title(str_replace('_', ' ', $extra->price_type)) }})
-                                                                            -- {{ currency($extra->price) }}
-                                                                        </td>
-                                                                    </tr>
-                                                                @endforeach
-                                                            </table>
-                                                        </div>
-                                                    </div>
-                                                @endif
-
-                                                @if (!empty($bookingExtras) && $bookingExtras->count() > 0)
-                                                    @php
-                                                        $nightsCount = $booking->nights ?: 1;
-                                                        $extrasTotal = collect($bookingExtras)->sum(fn($e) => (float)($e['amount_per_night'] ?? 0)) * $nightsCount;
-                                                    @endphp
-                                                    <div class="ed-inv-billing-info mt-5">
-                                                        <div class="ed-inv-info">
-                                                            <p class="ed-inv-info-title">
-                                                                <i class="fa fa-list-check me-1"></i>
-                                                                {{ __('translate.Customer Selections') }}
-                                                            </p>
-                                                            <table class="table table-sm" style="width:100%; max-width:700px">
-                                                                <thead>
-                                                                    <tr>
-                                                                        <th>#</th>
-                                                                        <th>{{ __('translate.Type') }}</th>
-                                                                        <th>{{ __('translate.Name') }}</th>
-                                                                        <th class="text-end">{{ __('translate.Quantity') }}</th>
-                                                                        <th class="text-end">{{ __('translate.Per night') }}</th>
-                                                                        <th class="text-end">× {{ $nightsCount }} {{ __('translate.nights') }}</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    @foreach ($bookingExtras as $i => $extra)
-                                                                        @php
-                                                                            $typeBadge = match($extra['type'] ?? '') {
-                                                                                'adult' => '<span class="badge bg-info">' . __('translate.Per extra adult') . '</span>',
-                                                                                'child' => '<span class="badge bg-warning">' . __('translate.Per extra child') . '</span>',
-                                                                                'optional' => '<span class="badge bg-secondary">' . __('translate.Optional add-on') . '</span>',
-                                                                                default => '<span class="badge bg-light text-dark">—</span>',
-                                                                            };
-                                                                            $perNight = (float) ($extra['amount_per_night'] ?? 0);
-                                                                            $totalLine = $perNight * $nightsCount;
-                                                                        @endphp
-                                                                        <tr>
-                                                                            <td>{{ $i + 1 }}</td>
-                                                                            <td>{!! $typeBadge !!}</td>
-                                                                            <td>{{ $extra['name'] ?? '—' }}</td>
-                                                                            <td class="text-end">{{ $extra['quantity'] ?? 1 }}</td>
-                                                                            <td class="text-end">{{ currency($perNight) }}</td>
-                                                                            <td class="text-end">{{ currency($totalLine) }}</td>
-                                                                        </tr>
-                                                                    @endforeach
-                                                                </tbody>
-                                                                <tfoot>
-                                                                    <tr>
-                                                                        <th colspan="5" class="text-end">{{ __('translate.Extras total') }}</th>
-                                                                        <th class="text-end">{{ currency($extrasTotal) }}</th>
-                                                                    </tr>
-                                                                </tfoot>
-                                                            </table>
-                                                        </div>
-                                                    </div>
-                                                @endif
-                                            </div>
+                            <div class="gsd-card">
+                                <div class="gsd-top">
+                                    <div>
+                                        <a href="{{ route('admin.tourbooking.bookings.index') }}" class="gsd-back"><i class="fa fa-arrow-left"></i> {{ __('translate.Back') }}</a>
+                                        <h4 class="gsd-code">#{{ $booking->booking_code }}</h4>
+                                        <div class="gsd-meta">
+                                            <span class="gsd-badge {{ $statusClass }}">{{ $statusLabel }}</span>
+                                            <span class="gsd-badge {{ $paymentClass }}"><i class="fas fa-credit-card"></i> {{ $paymentLabel }}</span>
+                                            @if ($booking->created_at)
+                                                <span>{{ __('translate.Created') }}: {{ $booking->created_at->format('d.m.Y H:i') }}</span>
+                                            @endif
                                         </div>
                                     </div>
+                                    <div class="gsd-actions">
+                                        @if ($booking->booking_status == 'pending' || $booking->booking_status == 'success')
+                                            <a href="#" class="gsd-btn gsd-btn--ok" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                                                <i class="fa fa-check"></i> {{ __('translate.Confirm Booking') }}
+                                            </a>
+                                            <a href="#" class="gsd-btn gsd-btn--danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                                <i class="fa fa-times"></i> {{ __('translate.Cancel Booking') }}
+                                            </a>
+                                        @endif
+                                        @if ($rrCan)
+                                            <form action="{{ route('admin.tourbooking.bookings.review-request', $booking->id) }}" method="POST"
+                                                @if ($rrSentAt) onsubmit="return confirm('Запрос уже отправлен {{ \Carbon\Carbon::parse($rrSentAt)->format('d.m.Y') }}. Отправить ещё раз?')" @endif>
+                                                @csrf
+                                                <button type="submit" class="gsd-btn" title="{{ $rrSentAt ? 'Отправлено ' . \Carbon\Carbon::parse($rrSentAt)->format('d.m.Y H:i') : 'Письмо гостю со ссылкой на форму отзыва' }}">
+                                                    <i class="fa fa-star"></i>
+                                                    {{ $rrSentAt ? 'Запросить отзыв повторно' : 'Запросить отзыв' }}
+                                                </button>
+                                            </form>
+                                        @endif
+                                        <a href="{{ route('admin.tourbooking.bookings.invoice', $booking->id) }}" class="gsd-btn" target="_blank">
+                                            <i class="fa fa-file-invoice"></i> {{ __('translate.View Invoice') }}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="gsd-sum">
+                                    <div><span>{{ __('translate.Total Amount') }}</span><b>{{ currency($booking->total) }}</b></div>
+                                    <div><span>{{ __('translate.Paid Amount') }}</span><b>{{ currency($booking->paid_amount) }}</b></div>
+                                    <div class="{{ $booking->due_amount > 0 ? 'gsd-due' : '' }}"><span>{{ __('translate.Due Amount') }}</span><b>{{ currency(max(0, (float) $booking->due_amount)) }}</b></div>
+                                    <div><span>{{ __('translate.Payment Method') }}</span><b>{{ $booking->payment_method ? ucfirst($booking->payment_method) : '—' }}</b></div>
                                 </div>
                             </div>
+
+                            <div class="gsd-grid">
+                                <div class="gsd-card">
+                                    <h5 class="gsd-h"><i class="fas fa-user"></i> {{ __('translate.Billed To') }}</h5>
+                                    <dl class="gsd-kv">
+                                        <div><dt>{{ __('translate.Name') }}</dt><dd>{{ $booking->customer_name ?: '—' }}</dd></div>
+                                        <div><dt>{{ __('translate.Phone') }}</dt><dd>
+                                            @if ($booking->customer_phone)
+                                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $booking->customer_phone) }}">{{ $booking->customer_phone }}</a>
+                                            @else — @endif
+                                        </dd></div>
+                                        <div><dt>{{ __('translate.Email') }}</dt><dd>
+                                            @if ($booking->customer_email)
+                                                <a href="mailto:{{ $booking->customer_email }}">{{ $booking->customer_email }}</a>
+                                            @else — @endif
+                                        </dd></div>
+                                        <div><dt>{{ __('translate.Address') }}</dt><dd>{{ $booking->customer_address ?: '—' }}</dd></div>
+                                    </dl>
+                                    @if ($booking->customer_notes)
+                                        <div class="gsd-note">{{ $booking->customer_notes }}</div>
+                                    @endif
+                                </div>
+
+                                <div class="gsd-card">
+                                    <h5 class="gsd-h"><i class="fas fa-hotel"></i> {{ __('translate.Service Information') }}</h5>
+                                    <dl class="gsd-kv">
+                                        <div><dt>{{ __('translate.Title') }}</dt><dd>{{ $booking->service->title ?? '—' }}</dd></div>
+                                        @if ($booking->room)
+                                            <div><dt>{{ __('translate.Room') }}</dt><dd>{{ $booking->room->name }}</dd></div>
+                                        @endif
+                                        <div><dt>{{ __('translate.Location') }}</dt><dd>{{ $booking?->service?->location ?: '—' }}</dd></div>
+                                    </dl>
+                                </div>
+
+                                <div class="gsd-card">
+                                    <h5 class="gsd-h"><i class="far fa-calendar-alt"></i> {{ __('translate.Booking Information') }}</h5>
+                                    <dl class="gsd-kv">
+                                        <div><dt>{{ __('translate.Check in Date') }}</dt><dd>
+                                            {{ $booking->check_in_date ? date('d.m.Y', strtotime($booking->check_in_date)) : '—' }}
+                                            @if ($booking->check_in_time) · {{ \Carbon\Carbon::parse($booking->check_in_time)->format('H:i') }} @endif
+                                        </dd></div>
+                                        @if ($booking->check_out_date)
+                                            <div><dt>{{ __('translate.Check out Date') }}</dt><dd>
+                                                {{ date('d.m.Y', strtotime($booking->check_out_date)) }}
+                                                @if ($booking->check_out_time) · {{ \Carbon\Carbon::parse($booking->check_out_time)->format('H:i') }} @endif
+                                            </dd></div>
+                                        @endif
+                                        @if ($booking->nights)
+                                            <div><dt>{{ __('translate.Nights') }}</dt><dd>{{ $booking->nights }}</dd></div>
+                                        @endif
+                                        <div><dt>{{ __('translate.Adults') }}</dt><dd>{{ (int) $booking->adults }}</dd></div>
+                                        <div><dt>{{ __('translate.Children') }}</dt><dd>{{ (int) $booking->children }}</dd></div>
+                                        @if ($booking->infants > 0)
+                                            <div><dt>{{ __('translate.Infants') }}</dt><dd>{{ (int) $booking->infants }}</dd></div>
+                                        @endif
+                                    </dl>
+                                </div>
+                            </div>
+
+                            @include('admin.referral._booking_block')
+
+                            <div class="gsd-card mt-4">
+                                <h5 class="gsd-h"><i class="fas fa-receipt"></i> {{ __('translate.Price Details') }}</h5>
+                                <div class="gsd-table-wrap">
+                                    <table class="gsd-table">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ __('translate.Description') }}</th>
+                                                <th class="gsd-num">{{ __('translate.Amount') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if ($booking->is_per_person == 1)
+                                                <tr>
+                                                    <td>{{ __('translate.Adult Price') }} ({{ $booking->adult_price }} × {{ $booking->adults }} {{ __('translate.Adults') }})</td>
+                                                    <td class="gsd-num">{{ currency($booking->adult_price * $booking->adults) }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>{{ __('translate.Child Price') }} ({{ $booking->child_price }} × {{ $booking->children }} {{ __('translate.Child') }})</td>
+                                                    <td class="gsd-num">{{ currency($booking->child_price * $booking->children) }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>{{ __('translate.Extra charges') }}</td>
+                                                    <td class="gsd-num">{{ currency($booking->extra_charges) }}</td>
+                                                </tr>
+                                            @else
+                                                <tr>
+                                                    <td>{{ __('translate.Service Price') }}</td>
+                                                    <td class="gsd-num">{{ currency($booking->service_price) }}</td>
+                                                </tr>
+                                            @endif
+                                            @if ($booking->infants > 0 && ($booking->service->infant_price ?? 0) > 0)
+                                                <tr>
+                                                    <td>{{ __('translate.Infant Price') }} × {{ $booking->infants }} {{ __('translate.Infants') }}</td>
+                                                    <td class="gsd-num">{{ currency($booking->service->infant_price * $booking->infants) }}</td>
+                                                </tr>
+                                            @endif
+                                            @if ($booking->tax > 0)
+                                                <tr>
+                                                    <td>{{ __('translate.Tax') }} ({{ $booking->tax_percentage }}%)</td>
+                                                    <td class="gsd-num">{{ currency($booking->tax) }}</td>
+                                                </tr>
+                                            @endif
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th>{{ __('translate.Total') }}</th>
+                                                <th class="gsd-num">{{ currency($booking->total) }}</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+
+                            @if ($extra_services->count() > 0)
+                                <div class="gsd-card mt-4">
+                                    <h5 class="gsd-h"><i class="fas fa-plus-circle"></i> {{ __('translate.Extra Services List') }}</h5>
+                                    <div class="gsd-table-wrap">
+                                        <table class="gsd-table">
+                                            <tbody>
+                                                @foreach ($extra_services as $extra)
+                                                    <tr>
+                                                        <td>{{ $extra->name }} <span class="text-muted">({{ Str::title(str_replace('_', ' ', $extra->price_type)) }})</span></td>
+                                                        <td class="gsd-num">{{ currency($extra->price) }}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if (!empty($bookingExtras) && $bookingExtras->count() > 0)
+                                @php
+                                    $nightsCount = $booking->nights ?: 1;
+                                    $extrasTotal = collect($bookingExtras)->sum(fn($e) => (float)($e['amount_per_night'] ?? 0)) * $nightsCount;
+                                @endphp
+                                <div class="gsd-card mt-4">
+                                    <h5 class="gsd-h"><i class="fa fa-list-check"></i> {{ __('translate.Customer Selections') }}</h5>
+                                    <div class="gsd-table-wrap">
+                                        <table class="gsd-table" style="min-width:600px">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>{{ __('translate.Type') }}</th>
+                                                    <th>{{ __('translate.Name') }}</th>
+                                                    <th class="gsd-num">{{ __('translate.Quantity') }}</th>
+                                                    <th class="gsd-num">{{ __('translate.Per night') }}</th>
+                                                    <th class="gsd-num">× {{ $nightsCount }} {{ __('translate.nights') }}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($bookingExtras as $i => $extra)
+                                                    @php
+                                                        $typeBadge = match($extra['type'] ?? '') {
+                                                            'adult' => '<span class="gsd-badge is-success">' . e(__('translate.Per extra adult')) . '</span>',
+                                                            'child' => '<span class="gsd-badge is-pending">' . e(__('translate.Per extra child')) . '</span>',
+                                                            'optional' => '<span class="gsd-badge">' . e(__('translate.Optional add-on')) . '</span>',
+                                                            default => '<span class="gsd-badge">—</span>',
+                                                        };
+                                                        $perNight = (float) ($extra['amount_per_night'] ?? 0);
+                                                        $totalLine = $perNight * $nightsCount;
+                                                    @endphp
+                                                    <tr>
+                                                        <td>{{ $i + 1 }}</td>
+                                                        <td>{!! $typeBadge !!}</td>
+                                                        <td>{{ $extra['name'] ?? '—' }}</td>
+                                                        <td class="gsd-num">{{ $extra['quantity'] ?? 1 }}</td>
+                                                        <td class="gsd-num">{{ currency($perNight) }}</td>
+                                                        <td class="gsd-num">{{ currency($totalLine) }}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <th colspan="5" class="gsd-num">{{ __('translate.Extras total') }}</th>
+                                                    <th class="gsd-num">{{ currency($extrasTotal) }}</th>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            @endif
+
                         </div>
-                        <!-- End Dashboard Inner -->
                     </div>
                 </div>
             </div>
         </div>
     </section>
-    <!-- End crancy Dashboard -->
 
     <!-- Confirm Booking Modal -->
     <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">

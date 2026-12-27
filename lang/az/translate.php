@@ -54,4 +54,5 @@ return [
 'Repeated text' => 'Təkrar mətn',
 'Repeats in' => 'Təkrarlanır',
 'Not verified' => 'Təsdiqlənməyib',
+'Room' => 'Otaq',
 ];

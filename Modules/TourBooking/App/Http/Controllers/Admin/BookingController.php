@@ -31,11 +31,43 @@ final class BookingController extends Controller
             });
         }
 
-        $bookings = Booking::with(['service', 'user'])
-            ->latest()
-            ->paginate(15);
+        return $this->bookingList(request('status'));
+    }
 
-        return view('tourbooking::admin.bookings.index', compact('bookings'));
+    /**
+     * Admin bookings list: optional status filter + search by code, guest name, phone or e-mail.
+     */
+    private function bookingList(?string $status): View
+    {
+        $statuses = ['pending', 'success', 'confirmed', 'completed', 'cancelled'];
+        $status = in_array($status, $statuses, true) ? $status : null;
+        $search = trim((string) request('q', ''));
+
+        $bookings = Booking::with(['service', 'user'])
+            ->when($status, fn ($q) => $q->where('booking_status', $status))
+            ->when($search !== '', function ($q) use ($search) {
+                $like = '%' . addcslashes($search, '%_\\') . '%';
+                $q->where(function ($w) use ($like) {
+                    $w->where('booking_code', 'like', $like)
+                        ->orWhere('customer_name', 'like', $like)
+                        ->orWhere('customer_phone', 'like', $like)
+                        ->orWhere('customer_email', 'like', $like);
+                });
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        $statusCounts = Booking::selectRaw('booking_status, COUNT(*) as total')
+            ->groupBy('booking_status')
+            ->pluck('total', 'booking_status');
+
+        return view('tourbooking::admin.bookings.index', [
+            'bookings' => $bookings,
+            'statusFilter' => $status,
+            'statusCounts' => $statusCounts,
+            'search' => $search,
+        ]);
     }
 
     /**
@@ -211,13 +243,7 @@ final class BookingController extends Controller
      */
     public function getByStatus(string $status): View
     {
-        $bookings = Booking::with(['service', 'user'])
-            ->where('booking_status', $status)
-            ->latest()
-            ->paginate(15);
-
-        return view('tourbooking::admin.bookings.index', compact('bookings'))
-            ->with('statusFilter', $status);
+        return $this->bookingList($status);
     }
 
     /**

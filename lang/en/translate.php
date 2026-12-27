@@ -2014,4 +2014,5 @@
 'more' => 'more',
 'Staff speaks' => 'Staff speaks',
 'Please select check-in and check-out dates' => 'Please select check-in and check-out dates',
+'Room' => 'Room',
 );
