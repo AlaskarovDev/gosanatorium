@@ -2034,4 +2034,5 @@
 'more' => 'ещё',
 'Staff speaks' => 'Персонал говорит',
 'Please select check-in and check-out dates' => 'Выберите даты заезда и выезда',
+'Room' => 'Номер',
 );
