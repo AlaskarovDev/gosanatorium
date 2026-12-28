@@ -62,6 +62,7 @@
 <div class="gstd-body">
 <div class="gstd-main">
 <div class="gstd-panel active" id="gstd-overview">
+@include('partials.sanatorium-akcii-block')
 <div class="gstd-about-grid">
 <div class="gstd-about-card"><div class="gstd-about-icon"><i class="fas fa-map-marker-alt"></i></div><div class="gstd-about-val">{{ $gstdLoc ?: '—' }}</div><div class="gstd-about-lbl">Расположение</div></div>
 <div class="gstd-about-card"><div class="gstd-about-icon"><i class="fas fa-moon"></i></div><div class="gstd-about-val">7–14</div><div class="gstd-about-lbl">Дней лечения</div></div>
