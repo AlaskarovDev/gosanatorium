@@ -3701,6 +3701,7 @@
                     <div class="card" data-aos="fade-up" id="section-about">
                         <div class="card__icon"><i class="fa-regular fa-compass"></i></div>
                         <h2 class="card__title">О санатории</h2>
+                        @include('partials.sanatorium-akcii-block')
                         <div class="card__text">
                             {!! \App\Support\InternalLinks::normalize(\Modules\TourBooking\App\Services\FromPrice::fill($service?->translation?->short_description, $service)) !!}
                         </div>
